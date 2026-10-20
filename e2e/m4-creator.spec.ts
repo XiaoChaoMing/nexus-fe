@@ -93,7 +93,15 @@ test('M4 creator: profile + avatar → schedule → reminder → Upcoming → go
     await creator.setStream(title, null)
     const key = await creator.streamKey()
     obs = publish(key, 90)
-    await expect(page.getByTestId('player')).toBeVisible({ timeout: 60_000 })
+    // An earlier spec may have ended a stream on this channel moments ago: the end cooldown refuses the first try.
+    try {
+      await expect(page.getByTestId('player')).toBeVisible({ timeout: 40_000 })
+    } catch {
+      obs.kill('SIGKILL')
+      await new Promise((r) => setTimeout(r, 31_000))
+      obs = publish(key, 90)
+      await expect(page.getByTestId('player')).toBeVisible({ timeout: 60_000 })
+    }
     await expect(page).toHaveURL(new RegExp(`/live/${streamId}$`))
     const live = await creator.studio()
     expect(live.current?.streamId, 'Go Live attached to the scheduled row').toBe(streamId)
