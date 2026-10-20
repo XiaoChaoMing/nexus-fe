@@ -8,6 +8,7 @@ import { EmailVerifyBanner } from '@/features/account/components/email-verify-ba
 import { AuthModal } from '@/features/auth/components/auth-modal'
 import { PendingActionRunner } from '@/features/auth/components/pending-action-runner'
 import { ReportDialog } from '@/features/moderation/components/report-dialog'
+import { SubscribeModal } from '@/features/billing/components/subscribe-modal'
 import { NotificationCenter } from '@/features/notifications/components/notification-center'
 import { SearchPalette } from '@/features/search/components/search-palette'
 import { useAuthStore } from '@/features/auth/stores/auth-store'
@@ -55,6 +56,7 @@ export function AppShell() {
       <SessionWatcher />
       <NotificationCenter />
       <ReportDialog />
+      <SubscribeModal />
     </div>
   )
 }

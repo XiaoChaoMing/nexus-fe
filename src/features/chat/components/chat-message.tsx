@@ -1,6 +1,6 @@
 import { memo, useRef, useState, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
-import { BanIcon, CircleAlertIcon, ClockIcon, RotateCwIcon } from 'lucide-react'
+import { Trans, useTranslation } from 'react-i18next'
+import { BanIcon, CircleAlertIcon, ClockIcon, RotateCwIcon, StarIcon } from 'lucide-react'
 import { ChatBadgeIcon } from '@/features/chat/components/chat-badge'
 import { usernameColor, visibleBadges } from '@/features/chat/lib/appearance'
 import { MessageActionsSheet, MessageMenuButton } from '@/features/chat/components/mod/message-menu'
@@ -183,11 +183,13 @@ function MessageLine({ message, delivery, clientMsgId, blockedReason, myId, myUs
   )
 }
 
-/** Chat/Message/System: clock icon, muted italic (BR21). */
-function NoticeLine({ children }: { children: ReactNode }) {
+/** Chat/Message/System: clock icon, muted italic (BR21); GĐ6 Sub lines use a star in Electric Pulse. */
+function NoticeLine({ children, icon = 'clock', testId }: { children: ReactNode; icon?: 'clock' | 'star'; testId?: string }) {
+  const Icon = icon === 'star' ? StarIcon : ClockIcon
+
   return (
-    <p className="flex items-center gap-1.5 rounded-control px-2 py-1.5 text-[12.5px] leading-4.5 text-muted-foreground italic">
-      <ClockIcon className="size-3.5 shrink-0" aria-hidden />
+    <p className="flex items-center gap-1.5 rounded-control px-2 py-1.5 text-[12.5px] leading-4.5 text-muted-foreground italic" data-testid={testId}>
+      <Icon className={cn('size-3.5 shrink-0', icon === 'star' && 'text-primary')} aria-hidden />
       <span className="min-w-0 flex-1">{children}</span>
     </p>
   )
@@ -195,6 +197,22 @@ function NoticeLine({ children }: { children: ReactNode }) {
 
 function NoticeText({ notice }: { notice: Notice }) {
   const modeText = useModeText()
+  const { t } = useTranslation('billing')
+
+  if (notice.type === 'sub') {
+    const { sub } = notice
+
+    return (
+      <NoticeLine icon="star" testId="chat-sub-notice">
+        <Trans
+          t={t}
+          i18nKey={sub.kind === 'NEW' ? 'chat.subNew' : 'chat.subRenew'}
+          values={{ username: sub.username, tier: sub.tier }}
+          components={{ b: <strong className="font-semibold text-foreground not-italic" /> }}
+        />
+      </NoticeLine>
+    )
+  }
 
   return <NoticeLine>{notice.type === 'text' ? notice.text : modeText.changes(notice.mode, notice.previous).join(' · ')}</NoticeLine>
 }

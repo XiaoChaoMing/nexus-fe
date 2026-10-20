@@ -157,7 +157,8 @@
     "schedule": "Schedule",
     "channel": "Channel",
     "viewChannel": "View channel",
-    "community": "Community"
+    "community": "Community",
+    "monetization": "Income"
   },
   "category": {
     "label": "Category",
@@ -407,5 +408,149 @@
     "loadFailed": "Couldn't load",
     "retry": "Try again",
     "more": "Actions"
+  },
+  "monetization": {
+    "title": "Income",
+    "subtitle": "Your channel's subscription revenue, platform fee and payouts.",
+    "tabs": {
+      "label": "Income sections",
+      "overview": "Overview",
+      "tiers": "Tiers",
+      "ledger": "Ledger",
+      "payouts": "Payouts"
+    },
+    "range": {
+      "label": "Period",
+      "7d": "7 days",
+      "28d": "28 days",
+      "last_one": "Last {{count}} day",
+      "last_other": "Last {{count}} days"
+    },
+    "overview": {
+      "available": "Available balance",
+      "balanceLine": "Balance {{balance}} · Pending payout {{pending}}",
+      "pendingBadge": "Pending",
+      "withdraw": "Withdraw",
+      "minHint": "Minimum {{amount}} per payout",
+      "net": "Net income",
+      "gross": "Gross revenue",
+      "fee": "Platform fee ({{percent}}%)",
+      "today": "Today's revenue",
+      "todayNote": "Net of the {{percent}}% fee",
+      "formula": "Gross {{gross}} − Platform fee {{percent}}% {{fee}} = Net {{net}}",
+      "negative": "Your balance is negative because the payment gateway voided a transaction. You can't withdraw until it's positive.",
+      "subscribers": "Active subscribers",
+      "subscriberCount_one": "{{count}} subscriber",
+      "subscriberCount_other": "{{count}} subscribers",
+      "emptyTitle": "No subscribers yet — share your channel to get support",
+      "emptyBody": "Revenue and fees show up here once someone subscribes to your channel.",
+      "copyLink": "Copy channel link",
+      "copied": "Link copied",
+      "failed": "Couldn't load",
+      "seeIncome": "View income"
+    },
+    "tiers": {
+      "note": "Prices are set by NexusLive and are the same for every channel. You can pause Tier 2 and Tier 3 and edit the perks.",
+      "activeCount_one": "{{count}} active subscriber",
+      "activeCount_other": "{{count}} active subscribers",
+      "selling": "On sale",
+      "required": "Required",
+      "tier1Always": "Tier 1 is always on sale.",
+      "sellingOn": "New viewers can buy Tier {{tier}}.",
+      "sellingOff": "New viewers can't buy Tier {{tier}}.",
+      "paused": "Paused",
+      "description": "Perks description",
+      "descriptionHint": "Viewers see this when choosing a tier.",
+      "tooLong": "At most 200 characters",
+      "emotes": "Emotes unlocked",
+      "emotesNote": "Channel emotes are added by administrators.",
+      "noEmotes": "No channel emotes for this tier yet",
+      "pauseTitle": "Pause Tier {{tier}}?",
+      "pauseBody_one": "{{count}} Tier {{tier}} subscriber keeps the perks until the end of the period but can't renew. New viewers can't buy Tier {{tier}}.",
+      "pauseBody_other": "{{count}} Tier {{tier}} subscribers keep the perks until the end of the period but can't renew. New viewers can't buy Tier {{tier}}.",
+      "pauseConfirm": "Pause",
+      "paused_toast": "Tier {{tier}} paused",
+      "resumed_toast": "Tier {{tier}} is on sale again",
+      "saved": "Description saved",
+      "unsaved": "You have unsaved changes",
+      "save": "Save changes",
+      "failed": "Couldn't save. Try again later.",
+      "loadFailed": "Couldn't load the tiers",
+      "toggle": "Tier {{tier}} on sale"
+    },
+    "ledger": {
+      "caption": "Your channel's income ledger",
+      "cols": {
+        "time": "Time",
+        "kind": "Type",
+        "amount": "Amount",
+        "ref": "Reference"
+      },
+      "kinds": {
+        "revenue": "Subscription revenue",
+        "fee": "Platform fee",
+        "payout": "Payout",
+        "revenueReversed": "Revenue reversed — voided transaction",
+        "feeRefunded": "Platform fee refunded — voided transaction"
+      },
+      "payoutRef": "Payout request #{{code}}",
+      "empty": "No entries yet",
+      "loadFailed": "Couldn't load the ledger",
+      "note": "The ledger is append-only: entries are never edited or deleted."
+    },
+    "payouts": {
+      "formTitle": "Request a payout",
+      "available": "Available balance",
+      "amount": "Amount",
+      "amountHint": "Minimum {{min}} · Maximum {{max}}",
+      "all": "Withdraw all",
+      "bank": "Bank",
+      "bankPlaceholder": "Choose a bank",
+      "account": "Account number",
+      "accountHint": "6–20 digits",
+      "name": "Account holder",
+      "nameHint": "CAPITALS, no accents, exactly as at the bank",
+      "encrypted": "Bank details are encrypted; NexusLive only shows the last 4 digits.",
+      "manual": "An administrator reviews and pays out manually. The amount is held until the request is handled.",
+      "submit": "Send payout request",
+      "confirmTitle": "Withdraw <b>{{amount}}</b> to {{bank}} ••••{{last4}} ({{name}})?",
+      "confirmBody": "You can't edit or cancel the request after sending it.",
+      "confirm": "Send request",
+      "check": "Check again",
+      "sent": "Payout request sent",
+      "errors": {
+        "min": "Minimum amount is {{min}}",
+        "max": "Maximum amount is {{max}}",
+        "over": "More than your available balance ({{available}})",
+        "bank": "Choose a bank",
+        "account": "The account number has 6–20 digits",
+        "nameLength": "The account holder has 2 to 100 characters",
+        "nameFormat": "Use capital letters without accents and spaces only"
+      },
+      "insufficient": "You need an available balance of at least {{min}} to withdraw. You have {{available}}.",
+      "pendingTitle": "You have a pending request",
+      "pendingLine": "{{amount}} · {{bank}} ••••{{last4}} · sent {{date}}",
+      "pendingNote": "Each channel can have only one pending request at a time.",
+      "historyTitle": "Request history",
+      "cols": {
+        "date": "Requested",
+        "amount": "Amount",
+        "account": "Account",
+        "status": "Status",
+        "reviewed": "Handled",
+        "note": "Note"
+      },
+      "status": {
+        "REQUESTED": "Pending",
+        "APPROVED": "Paid out",
+        "REJECTED": "Rejected"
+      },
+      "empty": "No payout requests yet",
+      "loadFailed": "Couldn't load the request history",
+      "failed": "Couldn't send the request. Try again later."
+    },
+    "suspended": "Your channel is suspended. You can't edit tiers, get new subscribers or withdraw until it's restored.",
+    "loadMore": "Load more",
+    "allShown": "That's everything."
   }
 }

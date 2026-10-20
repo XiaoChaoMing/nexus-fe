@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
-import { CalendarDaysIcon, ExternalLinkIcon, FilmIcon, LayoutDashboardIcon, RadioIcon, TriangleAlertIcon, UserRoundCogIcon, UsersIcon, type LucideIcon } from 'lucide-react'
+import { CalendarDaysIcon, ExternalLinkIcon, FilmIcon, LayoutDashboardIcon, RadioIcon, TriangleAlertIcon, UserRoundCogIcon, UsersIcon, WalletIcon, type LucideIcon } from 'lucide-react'
 import { ChannelAvatar } from '@/features/channels/components/channel-avatar'
 import { profilePath } from '@/features/channels/lib/handle'
 import { useStudioChannel } from '@/features/studio/hooks/use-studio-data'
 import { cn } from '@/lib/utils'
 
-type Item = { to: string; label: 'nav.dashboard' | 'nav.stream' | 'nav.content' | 'nav.schedule' | 'nav.channel' | 'nav.community'; icon: LucideIcon }
+type Item = { to: string; label: 'nav.dashboard' | 'nav.stream' | 'nav.content' | 'nav.schedule' | 'nav.channel' | 'nav.community' | 'nav.monetization'; icon: LucideIcon }
 
 const ITEMS: Item[] = [
   { to: '/studio', label: 'nav.dashboard', icon: LayoutDashboardIcon },
@@ -15,6 +15,7 @@ const ITEMS: Item[] = [
   { to: '/studio/schedule', label: 'nav.schedule', icon: CalendarDaysIcon },
   { to: '/studio/channel', label: 'nav.channel', icon: UserRoundCogIcon },
   { to: '/studio/community', label: 'nav.community', icon: UsersIcon },
+  { to: '/studio/monetization', label: 'nav.monetization', icon: WalletIcon },
 ]
 
 /**

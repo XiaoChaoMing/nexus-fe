@@ -35,6 +35,10 @@ export type ChatMe = {
   canModerate: boolean
   /** GĐ5: the viewer's own ban or running timeout in this channel. */
   restriction: { type: 'BAN' | 'TIMEOUT'; until: string | null } | null
+  /** GĐ6: the viewer's Sub tier in this channel (0 = none), its end already checked by the server. */
+  subTier: number
+  /** GĐ6: highest channel-emote tier the viewer may use (owner 3, Mod / VIP / Admin at least 1). */
+  emoteTier: number
 }
 
 /** `pinned`: the one pinned message of the room (GĐ5), null when none. */
@@ -78,6 +82,10 @@ export type Emote = {
   imageUrl: string
   animated: boolean
   scope: 'GLOBAL' | 'CHANNEL'
+  /** GĐ6: the channel of a channel emote (null for global ones). */
+  channelId: string | null
+  /** GĐ6: lowest Sub tier that may use it; null = everyone (BR-H16). */
+  tierRequired: number | null
 }
 
 export type ChatSettings = ChatMode & { updatedAt: string | null }

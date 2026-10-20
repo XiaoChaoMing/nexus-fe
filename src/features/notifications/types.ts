@@ -3,7 +3,7 @@
  * in-app sentence is built here from `type` + `payload` (NXL-E §7.4), never taken from the server.
  */
 
-/** The eight types in BR-E01 order (settings table order). */
+/** The nine types in BR-E01 order (settings table order); `SUBSCRIPTION` came last in GĐ6. */
 export const NOTIFICATION_TYPES = [
   'CREATOR_LIVE',
   'STREAM_STARTING',
@@ -13,6 +13,7 @@ export const NOTIFICATION_TYPES = [
   'REPORT_RESULT',
   'CREATOR_APPLICATION',
   'SYSTEM',
+  'SUBSCRIPTION',
 ] as const
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
@@ -23,6 +24,15 @@ export type PersonRef = { id: string; username: string; displayName: string }
 export type ScheduleReason = 'CANCELLED' | 'MOVED' | 'SERIES_CHANGED' | 'CREATED'
 export type SystemKind = 'CHANNEL_SUSPENDED' | 'CHANNEL_RESTORED' | 'STREAM_TAKEDOWN'
 
+/** `SUBSCRIPTION` payloads (TSD GĐ6 §6.12), told apart by `kind`. */
+export type SubscriptionPayload =
+  | { kind: 'PAYMENT_SUCCEEDED' | 'PAYMENT_CONFIRMED_LATE' | 'PAYMENT_UNDER_REVIEW'; channel: ChannelRef | null; tier: number; subAction: 'NEW' | 'RENEW'; amount: number; currentPeriodEnd: string | null }
+  | { kind: 'PAYMENT_FAILED'; channel: ChannelRef | null; tier: number; status: string; failureReason: string }
+  | { kind: 'PAYMENT_VOIDED'; channel: ChannelRef | null; tier: number; amount: number; subscriptionStatus: string | null; currentPeriodEnd: string | null }
+  | { kind: 'SUB_EXPIRING'; channel: ChannelRef | null; tier: number; currentPeriodEnd: string | null; price: number; renewable: boolean }
+  | { kind: 'SUB_EXPIRED'; channel: ChannelRef | null; tier: number; reason: string }
+  | { kind: 'NEW_SUBSCRIBER'; lastSubscriber: PersonRef | null; tier: number }
+
 export type NotificationPayload =
   | { type: 'CREATOR_LIVE'; channel: ChannelRef | null; streamId: string; title: string }
   | { type: 'STREAM_STARTING'; channel: ChannelRef | null; occurrenceAt: string | null; title: string }
@@ -32,6 +42,7 @@ export type NotificationPayload =
   | { type: 'CREATOR_APPLICATION'; result: 'APPROVED' | 'REJECTED'; reason: string | null }
   | { type: 'REPORT_RESULT'; result: 'RESOLVED' | 'DISMISSED' }
   | { type: 'SYSTEM'; kind: SystemKind; reason: string; title: string | null }
+  | ({ type: 'SUBSCRIPTION' } & SubscriptionPayload)
   | { type: 'UNKNOWN' }
 
 export type AppNotification = {

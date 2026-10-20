@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { ChannelAvatar } from '@/features/channels/components/channel-avatar'
 import { FollowButton } from '@/features/channels/components/follow-button'
+import { SubscribeButton } from '@/features/billing/components/subscribe-button'
 import { ShareButton } from '@/features/channels/components/share-button'
 import { ReportMenu } from '@/features/moderation/components/report-menu'
 import { channelName } from '@/features/channels/lib/channel-display'
@@ -63,6 +64,7 @@ export function ChannelInfo({ stream: s, now, layout, compact = false }: Props) 
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <FollowButton channel={s.channel} />
+            <SubscribeButton channel={s.channel} />
             <ShareButton />
             {more}
           </div>
@@ -86,6 +88,7 @@ export function ChannelInfo({ stream: s, now, layout, compact = false }: Props) 
             <StreamStatusBadge status={s.status} />
           </div>
           <FollowButton channel={s.channel} className="h-11" />
+          <SubscribeButton channel={s.channel} size="lg" />
           <ShareButton className="size-11" />
           {more}
         </div>
@@ -110,8 +113,12 @@ export function ChannelInfo({ stream: s, now, layout, compact = false }: Props) 
             </span>
           )}
         </div>
-        <FollowButton channel={s.channel} className="h-11 px-3.5 text-body-sm" />
         {more}
+      </div>
+      <div className="flex items-center gap-2 px-4 pb-3" data-testid="channel-actions">
+        <FollowButton channel={s.channel} block className="h-11 flex-1 px-3.5 text-body-sm" />
+        <SubscribeButton channel={s.channel} size="lg" className="flex-1" />
+        <ShareButton className="size-11" />
       </div>
       {/* With the Chat tab open the title block gives the chat its space; the heading stays for screen readers. */}
       <div className={compact ? 'sr-only' : 'flex flex-col gap-2.5 px-4 pb-3'}>

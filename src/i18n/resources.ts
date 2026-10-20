@@ -1,5 +1,6 @@
 import enAccount from '@/locales/en/account.json'
 import enAuth from '@/locales/en/auth.json'
+import enBilling from '@/locales/en/billing.json'
 import enChannel from '@/locales/en/channel.json'
 import enChat from '@/locales/en/chat.json'
 import enCommon from '@/locales/en/common.json'
@@ -16,6 +17,7 @@ import enVod from '@/locales/en/vod.json'
 import enWatch from '@/locales/en/watch.json'
 import viAccount from '@/locales/vi/account.json'
 import viAuth from '@/locales/vi/auth.json'
+import viBilling from '@/locales/vi/billing.json'
 import viChannel from '@/locales/vi/channel.json'
 import viChat from '@/locales/vi/chat.json'
 import viCommon from '@/locales/vi/common.json'
@@ -35,7 +37,7 @@ export const SUPPORTED_LANGUAGES = ['vi', 'en'] as const
 export type Language = (typeof SUPPORTED_LANGUAGES)[number]
 export const DEFAULT_LANGUAGE: Language = 'vi'
 
-export const NAMESPACES = ['common', 'auth', 'account', 'creator', 'system', 'home', 'watch', 'player', 'studio', 'vod', 'chat', 'channel', 'discover', 'search', 'notifications', 'moderation'] as const
+export const NAMESPACES = ['common', 'auth', 'account', 'creator', 'system', 'home', 'watch', 'player', 'studio', 'vod', 'chat', 'channel', 'discover', 'search', 'notifications', 'moderation', 'billing'] as const
 export const DEFAULT_NS = 'common'
 
 /** Vietnamese is the source language: its files define the keys every other language must have. */
@@ -57,6 +59,7 @@ export const resources = {
     search: viSearch,
     notifications: viNotifications,
     moderation: viModeration,
+    billing: viBilling,
   },
   en: {
     common: enCommon,
@@ -75,5 +78,6 @@ export const resources = {
     search: enSearch,
     notifications: enNotifications,
     moderation: enModeration,
+    billing: enBilling,
   },
 } as const

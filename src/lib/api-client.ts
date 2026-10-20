@@ -72,12 +72,23 @@ async function parse<T>(res: Response): Promise<T> {
   return (payload as { data: T } | null)?.data as T
 }
 
-export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+async function request(path: string, opts: RequestOptions): Promise<Response> {
   let res = await send(path, opts)
 
   if (res.status === 401 && opts.auth && (await authHooks.refresh())) {
     res = await send(path, opts)
   }
 
-  return parse<T>(res)
+  return res
+}
+
+export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  return parse<T>(await request(path, opts))
+}
+
+/** Like `apiRequest`, with the HTTP status (billing answers `201` for a new order, `200` for the pending one). */
+export async function apiRequestWithStatus<T>(path: string, opts: RequestOptions = {}): Promise<{ data: T; status: number }> {
+  const res = await request(path, opts)
+
+  return { data: await parse<T>(res), status: res.status }
 }

@@ -6,9 +6,17 @@ import type { Emote } from '@/features/chat/types'
 
 const RECENT_KEY = 'nxl.recentEmotes'
 
-/** Global emotes (GĐ3 has no channel emotes); rarely change, so cached for the session. */
-export function useEmotes() {
-  const query = useQuery({ queryKey: ['chat', 'emotes'], queryFn: chatApi.emotes, staleTime: Infinity, retry: 1 })
+/**
+ * Global emotes, and with `channelId` the channel's own first (GĐ6, `tierRequired`). Global ones rarely change and
+ * stay for the session; a channel's list follows the server cache (1 minute).
+ */
+export function useEmotes(channelId?: string | null) {
+  const query = useQuery({
+    queryKey: ['chat', 'emotes', channelId ?? 'global'],
+    queryFn: () => chatApi.emotes(channelId),
+    staleTime: channelId ? 60_000 : Infinity,
+    retry: 1,
+  })
   const emotes = useMemo(() => query.data ?? [], [query.data])
   const byCode = useMemo(() => new Map(emotes.map((e) => [e.code, e] as const)), [emotes])
 

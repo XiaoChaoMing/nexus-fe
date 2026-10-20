@@ -56,7 +56,18 @@
     "streamTakedownNoTitle": "Buổi phát của bạn đã bị gỡ do vi phạm quy định",
     "unknown": "Bạn có một thông báo mới",
     "someone": "Một người dùng",
-    "aChannel": "Một kênh"
+    "aChannel": "Một kênh",
+    "subPaid": "Thanh toán thành công: bạn đã subscribe <b>Tier {{tier}}</b> kênh <b>{{channel}}</b> tới {{date}}",
+    "subRenewed": "Đã gia hạn <b>Tier {{tier}}</b> kênh <b>{{channel}}</b> tới {{date}}",
+    "subLate": "Thanh toán đã được xác nhận: <b>Tier {{tier}}</b> kênh <b>{{channel}}</b> có hiệu lực tới {{date}}",
+    "subReview": "Đã nhận thanh toán {{amount}} cho <b>Tier {{tier}}</b> kênh <b>{{channel}}</b> — đang được xem xét",
+    "subFailed": "Thanh toán chưa hoàn tất cho <b>Tier {{tier}}</b> kênh <b>{{channel}}</b> — {{reason}}",
+    "subVoided": "Giao dịch {{amount}} cho <b>Tier {{tier}}</b> kênh <b>{{channel}}</b> đã bị cổng thanh toán hủy. Thời hạn subscription giảm 30 ngày.",
+    "subVoidedEnded": "Giao dịch {{amount}} cho <b>Tier {{tier}}</b> kênh <b>{{channel}}</b> đã bị cổng thanh toán hủy. Subscription đã kết thúc.",
+    "subExpiring_other": "Subscription <b>Tier {{tier}}</b> kênh <b>{{channel}}</b> sẽ hết hạn sau {{count}} ngày ({{date}}). Gia hạn để giữ badge và emote.",
+    "subExpired": "Subscription <b>Tier {{tier}}</b> kênh <b>{{channel}}</b> đã hết hạn",
+    "subNew": "<b>@{{name}}</b> vừa subscribe Tier {{tier}}",
+    "subNewGrouped_other": "<b>@{{name}}</b> và {{count}} người khác vừa subscribe kênh của bạn"
   },
   "toast": {
     "live": "<b>{{channel}}</b> đang phát",
@@ -90,7 +101,8 @@
       "NEW_FOLLOWER": "Người theo dõi mới",
       "REPORT_RESULT": "Kết quả báo cáo",
       "CREATOR_APPLICATION": "Kết quả đơn Creator",
-      "SYSTEM": "Thông báo hệ thống"
+      "SYSTEM": "Thông báo hệ thống",
+      "SUBSCRIPTION": "Subscription & thanh toán"
     },
     "descriptions": {
       "CREATOR_LIVE": "Khi kênh bạn theo dõi bắt đầu phát",
@@ -100,8 +112,10 @@
       "NEW_FOLLOWER": "Khi có người theo dõi kênh của bạn",
       "REPORT_RESULT": "Khi báo cáo của bạn được xử lý",
       "CREATOR_APPLICATION": "Khi đơn đăng ký Creator được duyệt hoặc từ chối",
-      "SYSTEM": "Về tài khoản và kênh của bạn"
-    }
+      "SYSTEM": "Về tài khoản và kênh của bạn",
+      "SUBSCRIPTION": "Kết quả thanh toán, nhắc gia hạn, subscriber mới"
+    },
+    "receiptNote": "Email biên nhận thanh toán luôn được gửi, kể cả khi bạn tắt email loại này."
   },
   "unsubscribe": {
     "pending": "Đang xử lý…",
@@ -111,5 +125,13 @@
     "invalidTitle": "Liên kết hủy nhận không hợp lệ hoặc đã hết hiệu lực",
     "failedTitle": "Không xử lý được yêu cầu. Thử lại sau.",
     "openSettings": "Mở cài đặt thông báo"
+  },
+  "reasons": {
+    "CANCELLED_BY_USER": "bạn đã hủy thanh toán",
+    "DECLINED": "ngân hàng/thẻ từ chối giao dịch",
+    "EXPIRED": "đơn đã hết hạn sau 30 phút",
+    "AMOUNT_MISMATCH": "số tiền không khớp",
+    "PROVIDER_ERROR": "cổng thanh toán đang lỗi",
+    "UNKNOWN": "chưa xác định được kết quả"
   }
 }

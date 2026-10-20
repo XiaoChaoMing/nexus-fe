@@ -12,7 +12,7 @@ import type {
   Fragment,
   RoomStatus,
 } from '@/features/chat/types'
-import type { IncomingEvent } from '@/features/chat/lib/chat-state'
+import type { IncomingEvent, SubNotice } from '@/features/chat/lib/chat-state'
 
 /**
  * Chat payloads (REST and WebSocket) are untrusted: these turn them into the app's types, dropping what does not
@@ -130,6 +130,13 @@ function parseRestriction(v: unknown): ChatMe['restriction'] {
   return { type: v.type, until: strOrNull(v.until) }
 }
 
+/** 0–3; anything else is 0 (servers before GĐ6 send neither field). */
+function tierNumber(v: unknown): number {
+  const n = num(v)
+
+  return n !== null && n >= 0 && n <= 3 ? Math.trunc(n) : 0
+}
+
 function parseMe(v: unknown): ChatMe | null {
   if (!isRec(v)) return null
   const details = isRec(v.details) ? v.details : {}
@@ -148,6 +155,8 @@ function parseMe(v: unknown): ChatMe | null {
     // Servers before GĐ5 have no flag: the roles that could already change the chat modes.
     canModerate: typeof v.canModerate === 'boolean' ? v.canModerate : role === 'STREAMER' || role === 'MODERATOR' || role === 'ADMIN',
     restriction,
+    subTier: tierNumber(v.subTier),
+    emoteTier: tierNumber(v.emoteTier),
   }
 }
 
@@ -236,7 +245,16 @@ export function parseEmotes(v: unknown): Emote[] {
     const code = str(e.code)
     const imageUrl = safeImageUrl(e.imageUrl ?? e.url)
     if (!code || !imageUrl) continue
-    out.push({ id: str(e.id, code), code, imageUrl, animated: e.animated === true, scope: e.scope === 'CHANNEL' ? 'CHANNEL' : 'GLOBAL' })
+    const tierRequired = num(e.tierRequired)
+    out.push({
+      id: str(e.id, code),
+      code,
+      imageUrl,
+      animated: e.animated === true,
+      scope: e.scope === 'CHANNEL' || strOrNull(e.channelId) ? 'CHANNEL' : 'GLOBAL',
+      channelId: strOrNull(e.channelId),
+      tierRequired: tierRequired !== null && tierRequired >= 1 && tierRequired <= 3 ? Math.trunc(tierRequired) : null,
+    })
   }
 
   return out
@@ -248,12 +266,19 @@ export function parseSettings(v: unknown): ChatSettings {
   return { ...parseMode(r), updatedAt: strOrNull(r.updatedAt) }
 }
 
-/** `system` event: `{type, text, meta}` (NXL-B §13). */
-export function parseSystemEvent(v: unknown): { kind: string; text: string } | null {
+/** `system` event: `{type, text, meta}` (NXL-B §13); GĐ6 `SUB_NEW` / `SUB_RENEW` carry `meta {userId, username, tier}`. */
+export function parseSystemEvent(v: unknown): { kind: string; text: string; sub: SubNotice | null } | null {
   if (!isRec(v)) return null
   const text = str(v.text)
+  const kind = str(v.type ?? v.kind).toLowerCase()
+  const meta = isRec(v.meta) ? v.meta : {}
+  const tier = num(meta.tier)
+  const sub: SubNotice | null =
+    (kind === 'sub_new' || kind === 'sub_renew') && str(meta.username) && tier !== null && tier >= 1 && tier <= 3
+      ? { kind: kind === 'sub_new' ? 'NEW' : 'RENEW', userId: str(meta.userId), username: str(meta.username), tier: Math.trunc(tier) }
+      : null
 
-  return text ? { kind: str(v.type ?? v.kind).toLowerCase(), text } : null
+  return text || sub ? { kind, text, sub } : null
 }
 
 /** Kinds of `system` events the client already renders itself (from `mode_change`). */
@@ -277,7 +302,9 @@ export function parseChatEvent(type: string, data: unknown): IncomingEvent | nul
     case 'system': {
       const sys = parseSystemEvent(data)
 
-      return sys && !LOCAL_SYSTEM_KINDS.has(sys.kind) ? { type: 'system', text: sys.text } : null
+      if (!sys || LOCAL_SYSTEM_KINDS.has(sys.kind)) return null
+
+      return sys.sub ? { type: 'system', text: sys.text, sub: sys.sub } : { type: 'system', text: sys.text }
     }
     case 'mode_change':
       return { type: 'mode_change', mode: parseMode(isRec(data) && isRec(data.mode) ? data.mode : data) }

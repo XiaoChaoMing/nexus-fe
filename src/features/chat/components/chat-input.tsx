@@ -4,6 +4,8 @@ import { BanIcon, ClockIcon, LockIcon, LogInIcon, SendHorizontalIcon, SmileIcon,
 import { Button } from '@/components/ui/button'
 import { useResendVerification } from '@/features/account/hooks/use-resend-verification'
 import { FollowButton } from '@/features/channels/components/follow-button'
+import { SubscribeButton } from '@/features/billing/components/subscribe-button'
+import { useOpenSubscribe } from '@/features/billing/hooks/use-open-subscribe'
 import { EmotePicker } from '@/features/chat/components/emote-picker'
 import { usernameColor } from '@/features/chat/lib/appearance'
 import type { ChatRoom } from '@/features/chat/hooks/use-chat-room'
@@ -172,6 +174,7 @@ export function ChatInput({ room, channel, modeBar, leading, inTab = false }: In
   const [caret, setCaret] = useState(0)
   const [active, setActive] = useState(0)
   const [dismissedAt, setDismissedAt] = useState<number | null>(null)
+  const openSubscribe = useOpenSubscribe()
   const ref = useRef<HTMLTextAreaElement>(null)
   const listId = useId()
   const helpId = useId()
@@ -323,6 +326,8 @@ export function ChatInput({ room, channel, modeBar, leading, inTab = false }: In
   const action =
     lock?.kind === 'followers' ? (
       <FollowButton channel={channel} className="h-8 shrink-0 gap-2 px-3 text-body-sm max-md:h-11 [&_svg]:size-4" />
+    ) : lock?.kind === 'subs' ? (
+      <SubscribeButton channel={channel} size="sm" className="max-md:h-11" testId="chat-subscribe" />
     ) : lock?.kind === 'emailUnverified' ? (
       <ResendEmail />
     ) : null
@@ -388,6 +393,9 @@ export function ChatInput({ room, channel, modeBar, leading, inTab = false }: In
             {enabled && (
               <EmotePicker
                 disabled={!enabled}
+                channel={channel ? { id: channel.id, name: channel.displayName || channel.handle } : null}
+                me={state.me}
+                onSubscribe={() => channel && openSubscribe(channel, { signedIn: true })}
                 onPick={(code) => {
                   // The picker stays open (several emotes in a row): insert without moving the focus.
                   const next = insertToken(draft, Math.min(caret, draft.length), code)

@@ -20,6 +20,11 @@ import { NotificationSettingsPage } from '@/features/notifications/notification-
 import { NotificationsPage } from '@/features/notifications/notifications-page'
 import { UnsubscribePage } from '@/features/notifications/unsubscribe-page'
 import { SettingsLayout } from '@/features/settings/settings-layout'
+import { CheckoutPage } from '@/features/billing/pages/checkout-page'
+import { CheckoutRedirectPage } from '@/features/billing/pages/redirect-page'
+import { CheckoutResultPage } from '@/features/billing/pages/result-page'
+import { PaymentsSettingsPage } from '@/features/billing/pages/payments-page'
+import { SubscriptionsSettingsPage } from '@/features/billing/pages/subscriptions-page'
 import { AccountLockedPage, NotFoundPage, ServerErrorPage, SessionExpiredPage } from '@/features/system/pages/system-pages'
 
 // No admin routes here: administration is the separate nexuslive-admin app (VITE_ADMIN_URL).
@@ -39,6 +44,8 @@ export const router = createBrowserRouter([
       { path: '/reset-password', element: <ResetPasswordPage /> },
       // E-mail unsubscribe link (NXL-E): no account needed, no app frame (frame 25).
       { path: '/notifications/unsubscribe', element: <UnsubscribePage /> },
+      // 29 · Chuyển sang SePay: no app frame, the signed form is posted from here.
+      { element: <RequireAuth />, children: [{ path: '/checkout/redirect', element: <CheckoutRedirectPage /> }] },
       {
         element: <AppShell />,
         // Lazy player routes: shown while their chunk loads on a direct visit.
@@ -71,9 +78,13 @@ export const router = createBrowserRouter([
                   { path: 'account', element: <SettingsAccountPage /> },
                   { path: 'notifications', element: <NotificationSettingsPage /> },
                   { path: 'privacy', element: <PrivacySettingsPage /> },
+                  { path: 'subscriptions', element: <SubscriptionsSettingsPage /> },
+                  { path: 'payments', element: <PaymentsSettingsPage /> },
                 ],
               },
               { path: '/notifications', element: <NotificationsPage /> },
+              { path: '/checkout', element: <CheckoutPage /> },
+              { path: '/checkout/result', element: <CheckoutResultPage /> },
               { path: '/moderation/:channel', element: <ModerationPage /> },
               { path: '/creator/apply', element: <CreatorApplyPage /> },
               {
@@ -86,6 +97,7 @@ export const router = createBrowserRouter([
                   { path: 'schedule', lazy: async () => ({ Component: (await import('@/features/studio/schedule-page')).StudioSchedulePage }) },
                   { path: 'channel', lazy: async () => ({ Component: (await import('@/features/studio/channel-page')).StudioChannelPage }) },
                   { path: 'community', lazy: async () => ({ Component: (await import('@/features/studio/community-page')).StudioCommunityPage }) },
+                  { path: 'monetization', lazy: async () => ({ Component: (await import('@/features/studio/monetization/monetization-page')).StudioMonetizationPage }) },
                   // Older links (notification-svc NEW_FOLLOWER) name the overview "dashboard".
                   { path: 'dashboard', element: <Navigate to="/studio" replace /> },
                 ],

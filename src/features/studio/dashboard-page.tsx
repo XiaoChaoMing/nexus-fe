@@ -12,10 +12,43 @@ import { ViewerCount } from '@/features/streams/components/viewer-count'
 import { NotCreatorYet } from '@/features/studio/components/not-creator'
 import { useChannelStats, useDashboard, useSchedules } from '@/features/studio/hooks/use-studio-data'
 import { StudioPageHeader } from '@/features/studio/studio-layout'
+import { feePercent } from '@/features/billing/lib/money'
+import { MoneyTile } from '@/features/studio/monetization/overview-tab'
+import { useMonetizationSummary } from '@/features/studio/monetization/use-monetization'
 import type { DashboardStream, StatsRange } from '@/features/studio/types'
 import { useNow } from '@/hooks/use-now'
 import { errorCode } from '@/lib/api-error'
 import { elapsedSince, formatDate, formatDuration, formatNumber } from '@/lib/format'
+
+/** GĐ6 · "Doanh thu hôm nay": today's net in the viewer's time zone; fails on its own (NXL-G2 E-G2-20). */
+function RevenueTodayTile() {
+  const { t } = useTranslation('studio')
+  const q = useMonetizationSummary('7d')
+  const s = q.data
+  if (q.isError && !s) {
+    return (
+      <div className="col-span-2 xl:col-span-1">
+        <InlineError label={t('monetization.overview.failed')} onRetry={() => void q.refetch()} className="h-full p-3" />
+      </div>
+    )
+  }
+
+  return (
+    <MoneyTile
+      label={t('monetization.overview.today')}
+      value={s?.todayNet.amount ?? 0}
+      note={t('monetization.overview.todayNote', { percent: feePercent(s?.feeBps ?? 500) })}
+      loading={!s}
+      accent
+      testId="tile-revenue-today"
+      className="col-span-2 xl:col-span-1"
+    >
+      <Link to="/studio/monetization" className="mt-0.5 w-fit text-label-sm font-semibold text-primary hover:underline">
+        {t('monetization.overview.seeIncome')} ›
+      </Link>
+    </MoneyTile>
+  )
+}
 
 /** Stat Tile: label, big number, optional note (no charts in GĐ4). */
 function StatTile({ label, value, note, loading }: { label: string; value: string; note?: string; loading?: boolean }) {
@@ -180,7 +213,7 @@ export function StudioDashboardPage() {
           ]}
         />
       </div>
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
         <StatTile label={t('dashboard.stats.streams')} value={formatNumber(d?.stats.streamCount ?? 0)} loading={!d && !dashboard.isError} />
         <StatTile
           label={t('dashboard.stats.hours')}
@@ -203,6 +236,7 @@ export function StudioDashboardPage() {
             loading={!stats.data}
           />
         )}
+        <RevenueTodayTile />
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">

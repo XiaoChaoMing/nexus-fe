@@ -99,6 +99,8 @@
     "profile": "Profile",
     "security": "Account & security",
     "notifications": "Notifications",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "subscriptions": "Subscriptions",
+    "payments": "Payment history"
   }
 }

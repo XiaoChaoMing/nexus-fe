@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
@@ -24,6 +25,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { channelsApi } from '@/features/channels/api/channels-api'
 import { FollowButton } from '@/features/channels/components/follow-button'
+import { SubscribeButton } from '@/features/billing/components/subscribe-button'
+import { useOpenSubscribe } from '@/features/billing/hooks/use-open-subscribe'
 import { ScheduleCard } from '@/features/channels/components/schedule-card'
 import { ShareButton } from '@/features/channels/components/share-button'
 import { ReportMenu } from '@/features/moderation/components/report-menu'
@@ -76,8 +79,27 @@ function useLatestVods(channelId: string | undefined) {
   })
 }
 
+/** `?subscribe=renew` (renewal reminder, e-mail and notification links): the Subscribe flow opens on Xem lại. */
+function useSubscribeLink(p: ChannelProfileFull) {
+  const [params, setParams] = useSearchParams()
+  const signedIn = useAuthStore((s) => s.status === 'authenticated')
+  const openSubscribe = useOpenSubscribe()
+  const wanted = params.get('subscribe')
+
+  useEffect(() => {
+    if (!wanted) return
+    const next = new URLSearchParams(params)
+    next.delete('subscribe')
+    setParams(next, { replace: true })
+    openSubscribe({ id: p.id, handle: p.handle, displayName: p.displayName, avatarUrl: p.avatarUrl }, { step: wanted === 'renew' ? 'review' : undefined, signedIn })
+    // Once per link.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wanted])
+}
+
 function ChannelHeader({ profile: p }: { profile: ChannelProfileFull }) {
   const { t } = useTranslation(['channel', 'common'])
+  useSubscribeLink(p)
   const now = useNow(60_000)
   const live = p.isLive && p.currentStream
   const viewers = p.currentStream?.viewerCount
@@ -126,7 +148,7 @@ function ChannelHeader({ profile: p }: { profile: ChannelProfileFull }) {
             </Link>
           )}
         </div>
-        <div className="flex items-center gap-2 max-md:w-full">
+        <div className="flex items-center gap-2 max-md:w-full max-md:flex-wrap">
           <FollowButton
             channel={p}
             seed={p.viewer ? { following: p.viewer.following, notifyLevel: p.viewer.notifyLevel } : null}
@@ -134,8 +156,9 @@ function ChannelHeader({ profile: p }: { profile: ChannelProfileFull }) {
             block
             className="max-md:flex-1"
           />
-          <ShareButton path={profilePath(p.handle)} />
-          <ReportMenu channelId={p.id} target={{ type: 'CHANNEL', id: p.id, displayName: p.displayName || p.handle, handle: p.handle, avatarUrl: p.avatarUrl }} />
+          <ShareButton path={profilePath(p.handle)} className="md:order-last" />
+          <ReportMenu channelId={p.id} target={{ type: 'CHANNEL', id: p.id, displayName: p.displayName || p.handle, handle: p.handle, avatarUrl: p.avatarUrl }} className="md:order-last" />
+          <SubscribeButton channel={p} owner={p.viewer?.isOwner} className="max-md:order-last max-md:h-11 max-md:w-full" />
         </div>
       </div>
     </header>

@@ -155,7 +155,7 @@ describe('chatReducer — room', () => {
     now: 0,
     snapshot: {
       room: { status: 'OPEN', mode: { slowSec: 0, followersMin: 10, subsOnly: false, blockLinks: false }, pinned: null },
-      me: { role: 'VIEWER', badges: [], color: null, canSend: false, reason: 'CHAT_FOLLOWERS_ONLY', retryAfterSec: null, until: null, requiredMin: 10, canModerate: false, restriction: null, ...over },
+      me: { role: 'VIEWER', badges: [], color: null, canSend: false, reason: 'CHAT_FOLLOWERS_ONLY', retryAfterSec: null, until: null, requiredMin: 10, canModerate: false, restriction: null, subTier: 0, emoteTier: 0, ...over },
     },
   })
 
@@ -210,7 +210,7 @@ describe('chatReducer — moderation (GĐ5)', () => {
     now: 0,
     snapshot: {
       room: { status: 'OPEN', mode: { slowSec: 0, followersMin: null, subsOnly: false, blockLinks: false }, pinned },
-      me: { role: 'VIEWER', badges: [], color: null, canSend: true, reason: null, retryAfterSec: null, until: null, requiredMin: null, canModerate: false, restriction: null },
+      me: { role: 'VIEWER', badges: [], color: null, canSend: true, reason: null, retryAfterSec: null, until: null, requiredMin: null, canModerate: false, restriction: null, subTier: 0, emoteTier: 0 },
     },
   })
   const line = (s: ChatState, id: string) => s.items.find((i) => i.kind === 'message' && i.message.id === id)
@@ -275,7 +275,7 @@ describe('chatReducer — moderation (GĐ5)', () => {
       now: Date.parse('2026-10-15T10:00:00Z'),
       snapshot: {
         room: { status: 'OPEN', mode: { slowSec: 0, followersMin: null, subsOnly: false, blockLinks: true }, pinned: null },
-        me: { role: 'MODERATOR', badges: [], color: null, canSend: true, reason: null, retryAfterSec: null, until: null, requiredMin: null, canModerate: true, restriction: { type: 'TIMEOUT', until: '2026-10-15T10:05:00Z' } },
+        me: { role: 'MODERATOR', badges: [], color: null, canSend: true, reason: null, retryAfterSec: null, until: null, requiredMin: null, canModerate: true, restriction: { type: 'TIMEOUT', until: '2026-10-15T10:05:00Z' }, subTier: 0, emoteTier: 1 },
       },
     })
     expect(s.lock).toEqual({ kind: 'timeout', until: '2026-10-15T10:05:00Z' })

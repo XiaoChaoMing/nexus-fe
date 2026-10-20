@@ -155,7 +155,8 @@
     "schedule": "Lịch phát",
     "channel": "Kênh",
     "viewChannel": "Xem kênh",
-    "community": "Cộng đồng"
+    "community": "Cộng đồng",
+    "monetization": "Thu nhập"
   },
   "category": {
     "label": "Danh mục",
@@ -401,5 +402,145 @@
     "loadFailed": "Không tải được",
     "retry": "Thử lại",
     "more": "Thao tác"
+  },
+  "monetization": {
+    "title": "Thu nhập",
+    "subtitle": "Doanh thu Subscription, phí nền tảng và rút tiền của kênh.",
+    "tabs": {
+      "label": "Mục thu nhập",
+      "overview": "Tổng quan",
+      "tiers": "Tier",
+      "ledger": "Sổ cái",
+      "payouts": "Rút tiền"
+    },
+    "range": {
+      "label": "Khoảng thời gian",
+      "7d": "7 ngày",
+      "28d": "28 ngày",
+      "last_other": "{{count}} ngày qua"
+    },
+    "overview": {
+      "available": "Số dư khả dụng",
+      "balanceLine": "Số dư {{balance}} · Đang chờ rút {{pending}}",
+      "pendingBadge": "Chờ duyệt",
+      "withdraw": "Rút tiền",
+      "minHint": "Tối thiểu {{amount}} mỗi lần rút",
+      "net": "Thực nhận",
+      "gross": "Doanh thu gộp",
+      "fee": "Phí nền tảng ({{percent}}%)",
+      "today": "Doanh thu hôm nay",
+      "todayNote": "Thực nhận sau phí {{percent}}%",
+      "formula": "Gộp {{gross}} − Phí nền tảng {{percent}}% {{fee}} = Thực nhận {{net}}",
+      "negative": "Số dư âm do một giao dịch bị cổng thanh toán hủy. Bạn chưa thể rút tiền cho tới khi số dư dương.",
+      "subscribers": "Subscriber đang hiệu lực",
+      "subscriberCount_other": "{{count}} subscriber",
+      "emptyTitle": "Chưa có subscriber — chia sẻ kênh để nhận ủng hộ",
+      "emptyBody": "Doanh thu và phí sẽ hiện ở đây khi có người subscribe kênh của bạn.",
+      "copyLink": "Sao chép liên kết kênh",
+      "copied": "Đã sao chép liên kết",
+      "failed": "Không tải được",
+      "seeIncome": "Xem thu nhập"
+    },
+    "tiers": {
+      "note": "Giá do NexusLive đặt và giống nhau cho mọi kênh. Bạn có thể tạm ngưng Tier 2, Tier 3 và sửa mô tả quyền lợi.",
+      "activeCount_other": "{{count}} subscriber đang hiệu lực",
+      "selling": "Đang bán",
+      "required": "Bắt buộc",
+      "tier1Always": "Tier 1 luôn mở bán.",
+      "sellingOn": "Người xem mới mua được Tier {{tier}}.",
+      "sellingOff": "Người xem mới không mua được Tier {{tier}}.",
+      "paused": "Tạm ngưng",
+      "description": "Mô tả quyền lợi",
+      "descriptionHint": "Người xem thấy mô tả này khi chọn tier.",
+      "tooLong": "Mô tả tối đa 200 ký tự",
+      "emotes": "Emote mở khóa",
+      "emotesNote": "Emote kênh do quản trị viên thêm.",
+      "noEmotes": "Kênh chưa có emote cho tier này",
+      "pauseTitle": "Tạm ngưng Tier {{tier}}?",
+      "pauseBody_other": "{{count}} subscriber Tier {{tier}} giữ quyền lợi tới hết kỳ nhưng không gia hạn được. Người xem mới không mua được Tier {{tier}}.",
+      "pauseConfirm": "Tạm ngưng",
+      "paused_toast": "Đã tạm ngưng Tier {{tier}}",
+      "resumed_toast": "Đã mở bán lại Tier {{tier}}",
+      "saved": "Đã lưu mô tả",
+      "unsaved": "Bạn có thay đổi chưa lưu",
+      "save": "Lưu thay đổi",
+      "failed": "Không lưu được. Thử lại sau.",
+      "loadFailed": "Không tải được các tier",
+      "toggle": "Đang bán Tier {{tier}}"
+    },
+    "ledger": {
+      "caption": "Sổ cái thu nhập của kênh",
+      "cols": {
+        "time": "Thời điểm",
+        "kind": "Loại",
+        "amount": "Số tiền",
+        "ref": "Tham chiếu"
+      },
+      "kinds": {
+        "revenue": "Doanh thu Subscription",
+        "fee": "Phí nền tảng",
+        "payout": "Rút tiền",
+        "revenueReversed": "Đảo doanh thu — giao dịch bị hủy",
+        "feeRefunded": "Hoàn phí nền tảng — giao dịch bị hủy"
+      },
+      "payoutRef": "Yêu cầu rút #{{code}}",
+      "empty": "Chưa có bút toán nào",
+      "loadFailed": "Không tải được sổ cái",
+      "note": "Sổ cái chỉ thêm, không sửa hay xóa bút toán."
+    },
+    "payouts": {
+      "formTitle": "Yêu cầu rút tiền",
+      "available": "Số dư khả dụng",
+      "amount": "Số tiền",
+      "amountHint": "Tối thiểu {{min}} · Tối đa {{max}}",
+      "all": "Rút toàn bộ",
+      "bank": "Ngân hàng",
+      "bankPlaceholder": "Chọn ngân hàng",
+      "account": "Số tài khoản",
+      "accountHint": "6–20 chữ số",
+      "name": "Tên chủ tài khoản",
+      "nameHint": "IN HOA, không dấu, đúng như trên ngân hàng",
+      "encrypted": "Thông tin ngân hàng được mã hóa; NexusLive chỉ hiển thị 4 số cuối.",
+      "manual": "Quản trị viên xem xét và chi trả thủ công. Số tiền được giữ lại cho tới khi yêu cầu được xử lý.",
+      "submit": "Gửi yêu cầu rút tiền",
+      "confirmTitle": "Rút <b>{{amount}}</b> về {{bank}} ••••{{last4}} ({{name}})?",
+      "confirmBody": "Bạn không thể sửa hoặc hủy yêu cầu sau khi gửi.",
+      "confirm": "Gửi yêu cầu",
+      "check": "Kiểm tra lại",
+      "sent": "Đã gửi yêu cầu rút tiền",
+      "errors": {
+        "min": "Số tiền tối thiểu {{min}}",
+        "max": "Số tiền tối đa {{max}}",
+        "over": "Vượt số dư khả dụng ({{available}})",
+        "bank": "Chọn ngân hàng",
+        "account": "Số tài khoản gồm 6–20 chữ số",
+        "nameLength": "Tên chủ tài khoản từ 2 đến 100 ký tự",
+        "nameFormat": "Chỉ dùng chữ in hoa không dấu và khoảng trắng"
+      },
+      "insufficient": "Cần số dư khả dụng tối thiểu {{min}} để rút tiền. Hiện có {{available}}.",
+      "pendingTitle": "Bạn có một yêu cầu đang chờ duyệt",
+      "pendingLine": "{{amount}} · {{bank}} ••••{{last4}} · gửi {{date}}",
+      "pendingNote": "Mỗi kênh chỉ có một yêu cầu chờ duyệt tại một thời điểm.",
+      "historyTitle": "Lịch sử yêu cầu",
+      "cols": {
+        "date": "Ngày yêu cầu",
+        "amount": "Số tiền",
+        "account": "Tài khoản",
+        "status": "Trạng thái",
+        "reviewed": "Ngày xử lý",
+        "note": "Ghi chú"
+      },
+      "status": {
+        "REQUESTED": "Chờ duyệt",
+        "APPROVED": "Đã chi trả",
+        "REJECTED": "Bị từ chối"
+      },
+      "empty": "Chưa có yêu cầu rút tiền nào",
+      "loadFailed": "Không tải được lịch sử yêu cầu",
+      "failed": "Không gửi được yêu cầu. Thử lại sau."
+    },
+    "suspended": "Kênh đang bị tạm ngưng. Bạn chưa thể sửa tier, nhận subscriber mới hoặc rút tiền cho tới khi kênh được mở lại.",
+    "loadMore": "Tải thêm",
+    "allShown": "Đã hiện tất cả."
   }
 }

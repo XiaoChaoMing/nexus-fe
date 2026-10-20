@@ -1,16 +1,23 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Outlet, useLocation } from 'react-router'
-import { BellIcon, ShieldIcon, UserRoundIcon, UserRoundXIcon, type LucideIcon } from 'lucide-react'
+import { BellIcon, ReceiptTextIcon, ShieldIcon, StarIcon, UserRoundIcon, UserRoundXIcon, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-type Tab = { to: string; label: 'settingsNav.profile' | 'settingsNav.security' | 'settingsNav.notifications' | 'settingsNav.privacy'; icon: LucideIcon; active: (path: string, hash: string) => boolean }
+type Tab = {
+  to: string
+  label: 'settingsNav.profile' | 'settingsNav.security' | 'settingsNav.notifications' | 'settingsNav.privacy' | 'settingsNav.subscriptions' | 'settingsNav.payments'
+  icon: LucideIcon
+  active: (path: string, hash: string) => boolean
+}
 
 const TABS: Tab[] = [
   { to: '/settings/account', label: 'settingsNav.profile', icon: UserRoundIcon, active: (p, h) => p === '/settings/account' && h !== '#security' },
   { to: '/settings/account#security', label: 'settingsNav.security', icon: ShieldIcon, active: (p, h) => p === '/settings/account' && h === '#security' },
   { to: '/settings/notifications', label: 'settingsNav.notifications', icon: BellIcon, active: (p) => p === '/settings/notifications' },
   { to: '/settings/privacy', label: 'settingsNav.privacy', icon: UserRoundXIcon, active: (p) => p === '/settings/privacy' },
+  { to: '/settings/subscriptions', label: 'settingsNav.subscriptions', icon: StarIcon, active: (p) => p === '/settings/subscriptions' },
+  { to: '/settings/payments', label: 'settingsNav.payments', icon: ReceiptTextIcon, active: (p) => p === '/settings/payments' },
 ]
 
 /**

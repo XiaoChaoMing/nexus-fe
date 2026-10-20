@@ -3,6 +3,8 @@ import { useGatedAction } from '@/features/auth/hooks/use-gated-action'
 import { useAuthStore } from '@/features/auth/stores/auth-store'
 import { chatApi } from '@/features/chat/api/chat-api'
 import { useEmotes } from '@/features/chat/hooks/use-emotes'
+import { isEmoteLocked } from '@/features/billing/lib/state'
+import { usePaymentEvents } from '@/features/billing/stores/subscribe-store'
 import { chatReducer, initialChatState, recentChatters, type ChatState, type IncomingEvent } from '@/features/chat/lib/chat-state'
 import { checkDraft, localFragments } from '@/features/chat/lib/compose'
 import { CHAT_LIMITS } from '@/features/chat/lib/constants'
@@ -95,7 +97,10 @@ export function useChatRoom({ streamId, channelId, status, endedOnArrival }: Opt
   const signedIn = useAuthStore((s) => s.status === 'authenticated')
   const gated = useGatedAction()
   const realtimeStatus = useRealtimeStatus()
-  const { byCode } = useEmotes()
+  const { emotes } = useEmotes(channelId)
+  // A locked channel emote typed by hand stays text (brief K6 cell 6), so the optimistic line shows it as text too.
+  const emoteTier = state.me?.emoteTier ?? 0
+  const byCode = useMemo(() => new Map(emotes.filter((e) => !isEmoteLocked(e.tierRequired, emoteTier)).map((e) => [e.code, e] as const)), [emotes, emoteTier])
   const [returned, setReturned] = useState<{ body: string; nonce: number } | null>(null)
   const timers = useRef(new Map<string, number>())
   const bodies = useRef(new Map<string, string>())
@@ -280,6 +285,14 @@ export function useChatRoom({ streamId, channelId, status, endedOnArrival }: Opt
   }, [state.phase, loadHistory])
 
   const chatters = useMemo(() => recentChatters(state.items, me?.id ?? null), [state.items, me?.id])
+
+  // `payment_updated` for this channel (another tab paid): the perks apply here without a reload.
+  const payment = usePaymentEvents((s) => s.last)
+  useEffect(() => {
+    const sub = payment?.subscription
+    if (payment?.status !== 'PAID' || !sub || sub.channelId !== channelId || sub.status === 'EXPIRED') return
+    dispatch({ type: 'subscribed', tier: sub.tier })
+  }, [payment, channelId])
 
   return { streamId, channelId, state, connection, view, me, chatters, returned, send, retry, setPaused, clearNotice, reconnect, modLost }
 }

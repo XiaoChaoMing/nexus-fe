@@ -11,6 +11,9 @@ import { minutesUntil, shouldToast } from '@/features/notifications/lib/center'
 import { parseCount, parseNotification } from '@/features/notifications/lib/parse'
 import type { AppNotification } from '@/features/notifications/types'
 import { useRealtimeTopic } from '@/lib/realtime'
+import { onPaymentUpdated } from '@/features/billing/hooks/use-billing'
+import { parsePaymentUpdate } from '@/features/billing/lib/parse'
+import { usePaymentEvents } from '@/features/billing/stores/subscribe-store'
 
 /** Toast/Live hides after this long; sonner pauses it while hovered or focused. */
 const LIVE_TOAST_MS = 8000
@@ -106,6 +109,16 @@ export function NotificationCenter() {
       if (!userId) return
       if (ev.type === 'unread_count') {
         setUnreadCount(qc, userId, parseCount(ev.data))
+
+        return
+      }
+      if (ev.type === 'payment_updated') {
+        // GĐ6: billing → chat → `user:{id}`; the result page, buttons, settings and the chat room follow it.
+        const update = parsePaymentUpdate(ev.data)
+        if (update) {
+          onPaymentUpdated(qc, userId, update)
+          usePaymentEvents.getState().push(update)
+        }
 
         return
       }

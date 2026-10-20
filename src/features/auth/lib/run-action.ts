@@ -4,6 +4,7 @@ import { followAfterSignIn } from '@/features/channels/lib/follow-cache'
 import { remindAfterSignIn } from '@/features/channels/hooks/use-reminder'
 import { goLiveTarget } from '@/features/auth/lib/roles'
 import { openReportFromParams } from '@/features/moderation/stores/report-store'
+import { openSubscribeFromParams } from '@/features/billing/stores/subscribe-store'
 import { sanitizeReturnTo, type PendingAction } from '@/features/auth/lib/pending-action'
 import type { Me } from '@/features/auth/types'
 
@@ -51,6 +52,22 @@ export function runAction(action: Pick<PendingAction, 'type' | 'params' | 'retur
       const back = sanitizeReturnTo(action.returnTo, currentPath)
       if (back !== currentPath) navigate(back)
       openReportFromParams(action.params)
+
+      return
+    }
+    case 'subscribe': {
+      const back = sanitizeReturnTo(action.returnTo, currentPath)
+      if (back !== currentPath) navigate(back)
+      // Phones get the checkout page (28b); the owner signed in on their own channel sees the read-only mode.
+      const phone = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767.98px)').matches
+      if (phone && action.params.handle) {
+        const q = new URLSearchParams({ channel: action.params.handle })
+        if (action.params.step) q.set('step', action.params.step)
+        navigate(`/checkout?${q.toString()}`)
+
+        return
+      }
+      openSubscribeFromParams(action.params)
 
       return
     }

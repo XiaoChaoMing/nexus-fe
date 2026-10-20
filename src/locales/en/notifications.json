@@ -60,7 +60,20 @@
     "streamTakedownNoTitle": "Your stream was taken down for breaking the rules",
     "unknown": "You have a new notification",
     "someone": "Someone",
-    "aChannel": "A channel"
+    "aChannel": "A channel",
+    "subPaid": "Payment successful: you subscribed to <b>Tier {{tier}}</b> of <b>{{channel}}</b> until {{date}}",
+    "subRenewed": "Renewed <b>Tier {{tier}}</b> of <b>{{channel}}</b> until {{date}}",
+    "subLate": "Payment confirmed: <b>Tier {{tier}}</b> of <b>{{channel}}</b> is active until {{date}}",
+    "subReview": "Payment of {{amount}} received for <b>Tier {{tier}}</b> of <b>{{channel}}</b> — under review",
+    "subFailed": "Payment not completed for <b>Tier {{tier}}</b> of <b>{{channel}}</b> — {{reason}}",
+    "subVoided": "The payment gateway voided your {{amount}} transaction for <b>Tier {{tier}}</b> of <b>{{channel}}</b>. Your subscription was shortened by 30 days.",
+    "subVoidedEnded": "The payment gateway voided your {{amount}} transaction for <b>Tier {{tier}}</b> of <b>{{channel}}</b>. Your subscription has ended.",
+    "subExpiring_one": "Your <b>Tier {{tier}}</b> subscription to <b>{{channel}}</b> ends in {{count}} day ({{date}}). Renew to keep your badge and emotes.",
+    "subExpiring_other": "Your <b>Tier {{tier}}</b> subscription to <b>{{channel}}</b> ends in {{count}} days ({{date}}). Renew to keep your badge and emotes.",
+    "subExpired": "Your <b>Tier {{tier}}</b> subscription to <b>{{channel}}</b> has ended",
+    "subNew": "<b>@{{name}}</b> just subscribed at Tier {{tier}}",
+    "subNewGrouped_one": "<b>@{{name}}</b> and {{count}} other just subscribed to your channel",
+    "subNewGrouped_other": "<b>@{{name}}</b> and {{count}} others just subscribed to your channel"
   },
   "toast": {
     "live": "<b>{{channel}}</b> is live",
@@ -95,7 +108,8 @@
       "NEW_FOLLOWER": "New followers",
       "REPORT_RESULT": "Report results",
       "CREATOR_APPLICATION": "Creator application result",
-      "SYSTEM": "System notifications"
+      "SYSTEM": "System notifications",
+      "SUBSCRIPTION": "Subscriptions & payments"
     },
     "descriptions": {
       "CREATOR_LIVE": "When a channel you follow starts streaming",
@@ -105,8 +119,10 @@
       "NEW_FOLLOWER": "When someone follows your channel",
       "REPORT_RESULT": "When your report has been handled",
       "CREATOR_APPLICATION": "When your Creator application is approved or rejected",
-      "SYSTEM": "About your account and channel"
-    }
+      "SYSTEM": "About your account and channel",
+      "SUBSCRIPTION": "Payment results, renewal reminders, new subscribers"
+    },
+    "receiptNote": "Payment receipts are always e-mailed, even with this e-mail type off."
   },
   "unsubscribe": {
     "pending": "Working on it…",
@@ -116,5 +132,13 @@
     "invalidTitle": "This unsubscribe link is invalid or no longer works",
     "failedTitle": "We couldn't process the request. Try again later.",
     "openSettings": "Open notification settings"
+  },
+  "reasons": {
+    "CANCELLED_BY_USER": "you cancelled the payment",
+    "DECLINED": "your bank or card declined it",
+    "EXPIRED": "the order expired after 30 minutes",
+    "AMOUNT_MISMATCH": "the amount doesn't match",
+    "PROVIDER_ERROR": "the payment gateway had a problem",
+    "UNKNOWN": "the result is unknown"
   }
 }

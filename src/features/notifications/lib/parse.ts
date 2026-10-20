@@ -90,6 +90,39 @@ export function parsePayload(type: NotificationType | null, raw: unknown): Notif
 
       return kind ? { type, kind, reason: str(p.reason), title: strOrNull(p.title) } : { type: 'UNKNOWN' }
     }
+    case 'SUBSCRIPTION':
+      return parseSubscription(p)
+    default:
+      return { type: 'UNKNOWN' }
+  }
+}
+
+function num(v: unknown): number {
+  if (typeof v === 'number' && Number.isFinite(v)) return Math.trunc(v)
+  if (typeof v === 'string' && /^-?\d+$/.test(v)) return Number(v)
+
+  return 0
+}
+
+function parseSubscription(p: Rec): NotificationPayload {
+  const channel = channelRef(p.channel)
+  const tier = num(p.tier)
+  const end = isDate(p.currentPeriodEnd) ? p.currentPeriodEnd : null
+  switch (p.kind) {
+    case 'PAYMENT_SUCCEEDED':
+    case 'PAYMENT_CONFIRMED_LATE':
+    case 'PAYMENT_UNDER_REVIEW':
+      return { type: 'SUBSCRIPTION', kind: p.kind, channel, tier, subAction: p.subAction === 'RENEW' ? 'RENEW' : 'NEW', amount: num(p.amount), currentPeriodEnd: end }
+    case 'PAYMENT_FAILED':
+      return { type: 'SUBSCRIPTION', kind: p.kind, channel, tier, status: str(p.status), failureReason: str(p.failureReason) }
+    case 'PAYMENT_VOIDED':
+      return { type: 'SUBSCRIPTION', kind: p.kind, channel, tier, amount: num(p.amount), subscriptionStatus: strOrNull(p.subscriptionStatus), currentPeriodEnd: end }
+    case 'SUB_EXPIRING':
+      return { type: 'SUBSCRIPTION', kind: p.kind, channel, tier, currentPeriodEnd: end, price: num(p.price), renewable: p.renewable === true }
+    case 'SUB_EXPIRED':
+      return { type: 'SUBSCRIPTION', kind: p.kind, channel, tier, reason: str(p.reason) }
+    case 'NEW_SUBSCRIBER':
+      return { type: 'SUBSCRIPTION', kind: p.kind, lastSubscriber: personRef(p.lastSubscriber), tier }
     default:
       return { type: 'UNKNOWN' }
   }

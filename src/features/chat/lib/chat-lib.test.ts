@@ -111,7 +111,7 @@ describe('error mapping (NXL-B §13)', () => {
   })
 
   it('a snapshot refusal locks without a notice or a modal', () => {
-    const me: ChatMe = { role: 'GUEST', badges: [], color: null, canSend: false, reason: 'UNAUTHORIZED', retryAfterSec: null, until: null, requiredMin: null, canModerate: false, restriction: null }
+    const me: ChatMe = { role: 'GUEST', badges: [], color: null, canSend: false, reason: 'UNAUTHORIZED', retryAfterSec: null, until: null, requiredMin: null, canModerate: false, restriction: null, subTier: 0, emoteTier: 0 }
     expect(effectFromMe(me)).toEqual({})
     expect(effectFromMe({ ...me, role: 'VIEWER', reason: 'CHAT_SLOW_MODE', retryAfterSec: 4 }, 0)).toEqual({ cooldownUntil: 4000 })
   })
@@ -254,7 +254,7 @@ describe('GĐ5 chat payloads', () => {
   })
 
   it('effectFromMe takes the ban / running timeout of the snapshot', () => {
-    const me: ChatMe = { role: 'VIEWER', badges: [], color: null, canSend: false, reason: null, retryAfterSec: null, until: null, requiredMin: null, canModerate: false, restriction: { type: 'BAN', until: null } }
+    const me: ChatMe = { role: 'VIEWER', badges: [], color: null, canSend: false, reason: null, retryAfterSec: null, until: null, requiredMin: null, canModerate: false, restriction: { type: 'BAN', until: null }, subTier: 0, emoteTier: 0 }
     expect(effectFromMe(me)).toEqual({ lock: { kind: 'banned' } })
     expect(effectFromMe({ ...me, restriction: { type: 'TIMEOUT', until: '2026-10-15T10:05:00Z' } }, Date.parse('2026-10-15T10:00:00Z'))).toEqual({ lock: { kind: 'timeout', until: '2026-10-15T10:05:00Z' } })
     expect(effectFromMe({ ...me, canSend: true, restriction: { type: 'TIMEOUT', until: '2026-10-15T09:00:00Z' } }, Date.parse('2026-10-15T10:00:00Z'))).toEqual({})

@@ -19,13 +19,16 @@ export type ChatItem =
   | { kind: 'notice'; key: string; notice: Notice }
   | { kind: 'divider'; key: string }
 
-/** System lines: a mode change (rendered in the viewer's language) or server text. */
-export type Notice = { type: 'mode'; mode: ChatMode; previous: ChatMode | null } | { type: 'text'; text: string }
+/** GĐ6 system line "@an vừa subscribe Tier 1" / "@an đã gia hạn Tier 1" (rendered in the viewer's language). */
+export type SubNotice = { kind: 'NEW' | 'RENEW'; userId: string; username: string; tier: number }
+
+/** System lines: a mode change (rendered in the viewer's language), a new / renewed Sub, or server text. */
+export type Notice = { type: 'mode'; mode: ChatMode; previous: ChatMode | null } | { type: 'sub'; sub: SubNotice; text: string } | { type: 'text'; text: string }
 
 export type IncomingEvent =
   | { type: 'message'; message: ChatMessage }
   | { type: 'ack'; clientMsgId: string; messageId: string }
-  | { type: 'system'; text: string }
+  | { type: 'system'; text: string; sub?: SubNotice }
   | { type: 'mode_change'; mode: ChatMode }
   | { type: 'room_state'; status: RoomStatus }
   | { type: 'sampling'; active: boolean }
@@ -69,6 +72,8 @@ export type ChatAction =
   | { type: 'clearNotice' }
   /** A moderation call answered FORBIDDEN: the role is gone, the tools hide (design 03e cell 13). */
   | { type: 'modLost' }
+  /** GĐ6: the viewer's payment for this channel went through (`payment_updated`): Sub perks apply at once. */
+  | { type: 'subscribed'; tier: number }
   | { type: 'reset' }
 
 export const initialChatState: ChatState = {
@@ -253,7 +258,7 @@ function applyEvent(state: ChatState, ev: IncomingEvent, myId: string | null, my
     case 'system': {
       const s = { ...state, seq: state.seq + 1 }
 
-      return appendLines(s, [noticeItem(s, { type: 'text', text: ev.text })])
+      return appendLines(s, [noticeItem(s, ev.sub ? { type: 'sub', sub: ev.sub, text: ev.text } : { type: 'text', text: ev.text })])
     }
     case 'mode_change': {
       const previous = state.room?.mode ?? null
@@ -407,9 +412,29 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
       return state.notice ? { ...state, notice: null } : state
     case 'modLost':
       return state.me ? { ...state, me: { ...state.me, canModerate: false, role: state.me.role === 'MODERATOR' ? 'VIEWER' : state.me.role } } : state
+    case 'subscribed':
+      return onSubscribed(state, action.tier)
     case 'reset':
       return initialChatState
   }
+}
+
+const SUB_BADGES = ['SUB_T1', 'SUB_T2', 'SUB_T3'] as const
+
+/**
+ * A payment for this channel was confirmed while the room is open (brief K6 cell 9): Subs-only opens, the channel
+ * emotes of the tier unlock and the next own line carries the badge, without reloading. The next snapshot
+ * (reconnect) is the server's word again.
+ */
+function onSubscribed(state: ChatState, tier: number): ChatState {
+  if (tier < 1 || tier > 3) return state
+  const lock = state.lock?.kind === 'subs' ? null : state.lock
+  if (!state.me) return { ...state, lock }
+  const badge = SUB_BADGES[tier - 1]
+  const badges = [...state.me.badges.filter((b) => !(SUB_BADGES as readonly string[]).includes(b)), badge]
+  const me = { ...state.me, subTier: tier, emoteTier: Math.max(state.me.emoteTier, tier), badges, canSend: state.me.reason === 'CHAT_SUBS_ONLY' ? true : state.me.canSend }
+
+  return { ...state, me, lock }
 }
 
 /** Distinct people who chatted recently, newest first (AF02 suggestions). */

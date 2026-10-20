@@ -1,15 +1,32 @@
 import { Trans, useTranslation } from 'react-i18next'
-import { BadgeCheckIcon, FileXIcon, FlagIcon, ShieldAlertIcon, ShieldCheckIcon, VideoOffIcon, type LucideIcon } from 'lucide-react'
+import {
+  BadgeCheckIcon,
+  CircleAlertIcon,
+  ClockIcon,
+  FileXIcon,
+  FlagIcon,
+  HeadsetIcon,
+  ReceiptTextIcon,
+  ShieldAlertIcon,
+  ShieldCheckIcon,
+  StarIcon,
+  StarOffIcon,
+  VideoOffIcon,
+  type LucideIcon,
+} from 'lucide-react'
 import { ChannelAvatar } from '@/features/channels/components/channel-avatar'
 import { usernameColor } from '@/features/chat/lib/appearance'
-import { sentenceOf } from '@/features/notifications/lib/sentence'
+import { sentenceOf, type FailureKey } from '@/features/notifications/lib/sentence'
 import type { AppNotification, PersonRef } from '@/features/notifications/types'
 import { cn } from '@/lib/utils'
 
 /** The sentence with bold names (`<b>` → <strong>), as React text — never HTML from the server. */
 export function NotificationSentence({ n, className }: { n: AppNotification; className?: string }) {
   const { t } = useTranslation('notifications')
-  const { key, values } = sentenceOf(n, { channel: t('item.aChannel'), person: t('item.someone') })
+  const sentence = sentenceOf(n, { channel: t('item.aChannel'), person: t('item.someone') })
+  const { key } = sentence
+  // A payment failure ends with its reason, translated here (the reason is data, the sentence is copy).
+  const values = key === 'item.subFailed' ? { ...sentence.values, reason: t(`reasons.${sentence.values.reason as FailureKey}`) } : sentence.values
 
   return (
     <p className={cn('text-body-md leading-5 break-words text-foreground', className)}>
@@ -29,7 +46,7 @@ function Initials({ person }: { person: PersonRef | null }) {
   )
 }
 
-function IconBox({ icon: Icon, tone }: { icon: LucideIcon; tone: 'primary' | 'cyan' | 'danger' | 'warning' }) {
+function IconBox({ icon: Icon, tone }: { icon: LucideIcon; tone: 'primary' | 'cyan' | 'danger' | 'warning' | 'neutral' }) {
   return (
     <span
       className={cn(
@@ -38,6 +55,7 @@ function IconBox({ icon: Icon, tone }: { icon: LucideIcon; tone: 'primary' | 'cy
         tone === 'cyan' && 'bg-cyan/15 text-cyan-soft',
         tone === 'danger' && 'bg-destructive/15 text-destructive',
         tone === 'warning' && 'bg-warning/15 text-warning',
+        tone === 'neutral' && 'bg-card text-muted-foreground',
       )}
       aria-hidden
     >
@@ -72,6 +90,31 @@ export function NotificationLead({ n, ring = 'ring-surface' }: { n: AppNotificat
       if (p.kind === 'CHANNEL_RESTORED') return <IconBox icon={ShieldCheckIcon} tone="warning" />
 
       return <IconBox icon={p.kind === 'STREAM_TAKEDOWN' ? VideoOffIcon : ShieldAlertIcon} tone="danger" />
+    case 'SUBSCRIPTION':
+      switch (p.kind) {
+        case 'PAYMENT_SUCCEEDED':
+        case 'PAYMENT_CONFIRMED_LATE':
+          return (
+            <span className="relative inline-flex size-10 shrink-0">
+              <ChannelAvatar channel={p.channel} size="lg" className="size-10 outline outline-border" />
+              <span className={cn('absolute -right-1 -bottom-1 grid size-4.5 place-items-center rounded-full bg-primary text-primary-foreground ring-2', ring)} aria-hidden>
+                <StarIcon className="size-2.5" strokeWidth={3} />
+              </span>
+            </span>
+          )
+        case 'NEW_SUBSCRIBER':
+          return <Initials person={p.lastSubscriber} />
+        case 'PAYMENT_VOIDED':
+          return <IconBox icon={ReceiptTextIcon} tone="danger" />
+        case 'SUB_EXPIRED':
+          return <IconBox icon={StarOffIcon} tone="neutral" />
+        case 'PAYMENT_UNDER_REVIEW':
+          return <IconBox icon={HeadsetIcon} tone="warning" />
+        case 'SUB_EXPIRING':
+          return <IconBox icon={ClockIcon} tone="warning" />
+        default:
+          return <IconBox icon={CircleAlertIcon} tone="warning" />
+      }
     default:
       return <IconBox icon={FlagIcon} tone="cyan" />
   }

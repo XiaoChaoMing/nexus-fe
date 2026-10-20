@@ -23,6 +23,8 @@ export type PendingActionType =
   | 'chat'
   /** Report something (NXL-F §3.7): the report modal opens again after sign-in (`target` = JSON). */
   | 'report'
+  /** Subscribe to a channel (NXL-H, brief K1): the Subscribe modal opens again on that channel after sign-in. */
+  | 'subscribe'
 
 export type PendingAction = {
   type: PendingActionType
@@ -34,7 +36,7 @@ export type PendingAction = {
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
-const TYPES: readonly PendingActionType[] = ['goLive', 'becomeCreator', 'follow', 'remind', 'navigate', 'chat', 'report']
+const TYPES: readonly PendingActionType[] = ['goLive', 'becomeCreator', 'follow', 'remind', 'navigate', 'chat', 'report', 'subscribe']
 
 function defaultStorage(): StorageLike | null {
   try {

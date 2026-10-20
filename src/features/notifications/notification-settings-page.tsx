@@ -149,6 +149,7 @@ export function NotificationSettingsPage() {
                 <td className="px-5 py-3.5">
                   <p className="text-body-md font-medium text-foreground">{t(`settings.types.${s.type}`)}</p>
                   <p className="text-[13px] leading-4.75 text-muted-foreground">{t(`settings.descriptions.${s.type}`)}</p>
+                  {s.type === 'SUBSCRIPTION' && <p className="mt-1 text-[12px] leading-4.5 text-muted-foreground" data-testid="receipt-note">{t('settings.receiptNote')}</p>}
                 </td>
                 <td className="px-2">
                   <Cell setting={s} channel="inApp" emailVerified={data.emailVerified} onChange={onChange} />
@@ -166,6 +167,7 @@ export function NotificationSettingsPage() {
             <li key={s.type} className="flex flex-col gap-1 rounded-panel border bg-surface p-4">
               <p className="text-body-md font-medium text-foreground">{t(`settings.types.${s.type}`)}</p>
               <p className="text-[13px] leading-4.75 text-muted-foreground">{t(`settings.descriptions.${s.type}`)}</p>
+              {s.type === 'SUBSCRIPTION' && <p className="text-[12px] leading-4.5 text-muted-foreground" data-testid="receipt-note">{t('settings.receiptNote')}</p>}
               <div className="mt-1 flex min-h-11 items-center justify-between">
                 <span className="text-body-md text-foreground">{t('settings.colInApp')}</span>
                 <Cell setting={s} channel="inApp" emailVerified={data.emailVerified} onChange={onChange} />
