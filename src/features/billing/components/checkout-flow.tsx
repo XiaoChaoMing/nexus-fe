@@ -12,7 +12,7 @@ import { STEPS, type CheckoutFlow } from '@/features/billing/hooks/use-checkout-
 import type { ChannelRef, MethodChoice, Tier } from '@/features/billing/types'
 import { ChannelAvatar } from '@/features/channels/components/channel-avatar'
 import type { Emote } from '@/features/chat/types'
-import { formatDay, formatVnd } from '@/lib/format'
+import { formatDate, formatDay, formatVnd } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 const METHOD_ICON: Record<MethodChoice, LucideIcon> = {
@@ -105,7 +105,7 @@ function TierCard({ tier, state, selected, selectable, until, emotes, stacked, o
           </span>
         )}
       </span>
-      {state === 'current' && until && <span className="w-fit rounded-sm bg-success/15 px-1.5 py-0.5 text-label-sm font-semibold text-success">{t('tier.current', { date: formatDay(until) })}</span>}
+      {state === 'current' && until && <span className="w-fit rounded-sm bg-success/15 px-1.5 py-0.5 text-label-sm font-semibold whitespace-nowrap text-success">{t('tier.current', { date: formatDate(until, { day: '2-digit', month: '2-digit' }) })}</span>}
       {state === 'paused' && <span className="w-fit rounded-sm bg-muted-foreground/15 px-1.5 py-0.5 text-label-sm font-semibold text-muted-foreground">{t('tier.paused')}</span>}
       <span className={cn('flex items-baseline gap-1', dim && 'opacity-50')}>
         <Vnd value={tier.price.amount} className="text-[20px] leading-7 font-semibold text-foreground" />

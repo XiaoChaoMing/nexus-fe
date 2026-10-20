@@ -147,7 +147,7 @@ test('M5 Subscribe: modal → fake PSP → success → chat perks → settings �
     await studio.goto('/studio')
     await expect(studio.getByTestId('tile-revenue-today')).toContainText(/\d/)
     await studio.goto('/studio/monetization')
-    await expect(studio.getByTestId('tile-today')).toBeVisible()
+    await expect(studio.getByTestId('tile-today')).toContainText(/[1-9][\d.]* ₫/)
     const todayBefore = Number(((await studio.getByTestId('tile-today').textContent()) ?? '').match(/([\d.]+) ₫/)?.[1].replace(/\./g, '') ?? '0')
     expect(todayBefore, 'today net includes this payment').toBeGreaterThanOrEqual(56_050)
     await expect(studio.getByTestId('fee-formula')).toContainText('Phí nền tảng 5%')

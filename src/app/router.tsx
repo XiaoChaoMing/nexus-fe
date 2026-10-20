@@ -20,11 +20,6 @@ import { NotificationSettingsPage } from '@/features/notifications/notification-
 import { NotificationsPage } from '@/features/notifications/notifications-page'
 import { UnsubscribePage } from '@/features/notifications/unsubscribe-page'
 import { SettingsLayout } from '@/features/settings/settings-layout'
-import { CheckoutPage } from '@/features/billing/pages/checkout-page'
-import { CheckoutRedirectPage } from '@/features/billing/pages/redirect-page'
-import { CheckoutResultPage } from '@/features/billing/pages/result-page'
-import { PaymentsSettingsPage } from '@/features/billing/pages/payments-page'
-import { SubscriptionsSettingsPage } from '@/features/billing/pages/subscriptions-page'
 import { AccountLockedPage, NotFoundPage, ServerErrorPage, SessionExpiredPage } from '@/features/system/pages/system-pages'
 
 // No admin routes here: administration is the separate nexuslive-admin app (VITE_ADMIN_URL).
@@ -45,7 +40,7 @@ export const router = createBrowserRouter([
       // E-mail unsubscribe link (NXL-E): no account needed, no app frame (frame 25).
       { path: '/notifications/unsubscribe', element: <UnsubscribePage /> },
       // 29 · Chuyển sang SePay: no app frame, the signed form is posted from here.
-      { element: <RequireAuth />, children: [{ path: '/checkout/redirect', element: <CheckoutRedirectPage /> }] },
+      { element: <RequireAuth />, hydrateFallbackElement: <div className="min-h-dvh bg-background" />, children: [{ path: '/checkout/redirect', lazy: async () => ({ Component: (await import('@/features/billing/pages/redirect-page')).CheckoutRedirectPage }) }] },
       {
         element: <AppShell />,
         // Lazy player routes: shown while their chunk loads on a direct visit.
@@ -78,13 +73,13 @@ export const router = createBrowserRouter([
                   { path: 'account', element: <SettingsAccountPage /> },
                   { path: 'notifications', element: <NotificationSettingsPage /> },
                   { path: 'privacy', element: <PrivacySettingsPage /> },
-                  { path: 'subscriptions', element: <SubscriptionsSettingsPage /> },
-                  { path: 'payments', element: <PaymentsSettingsPage /> },
+                  { path: 'subscriptions', lazy: async () => ({ Component: (await import('@/features/billing/pages/subscriptions-page')).SubscriptionsSettingsPage }) },
+                  { path: 'payments', lazy: async () => ({ Component: (await import('@/features/billing/pages/payments-page')).PaymentsSettingsPage }) },
                 ],
               },
               { path: '/notifications', element: <NotificationsPage /> },
-              { path: '/checkout', element: <CheckoutPage /> },
-              { path: '/checkout/result', element: <CheckoutResultPage /> },
+              { path: '/checkout', lazy: async () => ({ Component: (await import('@/features/billing/pages/checkout-page')).CheckoutPage }) },
+              { path: '/checkout/result', lazy: async () => ({ Component: (await import('@/features/billing/pages/result-page')).CheckoutResultPage }) },
               { path: '/moderation/:channel', element: <ModerationPage /> },
               { path: '/creator/apply', element: <CreatorApplyPage /> },
               {

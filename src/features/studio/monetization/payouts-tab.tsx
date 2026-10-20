@@ -271,12 +271,12 @@ function History() {
             <table className="w-full text-left text-body-sm">
               <thead className="text-label-sm text-muted-foreground">
                 <tr className="border-b">
-                  <th scope="col" className="px-3 py-2.5 font-medium">{t('monetization.payouts.cols.date')}</th>
-                  <th scope="col" className="px-3 py-2.5 text-right font-medium">{t('monetization.payouts.cols.amount')}</th>
-                  <th scope="col" className="px-3 py-2.5 font-medium">{t('monetization.payouts.cols.account')}</th>
-                  <th scope="col" className="px-3 py-2.5 font-medium">{t('monetization.payouts.cols.status')}</th>
-                  <th scope="col" className="px-3 py-2.5 font-medium">{t('monetization.payouts.cols.reviewed')}</th>
-                  <th scope="col" className="px-3 py-2.5 font-medium">{t('monetization.payouts.cols.note')}</th>
+                  <th scope="col" className="px-3 py-2.5 font-medium whitespace-nowrap">{t('monetization.payouts.cols.date')}</th>
+                  <th scope="col" className="px-3 py-2.5 text-right font-medium whitespace-nowrap">{t('monetization.payouts.cols.amount')}</th>
+                  <th scope="col" className="px-3 py-2.5 font-medium whitespace-nowrap">{t('monetization.payouts.cols.account')}</th>
+                  <th scope="col" className="px-3 py-2.5 font-medium whitespace-nowrap">{t('monetization.payouts.cols.status')}</th>
+                  <th scope="col" className="px-3 py-2.5 font-medium whitespace-nowrap">{t('monetization.payouts.cols.reviewed')}</th>
+                  <th scope="col" className="px-3 py-2.5 font-medium whitespace-nowrap">{t('monetization.payouts.cols.note')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -336,8 +336,8 @@ export function PayoutsTab({ suspended }: { suspended: boolean }) {
   const state = s ? payoutFormState({ summary: s, hasPending: pendingPayout !== null || s.pendingPayout.amount > 0, suspended }) : null
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[480px_minmax(0,1fr)]" data-testid="monetization-payouts">
-      <section className="flex flex-col gap-4 rounded-xl border bg-surface p-5" aria-labelledby="payout-form-title">
+    <div className="grid gap-6 2xl:grid-cols-[480px_minmax(0,1fr)]" data-testid="monetization-payouts">
+      <section className="flex w-full max-w-120 flex-col gap-4 rounded-xl border bg-surface p-5 2xl:max-w-none" aria-labelledby="payout-form-title">
         <h2 id="payout-form-title" className="font-heading text-headline-sm">
           {t('monetization.payouts.formTitle')}
         </h2>

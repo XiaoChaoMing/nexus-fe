@@ -80,10 +80,10 @@ export function LedgerTab() {
           <caption className="sr-only">{t('monetization.ledger.caption')}</caption>
           <thead className="text-label-sm text-muted-foreground">
             <tr className="border-b">
-              <th scope="col" className="px-3 py-2.5 font-medium">{t('monetization.ledger.cols.time')}</th>
-              <th scope="col" className="px-3 py-2.5 font-medium">{t('monetization.ledger.cols.kind')}</th>
-              <th scope="col" className="px-3 py-2.5 text-right font-medium">{t('monetization.ledger.cols.amount')}</th>
-              <th scope="col" className="px-3 py-2.5 font-medium">{t('monetization.ledger.cols.ref')}</th>
+              <th scope="col" className="px-3 py-2.5 font-medium whitespace-nowrap">{t('monetization.ledger.cols.time')}</th>
+              <th scope="col" className="px-3 py-2.5 font-medium whitespace-nowrap">{t('monetization.ledger.cols.kind')}</th>
+              <th scope="col" className="px-3 py-2.5 text-right font-medium whitespace-nowrap">{t('monetization.ledger.cols.amount')}</th>
+              <th scope="col" className="px-3 py-2.5 font-medium whitespace-nowrap">{t('monetization.ledger.cols.ref')}</th>
             </tr>
           </thead>
           <tbody>
