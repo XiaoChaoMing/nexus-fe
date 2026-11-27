@@ -4,15 +4,16 @@ import { channelName } from '@/features/channels/lib/channel-display'
 import { watchedPercent } from '@/features/home/lib/featured'
 import { Thumbnail } from '@/features/home/components/thumbnail'
 import { formatTimecode } from '@/features/player/lib/live-edge'
-import type { ContinueWatchingItem } from '@/features/streams/types'
+import { isUploaded, vodDate, type ContinueWatchingItem } from '@/features/streams/types'
 import { relativeTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-/** Card/Continue: replay thumbnail with duration and progress bar, "Đã xem N%", title and channel. */
+/** Card/Continue: replay or uploaded-video thumbnail with duration and progress bar, "Đã xem N%", title and channel. */
 export function ContinueCard({ item, now, className }: { item: ContinueWatchingItem; now: number; className?: string }) {
   const { t } = useTranslation('home')
   const { vod } = item
   const pct = watchedPercent(item.positionSec, vod.durationSec)
+  const when = relativeTime(vodDate(vod), now)
 
   return (
     <Link
@@ -29,7 +30,7 @@ export function ContinueCard({ item, now, className }: { item: ContinueWatchingI
       </span>
       <span className="flex flex-col gap-1 px-3.5 pt-3 pb-3.5">
         <span className="flex items-center justify-between gap-2 text-label-sm font-normal">
-          <span className="truncate text-subtle-foreground">{t('continue.streamed', { time: relativeTime(vod.createdAt, now) })}</span>
+          <span className="truncate text-subtle-foreground">{isUploaded(vod) ? t('continue.posted', { time: when }) : t('continue.streamed', { time: when })}</span>
           <span className="shrink-0 font-semibold text-primary">{t('continue.watched', { percent: pct })}</span>
         </span>
         <span className="truncate text-[15px] leading-5 font-semibold text-foreground group-hover:text-primary" title={vod.title}>

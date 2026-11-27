@@ -36,12 +36,14 @@ import { handleFromSegment, profilePath } from '@/features/channels/lib/handle'
 import { groupByDay } from '@/features/channels/lib/schedule-days'
 import type { ChannelProfileFull, SocialLink, SocialLinkType } from '@/features/channels/types'
 import { EmptyPanel, ErrorPanel, LoadMore } from '@/features/discover/components/list-states'
+import { Segmented } from '@/features/discover/components/filter-select'
 import { VOD_GRID, VodCard, VodCardSkeleton } from '@/features/discover/components/vod-card'
 import { useVodList } from '@/features/discover/hooks/use-live-list'
 import { Thumbnail } from '@/features/home/components/thumbnail'
 import { thumbSrc } from '@/features/home/lib/featured'
 import { streamsApi } from '@/features/streams/api/streams-api'
 import { useChannelProfile } from '@/features/streams/hooks/use-streams'
+import { isUploaded, type VodSource } from '@/features/streams/types'
 import { useAuthStore } from '@/features/auth/stores/auth-store'
 import { MEDIA, useMediaQuery } from '@/hooks/use-media-query'
 import { useNow } from '@/hooks/use-now'
@@ -189,7 +191,8 @@ function HomeTab({ profile: p, setTab }: { profile: ChannelProfileFull; setTab: 
   const schedule = useChannelSchedule(p.id)
   const narrow = !useMediaQuery(MEDIA.md)
   const s = p.isLive ? p.currentStream : null
-  const latest = vods.data?.[0]
+  // "Buổi phát gần nhất" is about broadcasts: uploaded videos do not count.
+  const latest = vods.data?.find((v) => !isUploaded(v))
   const upcoming = (schedule.data ?? []).slice(0, HOME_UPCOMING)
   const nothing = !s && vods.isSuccess && schedule.isSuccess && vods.data.length === 0 && upcoming.length === 0
 
@@ -275,10 +278,43 @@ function HomeTab({ profile: p, setTab }: { profile: ChannelProfileFull; setTab: 
   )
 }
 
+const VIDEO_SOURCES = ['all', 'live', 'upload'] as const
+type VideoSourceFilter = (typeof VIDEO_SOURCES)[number]
+
+const SOURCE_PARAM: Record<VideoSourceFilter, VodSource | undefined> = { all: undefined, live: 'LIVE', upload: 'UPLOAD' }
+
+/** Segmented/View "Tất cả · Phát trực tiếp · Tải lên", kept in the URL (`?tab=videos&source=upload`). */
+function useVideoSource(): [VideoSourceFilter, (next: VideoSourceFilter) => void] {
+  const [sp, setSp] = useSearchParams()
+  const raw = sp.get('source')
+  const value: VideoSourceFilter = raw === 'live' || raw === 'upload' ? raw : 'all'
+  const set = (next: VideoSourceFilter) => setSp(next === 'all' ? new URLSearchParams({ tab: 'videos' }) : new URLSearchParams({ tab: 'videos', source: next }), { replace: true })
+
+  return [value, set]
+}
+
 function VideosTab({ profile: p }: { profile: ChannelProfileFull }) {
   const { t } = useTranslation('channel')
+  const [source, setSource] = useVideoSource()
+
+  return (
+    <div className="flex flex-col gap-5">
+      <Segmented
+        label={t('profile.videosSource.label')}
+        value={source}
+        onChange={setSource}
+        options={VIDEO_SOURCES.map((v) => ({ value: v, label: t(`profile.videosSource.${v}`) }))}
+        className="w-full md:w-fit"
+      />
+      <VideoGrid key={source} channelId={p.id} source={source} />
+    </div>
+  )
+}
+
+function VideoGrid({ channelId, source }: { channelId: string; source: VideoSourceFilter }) {
+  const { t } = useTranslation('channel')
   const now = useNow(60_000)
-  const list = useVodList(['vods', 'channel', p.id, 'all'], (cursor) => streamsApi.channelVods(p.id, cursor))
+  const list = useVodList(['vods', 'channel', channelId, source], (cursor) => streamsApi.channelVods(channelId, cursor, 24, SOURCE_PARAM[source]))
 
   if (list.isError && !list.data) return <ErrorPanel icon={FilmIcon} title={t('profile.loadFailed')} onRetry={() => void list.refetch()} />
   if (list.isPending) {
@@ -290,7 +326,12 @@ function VideosTab({ profile: p }: { profile: ChannelProfileFull }) {
       </div>
     )
   }
-  if (list.items.length === 0) return <EmptyPanel icon={FilmIcon} title={t('profile.videosEmptyTitle')} body={t('profile.videosEmptyBody')} testId="profile-videos-empty" />
+  if (list.items.length === 0) {
+    if (source === 'upload') return <EmptyPanel icon={FilmIcon} title={t('profile.videosEmptyUpload')} testId="profile-videos-empty" />
+    if (source === 'live') return <EmptyPanel icon={FilmIcon} title={t('profile.videosEmptyLive')} body={t('profile.videosEmptyBody')} testId="profile-videos-empty" />
+
+    return <EmptyPanel icon={FilmIcon} title={t('profile.videosEmptyTitle')} body={t('profile.videosEmptyBody')} testId="profile-videos-empty" />
+  }
 
   return (
     <>
