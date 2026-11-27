@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
-import { ArchiveXIcon, CalendarIcon, CircleCheckBigIcon, ClockIcon, HourglassIcon, HouseIcon, PlayIcon, RadioTowerIcon, RotateCcwIcon, RotateCwIcon } from 'lucide-react'
+import { ArchiveXIcon, CalendarIcon, CircleCheckBigIcon, ClockIcon, HourglassIcon, HouseIcon, LoaderCircleIcon, PlayIcon, RadioTowerIcon, RotateCcwIcon, RotateCwIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuthStore } from '@/features/auth/stores/auth-store'
@@ -16,7 +16,10 @@ import { PlayerActions, PlayerMessage } from '@/features/player/components/playe
 import { formatTimecode } from '@/features/player/lib/live-edge'
 import { usePlayback } from '@/features/streams/hooks/use-playback'
 import { useChannelProfile, useLiveStreams, useVod } from '@/features/streams/hooks/use-streams'
-import type { Vod } from '@/features/streams/types'
+import { isUploaded, vodDate, type Vod } from '@/features/streams/types'
+import { ReportMenu } from '@/features/moderation/components/report-menu'
+import { SourceBadge } from '@/features/vod/components/source-badge'
+import { isLongDescription, parseDescription } from '@/features/vod/lib/description'
 import { useWatchProgress } from '@/features/vod/hooks/use-watch-progress'
 import { loadProgress, resumePosition } from '@/features/vod/lib/progress'
 import { isApiError } from '@/lib/api-error'
@@ -103,11 +106,48 @@ function ResumePrompt({ vod, at, onResume, onRestart }: { vod: Vod; at: number; 
   )
 }
 
+/** Mô tả: three lines + "Xem thêm" / "Thu gọn"; links open in a new tab, timestamps are highlighted (jumping to them is P1). */
+function Description({ text }: { text: string }) {
+  const { t } = useTranslation('vod')
+  const [open, setOpen] = useState(false)
+  const long = isLongDescription(text)
+
+  return (
+    <div className="flex flex-col gap-1.5" data-testid="vod-description">
+      <h2 className="text-label-md font-semibold text-foreground">{t('description')}</h2>
+      <p className={cn('text-body-md break-words whitespace-pre-line text-muted-foreground', long && !open && 'line-clamp-3')}>
+        {parseDescription(text).map((part, i) =>
+          part.kind === 'link' ? (
+            <a key={i} href={part.href} target="_blank" rel="noopener noreferrer nofollow" className="text-primary hover:underline">
+              {part.value}
+            </a>
+          ) : part.kind === 'time' ? (
+            <span key={i} className="font-medium text-cyan-soft tabular-nums">
+              {part.value}
+            </span>
+          ) : (
+            <span key={i}>{part.value}</span>
+          ),
+        )}
+      </p>
+      {long && (
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="w-fit text-label-md font-semibold text-foreground hover:underline">
+          {open ? t('showLess') : t('showMore')}
+        </button>
+      )}
+    </div>
+  )
+}
+
 function InfoColumn({ vod, className }: { vod: Vod; className?: string }) {
   const { t } = useTranslation('vod')
   const { data: profile } = useChannelProfile(vod.channel?.handle)
-  const days = daysUntil(vod.expiresAt)
+  const upload = isUploaded(vod)
+  // Uploads never expire; a replay from an older server may still lack the date.
+  const days = !upload && vod.expiresAt ? daysUntil(vod.expiresAt) : null
   const name = channelName(vod.channel)
+  const date = formatDate(vodDate(vod), { day: '2-digit', month: '2-digit', year: 'numeric' })
+  const description = vod.description?.trim()
 
   return (
     <section className={cn('flex flex-col gap-5 border-b p-4 md:rounded-panel md:border md:bg-surface md:p-5', className)} aria-label={t('info')}>
@@ -126,12 +166,15 @@ function InfoColumn({ vod, className }: { vod: Vod; className?: string }) {
               )}
             </div>
           </div>
-          <FollowButton channel={vod.channel} className="h-11 w-full" />
+          <div className="flex items-center gap-2">
+            <FollowButton channel={vod.channel} className="h-11 min-w-0 flex-1" />
+            <ReportMenu target={{ type: 'VOD', id: vod.id, title: vod.title, channelName: name ?? vod.channel.handle, thumbnailUrl: vod.thumbnailUrl || null }} channelId={vod.channelId} className="size-11" />
+          </div>
           <div className="h-px bg-border" aria-hidden />
         </>
       )}
       <div className="flex flex-col gap-2.5">
-        <span className="w-fit rounded-control bg-cyan/15 px-2 py-0.75 text-[11px] font-bold tracking-wide text-cyan-soft uppercase">{t('replayBadge')}</span>
+        <SourceBadge source={vod.source} />
         <h1 className="font-heading text-headline-md break-words text-foreground" title={vod.title}>
           {vod.title}
         </h1>
@@ -139,17 +182,20 @@ function InfoColumn({ vod, className }: { vod: Vod; className?: string }) {
       <ul className="flex flex-col gap-2.5 text-body-md text-muted-foreground">
         <li className="flex items-center gap-2">
           <CalendarIcon className="size-4.5 shrink-0" aria-hidden />
-          {t('streamedOn', { date: formatDate(vod.createdAt, { day: '2-digit', month: '2-digit', year: 'numeric' }) })}
+          {upload ? t('publishedOn', { date }) : t('streamedOn', { date })}
         </li>
         <li className="flex items-center gap-2 tabular-nums">
           <ClockIcon className="size-4.5 shrink-0" aria-hidden />
           {t('duration', { time: formatTimecode(vod.durationSec) })}
         </li>
-        <li className={cn('flex items-center gap-2', days <= EXPIRY_WARNING_DAYS && 'text-warning')}>
-          <HourglassIcon className="size-4.5 shrink-0" aria-hidden />
-          {days > 0 ? t('expiresIn', { count: days }) : t('expiresToday')}
-        </li>
+        {days !== null && (
+          <li className={cn('flex items-center gap-2', days <= EXPIRY_WARNING_DAYS && 'text-warning')} data-testid="vod-expiry">
+            <HourglassIcon className="size-4.5 shrink-0" aria-hidden />
+            {days > 0 ? t('expiresIn', { count: days }) : t('expiresToday')}
+          </li>
+        )}
       </ul>
+      {description && <Description text={description} />}
     </section>
   )
 }
@@ -225,7 +271,7 @@ function VodWatch({ vod }: { vod: Vod }) {
   )
 }
 
-/** /vod/:vodId — 08 · Trang xem lại (UC-A06): playing, resume prompt, watched to the end, gone. */
+/** /vod/:vodId — 08 · Trang xem lại (UC-A06) and 08 · Trang xem — Video tải lên: playing, resume prompt, watched to the end, processing (owner), gone. */
 export function VodPage() {
   const { vodId = '' } = useParams()
   const { t } = useTranslation('vod')
@@ -262,6 +308,19 @@ export function VodPage() {
           </PlayerMessage>
         </VodFrame>
         <LiveNow />
+      </div>
+    )
+  }
+
+  if (vod.status === 'PROCESSING') {
+    return (
+      <div className="mx-auto flex max-w-[1600px] flex-col gap-6 md:p-4 xl:flex-row xl:p-6">
+        <div className="min-w-0 flex-1">
+          <VodFrame testId="vod-processing">
+            <PlayerMessage icon={<LoaderCircleIcon className="animate-spin motion-reduce:animate-none" />} title={<span role="heading" aria-level={1}>{vod.title}</span>} description={t('processing')} />
+          </VodFrame>
+        </div>
+        <InfoColumn vod={vod} className="xl:w-80 xl:shrink-0 xl:self-start" />
       </div>
     )
   }
