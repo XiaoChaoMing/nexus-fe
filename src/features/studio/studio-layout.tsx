@@ -4,6 +4,8 @@ import { CalendarDaysIcon, ExternalLinkIcon, FilmIcon, LayoutDashboardIcon, Radi
 import { ChannelAvatar } from '@/features/channels/components/channel-avatar'
 import { profilePath } from '@/features/channels/lib/handle'
 import { useStudioChannel } from '@/features/studio/hooks/use-studio-data'
+import { UploadDialog } from '@/features/studio/upload/components/upload-dialog'
+import { UploadTray } from '@/features/studio/upload/components/upload-tray'
 import { cn } from '@/lib/utils'
 
 type Item = { to: string; label: 'nav.dashboard' | 'nav.stream' | 'nav.content' | 'nav.schedule' | 'nav.channel' | 'nav.community' | 'nav.monetization'; icon: LucideIcon }
@@ -20,7 +22,8 @@ const ITEMS: Item[] = [
 
 /**
  * Studio frame (S0 · Studio/Nav): a 240 px column with the channel and "Xem kênh ↗" on desktop, a horizontal tab
- * strip under the header on smaller screens. Each page handles NOT_CREATOR itself.
+ * strip under the header on smaller screens. Each page handles NOT_CREATOR itself. The upload dialog and Upload/Tray live
+ * here so an upload outlives moving between Studio pages.
  */
 export function StudioLayout() {
   const { t } = useTranslation(['studio', 'moderation'])
@@ -75,6 +78,8 @@ export function StudioLayout() {
         )}
         <Outlet />
       </div>
+      <UploadDialog />
+      <UploadTray />
     </div>
   )
 }

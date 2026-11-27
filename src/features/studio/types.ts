@@ -1,4 +1,4 @@
-import type { CategoryIdRef } from '@/features/streams/types'
+import type { CategoryIdRef, VodSource } from '@/features/streams/types'
 import type { CategoryRef, ChannelProfileFull, SocialLink } from '@/features/channels/types'
 
 /** Studio shapes of GĐ4 (TSD GĐ4 §5.1–5.3). */
@@ -45,18 +45,49 @@ export type Dashboard = {
 
 export type VodVisibility = 'PUBLIC' | 'HIDDEN'
 
+export type StudioVodStatus = 'READY' | 'EXPIRED' | 'PROCESSING' | 'FAILED'
+
+/** `processing.stage` while media-svc works on an upload (TSD video upload §4.1 `upload.progress.v1`). */
+export type ProcessingStage = 'PROBING' | 'TRANSCODING' | 'UPLOADING'
+
+/** Why transcoding an upload failed (`failureReason`, not an HTTP code). */
+export type VodFailureReason = 'UNSUPPORTED_FORMAT' | 'NO_VIDEO_STREAM' | 'DURATION_TOO_LONG' | 'FILE_CORRUPT' | 'TRANSCODE_FAILED' | 'STORAGE_ERROR'
+
 export type StudioVod = {
   id: string
-  streamId: string
+  /** Null for an uploaded video. */
+  streamId: string | null
+  source: VodSource
   title: string
+  description: string | null
   durationSec: number
+  /** Empty until READY. */
   thumbnailUrl: string
+  /** Empty until READY. */
   manifestUrl: string
-  status: 'READY' | 'EXPIRED'
+  status: StudioVodStatus
   visibility: VodVisibility
+  isMature: boolean
   category: CategoryIdRef | null
   createdAt: string
-  expiresAt: string
+  publishedAt: string | null
+  /** Null for uploads (they never expire). */
+  expiresAt: string | null
+  /** Only while PROCESSING. */
+  processing: { percent: number; stage: ProcessingStage } | null
+  /** Only meaningful when FAILED. */
+  failureReason: VodFailureReason | null
+  retryable: boolean
+}
+
+export type StudioVodPatch = {
+  title?: string
+  visibility?: VodVisibility
+  /** The next three: uploaded videos only (a replay answers 409 INVALID_STATE). */
+  description?: string
+  /** "" removes the category. */
+  categoryId?: string
+  isMature?: boolean
 }
 
 export type ScheduleStatus = 'ACTIVE' | 'CANCELLED'
