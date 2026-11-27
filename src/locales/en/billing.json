@@ -122,7 +122,8 @@
     "until": "Ends {{date}}",
     "method": "Method",
     "paid": "Paid",
-    "amount": "Amount"
+    "amount": "Amount",
+    "planTopup": "Wallet top-up"
   },
   "redirect": {
     "title": "Taking you to the SePay payment gateway…",
@@ -132,7 +133,8 @@
     "failedTitle": "Couldn't open the payment gateway",
     "retry": "Try again",
     "back": "Back to the channel",
-    "resumed": "You have a pending Tier {{tier}} payment — continue with that order."
+    "resumed": "You have a pending Tier {{tier}} payment — continue with that order.",
+    "resumedTopup": "You already have a pending top-up of the same amount — continue paying that order."
   },
   "result": {
     "invoiceLine": "Order <code>{{invoice}}</code>",
@@ -173,7 +175,10 @@
     "history": "View payment history",
     "retry": "Try again",
     "home": "Go home",
-    "elapsed": "Waited {{time}}"
+    "elapsed": "Waited {{time}}",
+    "toWallet": "Back to wallet",
+    "topupTitle": "Top-up successful",
+    "topupBody": "<b>{{amount}}</b> was added to your wallet."
   },
   "status": {
     "PAID": "Succeeded",
@@ -229,8 +234,8 @@
   },
   "payments": {
     "title": "Payment history",
-    "subtitle": "All your subscription payments, newest first.",
-    "caption": "Subscription payment history",
+    "subtitle": "All your subscription and wallet top-up payments, newest first.",
+    "caption": "Subscription and wallet top-up payment history",
     "cols": {
       "time": "Time",
       "channel": "Channel",
@@ -258,7 +263,11 @@
     "all": "That's everything.",
     "empty": "You have no payments yet",
     "loadFailed": "Couldn't load your payment history",
-    "details": "Details of payment {{invoice}}"
+    "details": "Details of payment {{invoice}}",
+    "planTopup": "Wallet top-up",
+    "wallet": "Your wallet",
+    "openWallet": "Open wallet",
+    "voidedTopup": "The payment gateway reversed this payment. The amount was taken back from your wallet."
   },
   "chat": {
     "channelEmotes": "Channel emotes · {{channel}}",
@@ -266,6 +275,75 @@
     "footer": "Subscribe to use channel emotes",
     "subsOnlyCta": "Subscribe",
     "subNew": "<b>@{{username}}</b> just subscribed at Tier {{tier}}",
-    "subRenew": "<b>@{{username}}</b> renewed Tier {{tier}}"
+    "subRenew": "<b>@{{username}}</b> renewed Tier {{tier}}",
+    "gift": "<b>@{{username}}</b> sent {{quantity}} × {{item}} ({{amount}})"
+  },
+  "wallet": {
+    "title": "My wallet",
+    "badge": "Wallet: {{amount}}",
+    "balance": "Balance",
+    "topup": "Top up",
+    "hint": "Use your balance to send gifts to channels.",
+    "negative": "Your balance is negative because a top-up was reversed by the payment gateway. Top up to send gifts again.",
+    "history": "Wallet history",
+    "empty": "No wallet activity yet",
+    "loadFailed": "Could not load wallet history",
+    "giftLine": "Sent {{quantity}} × {{item}} to",
+    "kinds": {
+      "TOPUP": "Wallet top-up",
+      "TOPUP_VOID": "Top-up reversed",
+      "GIFT_SPEND": "Gift"
+    }
+  },
+  "topup": {
+    "title": "Top up your wallet",
+    "step": "Step {{n}}/3 · {{name}}",
+    "steps": {
+      "amount": "Amount",
+      "method": "Method",
+      "confirm": "Confirm"
+    },
+    "presets": "Suggested amounts",
+    "custom": "Or enter an amount",
+    "range": "From {{min}} to {{max}} per top-up.",
+    "errors": {
+      "required": "Pick or enter an amount to top up."
+    },
+    "noWithdraw": "Your wallet balance can only be used for gifts. It cannot be withdrawn to a bank or refunded.",
+    "pendingTitle": "You have another pending top-up",
+    "pendingBody": "Cancel it to top up a new amount, or pay the pending order.",
+    "resume": "Pay the pending order"
+  },
+  "gift": {
+    "button": "Send a gift",
+    "title": "Send a gift to {{channel}}",
+    "intro": "Pick an item, a quantity and a message for {{channel}}. The total is taken from your wallet balance.",
+    "items": "Items",
+    "loadFailed": "Could not load the gift items",
+    "empty": "No gift items yet.",
+    "quantity": "Quantity",
+    "less": "One less",
+    "more": "One more",
+    "message": "Message (optional)",
+    "messagePlaceholder": "Say something nice to the streamer…",
+    "messageHint": "The message shows in chat while the channel is live.",
+    "balance": "Wallet balance",
+    "feeNote": "Gifts cannot be refunded.",
+    "send": "Send {{amount}}",
+    "sent": "Sent {{quantity}} × {{item}} to {{channel}}",
+    "topup": "Top up",
+    "errors": {
+      "insufficient": "Your balance is too low for this gift.",
+      "inactive": "This item was just retired. The list has been reloaded.",
+      "self": "You cannot send a gift to your own channel.",
+      "suspended": "This channel is suspended; gifts are not available.",
+      "network": "Could not connect. Check your network and try again.",
+      "other": "Could not send the gift. Try again later.",
+      "fields": {
+        "quantity": "Quantity must be 1 to 99, with a total of at most 5,000,000 ₫.",
+        "message": "The message can have at most 200 characters and no control characters.",
+        "itemId": "Pick an item."
+      }
+    }
   }
 }

@@ -50,6 +50,46 @@ export function createOrderError(err: unknown): CreateOrderError {
   }
 }
 
+/** Gift refusals the gift dialog explains in place (TSD donate §6). */
+export type GiftError =
+  | { kind: 'insufficient'; balance: number | null }
+  | { kind: 'inactive' }
+  | { kind: 'self' }
+  | { kind: 'suspended' }
+  | { kind: 'field'; field: 'quantity' | 'message' | 'itemId'; code: string }
+  | { kind: 'network' }
+  | { kind: 'other' }
+
+const GIFT_FIELDS = ['quantity', 'message', 'itemId'] as const
+
+export function giftError(err: unknown): GiftError {
+  if (!isApiError(err)) return { kind: 'other' }
+  switch (err.code) {
+    case NETWORK_ERROR:
+      return { kind: 'network' }
+    case 'CANNOT_GIFT_SELF':
+      return { kind: 'self' }
+    case 'CHANNEL_SUSPENDED':
+      return { kind: 'suspended' }
+    case 'INVALID_STATE': {
+      const reason = detail(err, 'reason')
+      if (reason === 'INSUFFICIENT_FUNDS') return { kind: 'insufficient', balance: int(detail(err, 'balance')) }
+      if (reason === 'GIFT_INACTIVE') return { kind: 'inactive' }
+
+      return { kind: 'other' }
+    }
+    case 'VALIDATION_FAILED':
+      for (const field of GIFT_FIELDS) {
+        const code = detail(err, field)
+        if (code) return { kind: 'field', field, code }
+      }
+
+      return { kind: 'other' }
+    default:
+      return { kind: 'other' }
+  }
+}
+
 /** Payout refusals the form explains in place (brief S1). */
 export type PayoutError =
   | { kind: 'field'; field: 'amount' | 'bankCode' | 'accountNumber' | 'accountName'; code: string }

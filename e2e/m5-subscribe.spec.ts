@@ -1,7 +1,7 @@
 import type { ChildProcess } from 'node:child_process'
 import { expect, test, type BrowserContext } from '@playwright/test'
 import { chatLine, goLive, openRoom, sendChat, signIn } from './gd5-helpers.ts'
-import { approvePendingPayouts, channelTiers, payThroughModal, seedChannelEmotes, setChatModes, subscribeOverApi, tokenOf, verifiedAccount } from './gd6-helpers.ts'
+import { channelTiers, openPayoutForm, payThroughModal, seedChannelEmotes, setChatModes, settleOpenPayouts, subscribeOverApi, tokenOf, verifiedAccount } from './gd6-helpers.ts'
 import { apiContext, APP_URL, hasFfmpeg } from './helpers.ts'
 import { CreatorV4 } from './m4-helpers.ts'
 
@@ -24,7 +24,7 @@ test('M5 Subscribe: modal → fake PSP → success → chat perks → settings �
 
   try {
     const channel = await creator.channel()
-    await approvePendingPayouts(channel.id)
+    await settleOpenPayouts(channel.id)
     const emotes = await seedChannelEmotes(channel.id)
     const tier1Emote = emotes.find((e) => e.tierRequired === 1)!.code
     const tier3Emote = emotes.find((e) => e.tierRequired === 3)!.code
@@ -160,11 +160,7 @@ test('M5 Subscribe: modal → fake PSP → success → chat perks → settings �
     const token2 = await tokenOf(api, second.username, second.password)
     const tier2 = (await channelTiers(api, channel.id)).find((t) => t.level === 2)!
     await subscribeOverApi(api, token2, tier2.id)
-    await expect(async () => {
-      await studio.goto('/studio/monetization?tab=payouts')
-      await expect(studio.getByTestId('payout-form')).toBeVisible({ timeout: 5_000 })
-      await expect(studio.getByTestId('payout-submit')).toBeEnabled({ timeout: 2_000 })
-    }).toPass({ timeout: 30_000 })
+    await openPayoutForm(studio)
     await studio.getByTestId('payout-amount').fill('100000')
     await expect(studio.getByTestId('payout-amount')).toHaveValue('100.000')
     await studio.getByTestId('payout-bank').selectOption('VCB')

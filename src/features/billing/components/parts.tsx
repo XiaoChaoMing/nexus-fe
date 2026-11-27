@@ -93,7 +93,14 @@ export function SubStatusBadge({ badge }: { badge: SubBadge }) {
 }
 
 export function PayoutStatusBadge({ status, label }: { status: PayoutStatus; label: string }) {
-  const tone = status === 'APPROVED' ? 'bg-success/15 text-success' : status === 'REJECTED' ? 'bg-destructive/15 text-destructive' : 'bg-warning/15 text-warning'
+  const tone =
+    status === 'PAID'
+      ? 'bg-success/15 text-success'
+      : status === 'REJECTED' || status === 'FAILED'
+        ? 'bg-destructive/15 text-destructive'
+        : status === 'REQUESTED'
+          ? 'bg-warning/15 text-warning'
+          : 'bg-cyan/15 text-cyan-soft'
 
   return <span className={cn('inline-flex w-fit items-center rounded-sm px-1.5 py-0.5 text-label-sm font-semibold whitespace-nowrap', tone)}>{label}</span>
 }

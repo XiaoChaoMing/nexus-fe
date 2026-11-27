@@ -18,7 +18,7 @@ function Amount({ e }: { e: LedgerEntry }) {
 
 function useLedgerRef(e: LedgerEntry) {
   const { t } = useTranslation('studio')
-  if (e.kind === 'PAYOUT') return e.payoutCode ? t('monetization.ledger.payoutRef', { code: e.payoutCode }) : '—'
+  if (e.source === 'PAYOUT') return e.payoutCode ? t('monetization.ledger.payoutRef', { code: e.payoutCode }) : '—'
 
   return e.invoiceNumber ?? '—'
 }

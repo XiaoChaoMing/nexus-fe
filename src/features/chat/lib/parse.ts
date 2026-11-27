@@ -12,7 +12,7 @@ import type {
   Fragment,
   RoomStatus,
 } from '@/features/chat/types'
-import type { IncomingEvent, SubNotice } from '@/features/chat/lib/chat-state'
+import type { GiftNotice, IncomingEvent, SubNotice } from '@/features/chat/lib/chat-state'
 
 /**
  * Chat payloads (REST and WebSocket) are untrusted: these turn them into the app's types, dropping what does not
@@ -267,7 +267,23 @@ export function parseSettings(v: unknown): ChatSettings {
 }
 
 /** `system` event: `{type, text, meta}` (NXL-B §13); GĐ6 `SUB_NEW` / `SUB_RENEW` carry `meta {userId, username, tier}`. */
-export function parseSystemEvent(v: unknown): { kind: string; text: string; sub: SubNotice | null } | null {
+/** `GIFT` meta (TSD donate §4.7); null without a sender, an item or a quantity ≥ 1. */
+function parseGiftMeta(meta: Rec): GiftNotice | null {
+  const quantity = num(meta.quantity)
+  if (!str(meta.username) || !str(meta.itemName) || quantity === null || quantity < 1) return null
+
+  return {
+    userId: str(meta.userId),
+    username: str(meta.username),
+    itemName: str(meta.itemName),
+    icon: str(meta.icon),
+    quantity: Math.trunc(quantity),
+    total: Math.max(0, Math.trunc(num(meta.total) ?? 0)),
+    message: strOrNull(meta.message),
+  }
+}
+
+export function parseSystemEvent(v: unknown): { kind: string; text: string; sub: SubNotice | null; gift: GiftNotice | null } | null {
   if (!isRec(v)) return null
   const text = str(v.text)
   const kind = str(v.type ?? v.kind).toLowerCase()
@@ -277,8 +293,9 @@ export function parseSystemEvent(v: unknown): { kind: string; text: string; sub:
     (kind === 'sub_new' || kind === 'sub_renew') && str(meta.username) && tier !== null && tier >= 1 && tier <= 3
       ? { kind: kind === 'sub_new' ? 'NEW' : 'RENEW', userId: str(meta.userId), username: str(meta.username), tier: Math.trunc(tier) }
       : null
+  const gift = kind === 'gift' ? parseGiftMeta(meta) : null
 
-  return text || sub ? { kind, text, sub } : null
+  return text || sub || gift ? { kind, text, sub, gift } : null
 }
 
 /** Kinds of `system` events the client already renders itself (from `mode_change`). */
@@ -304,7 +321,9 @@ export function parseChatEvent(type: string, data: unknown): IncomingEvent | nul
 
       if (!sys || LOCAL_SYSTEM_KINDS.has(sys.kind)) return null
 
-      return sys.sub ? { type: 'system', text: sys.text, sub: sys.sub } : { type: 'system', text: sys.text }
+      if (sys.sub) return { type: 'system', text: sys.text, sub: sys.sub }
+
+      return sys.gift ? { type: 'system', text: sys.text, gift: sys.gift } : { type: 'system', text: sys.text }
     }
     case 'mode_change':
       return { type: 'mode_change', mode: parseMode(isRec(data) && isRec(data.mode) ? data.mode : data) }

@@ -78,6 +78,7 @@ export const router = createBrowserRouter([
                 ],
               },
               { path: '/notifications', element: <NotificationsPage /> },
+              { path: '/wallet', lazy: async () => ({ Component: (await import('@/features/billing/pages/wallet-page')).WalletPage }) },
               { path: '/checkout', lazy: async () => ({ Component: (await import('@/features/billing/pages/checkout-page')).CheckoutPage }) },
               { path: '/checkout/result', lazy: async () => ({ Component: (await import('@/features/billing/pages/result-page')).CheckoutResultPage }) },
               { path: '/moderation/:channel', element: <ModerationPage /> },

@@ -14,6 +14,10 @@ export const billingKeys = {
   mySubs: (userId: string, status: 'current' | 'expired') => ['billing', 'me', userId, 'subs', status] as const,
   payments: (userId: string) => ['billing', 'me', userId, 'payments'] as const,
   order: (userId: string, orderId: string) => ['billing', 'me', userId, 'order', orderId] as const,
+  // Under `account` so a payment (`invalidateAccountBilling`) refreshes the balance and its entries.
+  wallet: (userId: string) => ['billing', 'me', userId, 'wallet'] as const,
+  walletEntries: (userId: string) => ['billing', 'me', userId, 'wallet', 'entries'] as const,
+  giftItems: ['billing', 'gift-items'] as const,
   studio: (userId: string) => ['billing', 'studio', userId] as const,
 }
 
@@ -70,6 +74,34 @@ export function usePayments() {
     getNextPageParam: (last) => last.nextCursor,
     enabled: userId !== null,
   })
+}
+
+/** The viewer's wallet balance (top bar, wallet page, gift dialog). */
+export function useWallet(enabled = true) {
+  const userId = useUserId()
+
+  return useQuery({
+    queryKey: billingKeys.wallet(userId ?? 'guest'),
+    queryFn: billingApi.wallet,
+    enabled: userId !== null && enabled,
+    staleTime: 30_000,
+  })
+}
+
+export function useWalletEntries() {
+  const userId = useUserId()
+
+  return useInfiniteQuery({
+    queryKey: billingKeys.walletEntries(userId ?? 'guest'),
+    queryFn: ({ pageParam }) => billingApi.walletEntries(pageParam),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => last.nextCursor,
+    enabled: userId !== null,
+  })
+}
+
+export function useGiftItems(enabled = true) {
+  return useQuery({ queryKey: billingKeys.giftItems, queryFn: billingApi.giftItems, staleTime: 60_000, enabled })
 }
 
 /** Everything that depends on the account's payments (after a payment, a cancel or a renewal). */

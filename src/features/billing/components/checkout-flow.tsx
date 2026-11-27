@@ -186,7 +186,7 @@ function TierSkeletons({ stacked }: { stacked: boolean }) {
   )
 }
 
-function Callout({ tone, children, action }: { tone: 'info' | 'warning'; children: ReactNode; action?: ReactNode }) {
+export function Callout({ tone, children, action }: { tone: 'info' | 'warning'; children: ReactNode; action?: ReactNode }) {
   const Icon = tone === 'info' ? InfoIcon : TriangleAlertIcon
 
   return (
@@ -327,7 +327,8 @@ function ReviewStep({ flow }: { flow: CheckoutFlow }) {
   )
 }
 
-function MethodStep({ flow }: { flow: CheckoutFlow }) {
+/** Step "Phương thức"; the top-up flow passes its own methods and choice. */
+export function MethodStep({ flow }: { flow: Pick<CheckoutFlow, 'methods' | 'method' | 'setMethod'> }) {
   const { t } = useTranslation('billing')
 
   return (
@@ -428,6 +429,41 @@ function ErrorCallout({ flow }: { flow: CheckoutFlow }) {
   }
 }
 
+type ConfirmBoxProps = {
+  callout: ReactNode
+  /** Summary rows above the total. */
+  rows: ReactNode
+  total: number
+  agreed: boolean
+  setAgreed: (v: boolean) => void
+  busy: boolean
+}
+
+/** Step "Xác nhận": error callout, summary + total, the no-refund agreement (subscription and top-up). */
+export function ConfirmBox({ callout, rows, total, agreed, setAgreed, busy }: ConfirmBoxProps) {
+  const { t } = useTranslation('billing')
+
+  return (
+    <div className="flex flex-col gap-4" data-testid="checkout-confirm">
+      {callout}
+      <div className="flex flex-col gap-2.5 rounded-panel bg-surface p-4 outline-1 outline-border">
+        {rows}
+        <span className="h-px bg-border" aria-hidden />
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-body-md font-semibold text-foreground">{t('confirm.total')}</span>
+          <Vnd value={total} className="text-[20px] font-semibold text-foreground" />
+        </div>
+      </div>
+      <label className="flex cursor-pointer items-start gap-3 text-body-md text-foreground">
+        <Checkbox checked={agreed} onCheckedChange={(v) => setAgreed(v === true)} disabled={busy} className="mt-0.5" data-testid="checkout-agree" />
+        <span>
+          <Trans t={t} i18nKey="confirm.agree" components={{ terms: <strong className="font-semibold" />, b: <strong className="font-semibold" /> }} />
+        </span>
+      </label>
+    </div>
+  )
+}
+
 function ConfirmStep({ flow }: { flow: CheckoutFlow }) {
   const { t } = useTranslation('billing')
   const tier = flow.tier
@@ -435,28 +471,23 @@ function ConfirmStep({ flow }: { flow: CheckoutFlow }) {
   const name = flow.channel.displayName || flow.channel.handle
 
   return (
-    <div className="flex flex-col gap-4" data-testid="checkout-confirm">
-      <ErrorCallout flow={flow} />
-      <div className="flex flex-col gap-2.5 rounded-panel bg-surface p-4 outline-1 outline-border">
-        <SummaryRow label={t('summary.plan')}>
-          {t('confirm.summaryTier', { channel: name, tier: tier.level })}
-          <TierBadge tier={tier.level} />
-        </SummaryRow>
-        <SummaryRow label={t('summary.validity')}>{t('confirm.summaryPeriod', { days: tier.periodDays, date: formatDay(flow.until) })}</SummaryRow>
-        <SummaryRow label={t('summary.method')}>{flow.method ? t(`method.short.${flow.method}`) : '—'}</SummaryRow>
-        <span className="h-px bg-border" aria-hidden />
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-body-md font-semibold text-foreground">{t('confirm.total')}</span>
-          <Vnd value={tier.price.amount} className="text-[20px] font-semibold text-foreground" />
-        </div>
-      </div>
-      <label className="flex cursor-pointer items-start gap-3 text-body-md text-foreground">
-        <Checkbox checked={flow.agreed} onCheckedChange={(v) => flow.setAgreed(v === true)} disabled={flow.busy} className="mt-0.5" data-testid="checkout-agree" />
-        <span>
-          <Trans t={t} i18nKey="confirm.agree" components={{ terms: <strong className="font-semibold" />, b: <strong className="font-semibold" /> }} />
-        </span>
-      </label>
-    </div>
+    <ConfirmBox
+      callout={<ErrorCallout flow={flow} />}
+      rows={
+        <>
+          <SummaryRow label={t('summary.plan')}>
+            {t('confirm.summaryTier', { channel: name, tier: tier.level })}
+            <TierBadge tier={tier.level} />
+          </SummaryRow>
+          <SummaryRow label={t('summary.validity')}>{t('confirm.summaryPeriod', { days: tier.periodDays, date: formatDay(flow.until) })}</SummaryRow>
+          <SummaryRow label={t('summary.method')}>{flow.method ? t(`method.short.${flow.method}`) : '—'}</SummaryRow>
+        </>
+      }
+      total={tier.price.amount}
+      agreed={flow.agreed}
+      setAgreed={flow.setAgreed}
+      busy={flow.busy}
+    />
   )
 }
 

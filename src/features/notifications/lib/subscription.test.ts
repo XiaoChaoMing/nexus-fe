@@ -42,6 +42,36 @@ describe('SUBSCRIPTION notifications (GĐ6)', () => {
     })
   })
 
+  it('builds the sentence of a closed payout', () => {
+    const base = { payoutId: 'p1', code: 'PO-0012', channel, amount: 100_000 }
+    const paid = sub({ ...base, kind: 'PAYOUT_PAID', reference: 'FT123', reason: null }, { link: '/studio/monetization' })
+    expect(paid.payload).toEqual({ type: 'SUBSCRIPTION', kind: 'PAYOUT_PAID', code: 'PO-0012', amount: 100_000, reference: 'FT123', reason: null })
+    expect(paid.link).toBe('/studio/monetization')
+    expect(sentenceOf(paid, fallbacks)).toMatchObject({ key: 'item.payoutPaid', values: { code: 'PO-0012', reference: 'FT123' } })
+    expect(sentenceOf(sub({ ...base, kind: 'PAYOUT_FAILED', reference: null, reason: 'Sai số tài khoản' }), fallbacks)).toMatchObject({
+      key: 'item.payoutFailed',
+      values: { code: 'PO-0012', reason: 'Sai số tài khoản' },
+    })
+    expect(sentenceOf(sub({ ...base, kind: 'PAYOUT_REJECTED', reference: null, reason: 'Thông tin không khớp' }), fallbacks)).toMatchObject({
+      key: 'item.payoutRejected',
+      values: { reason: 'Thông tin không khớp' },
+    })
+  })
+
+  it('builds the sentence of a gift and of a wallet top-up', () => {
+    const gift = { kind: 'GIFT_RECEIVED', giftSendId: 'g', channelId: 'c1', lastSender: { id: 'u', username: 'an', displayName: 'An' }, itemName: 'Hoa hồng', icon: 'rose', quantity: 5, total: 50_000 }
+    expect(sub(gift).payload).toMatchObject({ kind: 'GIFT_RECEIVED', itemName: 'Hoa hồng', quantity: 5, total: 50_000, lastSender: { username: 'an' } })
+    expect(sentenceOf(sub(gift), fallbacks)).toMatchObject({ key: 'item.giftReceived', values: { name: 'an', quantity: 5, item: 'Hoa hồng' } })
+    expect(sentenceOf(sub(gift, { groupCount: 3 }), fallbacks)).toEqual({ key: 'item.giftReceivedGrouped', values: { name: 'an', count: 2 } })
+    const base = { orderId: 'o', invoiceNumber: 'NXL1', amount: 100_000 }
+    const ok = sub({ ...base, kind: 'TOPUP_SUCCEEDED' }, { link: '/wallet' })
+    expect(ok.payload).toEqual({ type: 'SUBSCRIPTION', kind: 'TOPUP_SUCCEEDED', orderId: 'o', invoiceNumber: 'NXL1', amount: 100_000 })
+    expect(ok.link).toBe('/wallet')
+    expect(sentenceOf(ok, fallbacks)).toMatchObject({ key: 'item.topupSucceeded', values: { invoice: 'NXL1' } })
+    expect(sentenceOf(sub({ ...base, kind: 'TOPUP_FAILED' }), fallbacks)).toEqual({ key: 'item.topupFailed', values: { invoice: 'NXL1' } })
+    expect(sentenceOf(sub({ ...base, kind: 'TOPUP_VOIDED' }), fallbacks).key).toBe('item.topupVoided')
+  })
+
   it('drops unknown kinds and maps failure reasons', () => {
     expect(sub({ kind: 'WAT' }).payload).toEqual({ type: 'UNKNOWN' })
     expect(failureKey('EXPIRED', 'EXPIRED')).toBe('EXPIRED')

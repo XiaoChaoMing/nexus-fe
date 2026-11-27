@@ -123,6 +123,26 @@ function parseSubscription(p: Rec): NotificationPayload {
       return { type: 'SUBSCRIPTION', kind: p.kind, channel, tier, reason: str(p.reason) }
     case 'NEW_SUBSCRIBER':
       return { type: 'SUBSCRIPTION', kind: p.kind, lastSubscriber: personRef(p.lastSubscriber), tier }
+    case 'PAYOUT_PAID':
+    case 'PAYOUT_FAILED':
+    case 'PAYOUT_REJECTED':
+      return { type: 'SUBSCRIPTION', kind: p.kind, code: str(p.code), amount: num(p.amount), reference: strOrNull(p.reference), reason: strOrNull(p.reason) }
+    case 'GIFT_RECEIVED':
+      return {
+        type: 'SUBSCRIPTION',
+        kind: p.kind,
+        giftSendId: str(p.giftSendId),
+        channelId: str(p.channelId),
+        lastSender: personRef(p.lastSender),
+        itemName: str(p.itemName),
+        icon: str(p.icon),
+        quantity: Math.max(1, num(p.quantity)),
+        total: num(p.total),
+      }
+    case 'TOPUP_SUCCEEDED':
+    case 'TOPUP_FAILED':
+    case 'TOPUP_VOIDED':
+      return { type: 'SUBSCRIPTION', kind: p.kind, orderId: str(p.orderId), invoiceNumber: str(p.invoiceNumber), amount: num(p.amount) }
     default:
       return { type: 'UNKNOWN' }
   }

@@ -22,13 +22,20 @@ export type ChatItem =
 /** GĐ6 system line "@an vừa subscribe Tier 1" / "@an đã gia hạn Tier 1" (rendered in the viewer's language). */
 export type SubNotice = { kind: 'NEW' | 'RENEW'; userId: string; username: string; tier: number }
 
-/** System lines: a mode change (rendered in the viewer's language), a new / renewed Sub, or server text. */
-export type Notice = { type: 'mode'; mode: ChatMode; previous: ChatMode | null } | { type: 'sub'; sub: SubNotice; text: string } | { type: 'text'; text: string }
+/** Gift line "@an tặng 5 × Hoa hồng (50.000 ₫): <message>" (TSD donate §4.7); `message` is null when hidden by automod. */
+export type GiftNotice = { userId: string; username: string; itemName: string; icon: string; quantity: number; total: number; message: string | null }
+
+/** System lines: a mode change (rendered in the viewer's language), a new / renewed Sub, a gift, or server text. */
+export type Notice =
+  | { type: 'mode'; mode: ChatMode; previous: ChatMode | null }
+  | { type: 'sub'; sub: SubNotice; text: string }
+  | { type: 'gift'; gift: GiftNotice; text: string }
+  | { type: 'text'; text: string }
 
 export type IncomingEvent =
   | { type: 'message'; message: ChatMessage }
   | { type: 'ack'; clientMsgId: string; messageId: string }
-  | { type: 'system'; text: string; sub?: SubNotice }
+  | { type: 'system'; text: string; sub?: SubNotice; gift?: GiftNotice }
   | { type: 'mode_change'; mode: ChatMode }
   | { type: 'room_state'; status: RoomStatus }
   | { type: 'sampling'; active: boolean }
@@ -258,7 +265,9 @@ function applyEvent(state: ChatState, ev: IncomingEvent, myId: string | null, my
     case 'system': {
       const s = { ...state, seq: state.seq + 1 }
 
-      return appendLines(s, [noticeItem(s, ev.sub ? { type: 'sub', sub: ev.sub, text: ev.text } : { type: 'text', text: ev.text })])
+      const notice: Notice = ev.sub ? { type: 'sub', sub: ev.sub, text: ev.text } : ev.gift ? { type: 'gift', gift: ev.gift, text: ev.text } : { type: 'text', text: ev.text }
+
+      return appendLines(s, [noticeItem(s, notice)])
     }
     case 'mode_change': {
       const previous = state.room?.mode ?? null

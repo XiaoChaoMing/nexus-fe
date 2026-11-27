@@ -1,6 +1,7 @@
 import { memo, useRef, useState, type ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { BanIcon, CircleAlertIcon, ClockIcon, RotateCwIcon, StarIcon } from 'lucide-react'
+import { GiftItemIcon } from '@/features/billing/components/gift-icon'
 import { ChatBadgeIcon } from '@/features/chat/components/chat-badge'
 import { usernameColor, visibleBadges } from '@/features/chat/lib/appearance'
 import { MessageActionsSheet, MessageMenuButton } from '@/features/chat/components/mod/message-menu'
@@ -9,7 +10,7 @@ import { mentionsUser, type ChatItem, type Delivery, type Notice } from '@/featu
 import type { BlockedReason } from '@/features/chat/lib/errors'
 import { useModeText } from '@/features/chat/hooks/use-mode-text'
 import type { ChatMessage, Fragment } from '@/features/chat/types'
-import { formatDate } from '@/lib/format'
+import { formatDate, formatVnd } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 /**
@@ -211,6 +212,23 @@ function NoticeText({ notice }: { notice: Notice }) {
           components={{ b: <strong className="font-semibold text-foreground not-italic" /> }}
         />
       </NoticeLine>
+    )
+  }
+
+  if (notice.type === 'gift') {
+    const { gift } = notice
+    const values = { username: gift.username, quantity: gift.quantity, item: gift.itemName, amount: formatVnd(gift.total) }
+
+    // Highlighted (not muted italic): a gift is the one system line the streamer should not miss.
+    return (
+      <p className="my-0.5 flex items-start gap-2 rounded-control bg-primary/10 px-2 py-1.5 text-[13px] leading-4.75 text-foreground outline-1 outline-primary/30" data-testid="chat-gift-notice">
+        <GiftItemIcon icon={gift.icon} className="mt-px size-4 shrink-0 text-primary" />
+        <span className="min-w-0 flex-1 break-words">
+          <Trans t={t} i18nKey="chat.gift" values={values} components={{ b: <strong className="font-semibold" /> }} />
+          {/* The viewer's message stays a plain text node: never parsed for tags by Trans. */}
+          {gift.message && `: ${gift.message}`}
+        </span>
+      </p>
     )
   }
 

@@ -51,6 +51,20 @@ describe('chat × Subscription (GĐ6)', () => {
     expect(s.items[0]).toMatchObject({ kind: 'notice', notice: { type: 'sub', sub: { username: 'an', tier: 1 } } })
   })
 
+  it('turns GIFT into a gift line, the message null when hidden', () => {
+    const meta = { userId: 'u', username: 'an', itemName: 'Hoa hồng', icon: 'rose', quantity: 5, total: 50000, message: 'Chúc stream vui!' }
+    expect(parseChatEvent('system', { type: 'GIFT', text: '@an tặng 5 × Hoa hồng (50.000 ₫): Chúc stream vui!', meta })).toEqual({
+      type: 'system',
+      text: '@an tặng 5 × Hoa hồng (50.000 ₫): Chúc stream vui!',
+      gift: { userId: 'u', username: 'an', itemName: 'Hoa hồng', icon: 'rose', quantity: 5, total: 50_000, message: 'Chúc stream vui!' },
+    })
+    expect(parseChatEvent('system', { type: 'GIFT', text: 'x', meta: { ...meta, message: null, quantity: '2' } })).toMatchObject({ gift: { quantity: 2, message: null } })
+    // Without usable meta the server text is shown as before.
+    expect(parseChatEvent('system', { type: 'GIFT', text: 'x', meta: { username: 'an' } })).toEqual({ type: 'system', text: 'x' })
+    const s = chatReducer({ ...initialChatState, phase: 'ready' }, { type: 'batch', events: [parseChatEvent('system', { type: 'GIFT', text: 't', meta })!], myId: null, myUsername: null })
+    expect(s.items[0]).toMatchObject({ kind: 'notice', notice: { type: 'gift', gift: { username: 'an', quantity: 5, total: 50_000 } } })
+  })
+
   it('opens Subs-only and unlocks the tier after a payment for the room', () => {
     let s: ChatState = chatReducer(initialChatState, { type: 'snapshot', now: 0, snapshot: { room: { status: 'OPEN', mode: { slowSec: 0, followersMin: null, subsOnly: true, blockLinks: false }, pinned: null }, me } })
     expect(s.lock).toEqual({ kind: 'subs' })

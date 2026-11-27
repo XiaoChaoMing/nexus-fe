@@ -8,6 +8,7 @@ import { UserMenu } from '@/features/auth/components/user-menu'
 import { useGatedAction } from '@/features/auth/hooks/use-gated-action'
 import { useAuthStore } from '@/features/auth/stores/auth-store'
 import { useAuthModal } from '@/features/auth/stores/auth-modal-store'
+import { WalletBadge } from '@/features/billing/components/wallet-badge'
 import { NotificationBell } from '@/features/notifications/components/notification-bell'
 import { cn } from '@/lib/utils'
 import { useUiStore } from '@/stores/ui-store'
@@ -81,6 +82,7 @@ export function TopBar() {
           <PlusIcon />
           <span className="max-xl:sr-only">{t('nav.goLive')}</span>
         </Button>
+        {signedIn && <WalletBadge />}
         {signedIn && <NotificationBell />}
         <LanguageMenu />
         {!signedIn && <GuestMobileLogin />}

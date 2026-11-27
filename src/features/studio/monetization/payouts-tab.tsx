@@ -2,7 +2,7 @@ import { useId, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Trans, useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { CircleAlertIcon, ClockIcon, InfoIcon, ReceiptTextIcon } from 'lucide-react'
+import { CircleAlertIcon, ClockIcon, InfoIcon, ReceiptTextIcon, RotateCcwIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
@@ -14,7 +14,7 @@ import { NoteInline, PayoutStatusBadge, Vnd } from '@/features/billing/component
 import { payoutError } from '@/features/billing/lib/errors'
 import { createKeyRing } from '@/features/billing/lib/idempotency'
 import { parseAmountInput } from '@/features/billing/lib/money'
-import { BANKS, normalizeAccountName, PAYOUT_MAX, payoutFormState, validatePayout, type PayoutFieldErrors } from '@/features/billing/lib/payout'
+import { BANKS, isOpenPayout, normalizeAccountName, PAYOUT_MAX, payoutFormState, retryablePayout, validatePayout, type PayoutFieldErrors } from '@/features/billing/lib/payout'
 import type { Payout, Summary } from '@/features/billing/types'
 import { EmptyPanel, InlineError } from '@/features/discover/components/list-states'
 import { useMonetizationSummary, usePayoutHistory, useStudioKey } from '@/features/studio/monetization/use-monetization'
@@ -249,8 +249,22 @@ function Account({ p }: { p: Payout }) {
   )
 }
 
+/** The note of a closed payout: the transfer reference once PAID, the reason once FAILED / REJECTED. */
+function usePayoutNote() {
+  const { t } = useTranslation('studio')
+
+  return (p: Payout): string | null => {
+    if (p.status === 'PAID') return p.providerRef ? t('monetization.payouts.reference', { ref: p.providerRef }) : null
+    if (p.status === 'FAILED') return p.failureReason
+    if (p.status === 'REJECTED') return p.rejectReason
+
+    return null
+  }
+}
+
 function History() {
   const { t } = useTranslation('studio')
+  const note = usePayoutNote()
   const q = usePayoutHistory()
   const items = q.data?.pages.flatMap((p) => p.items) ?? []
 
@@ -292,8 +306,8 @@ function History() {
                     <td className="px-3">
                       <PayoutStatusBadge status={p.status} label={t(`monetization.payouts.status.${p.status}`)} />
                     </td>
-                    <td className="px-3 whitespace-nowrap text-muted-foreground tabular-nums">{p.reviewedAt ? formatDay(p.reviewedAt) : '—'}</td>
-                    <td className="max-w-60 px-3 text-muted-foreground">{p.rejectReason ?? '—'}</td>
+                    <td className="px-3 whitespace-nowrap text-muted-foreground tabular-nums">{p.settledAt || p.reviewedAt ? formatDay(p.settledAt ?? p.reviewedAt ?? '') : '—'}</td>
+                    <td className="max-w-60 px-3 text-muted-foreground" data-testid="payout-note">{note(p) ?? '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -309,7 +323,11 @@ function History() {
                 <span className="text-muted-foreground">
                   <Account p={p} /> · {formatDay(p.createdAt)}
                 </span>
-                {p.rejectReason && <span className="text-muted-foreground">{p.rejectReason}</span>}
+                {note(p) && (
+                  <span className="text-muted-foreground" data-testid="payout-note">
+                    {note(p)}
+                  </span>
+                )}
               </li>
             ))}
           </ul>
@@ -331,9 +349,15 @@ export function PayoutsTab({ suspended }: { suspended: boolean }) {
   const { t } = useTranslation('studio')
   const summary = useMonetizationSummary('7d')
   const history = usePayoutHistory()
+  const note = usePayoutNote()
+  const [retryingId, setRetryingId] = useState<string | null>(null)
   const s = summary.data
-  const pendingPayout = history.data?.pages.flatMap((p) => p.items).find((p) => p.status === 'REQUESTED') ?? null
+  const items = history.data?.pages.flatMap((p) => p.items) ?? []
+  const pendingPayout = items.find((p) => isOpenPayout(p.status)) ?? null
   const state = s ? payoutFormState({ summary: s, hasPending: pendingPayout !== null || s.pendingPayout.amount > 0, suspended }) : null
+  // The form stays behind "Rút lại" after a failed / rejected payout until the creator asks for it.
+  const retry = state && state !== 'pending' && state !== 'suspended' ? retryablePayout(items) : null
+  const retryNote = retry ? note(retry) : null
 
   return (
     <div className="grid gap-6 2xl:grid-cols-[480px_minmax(0,1fr)]" data-testid="monetization-payouts">
@@ -349,7 +373,7 @@ export function PayoutsTab({ suspended }: { suspended: boolean }) {
           <div className="flex flex-col gap-2 rounded-lg bg-warning/15 p-4" role="status" data-testid="payout-pending">
             <span className="flex items-center gap-2 text-body-md font-semibold text-foreground">
               <ClockIcon className="size-4.5 text-warning" aria-hidden />
-              {t('monetization.payouts.pendingTitle')}
+              {t(pendingPayout && pendingPayout.status !== 'REQUESTED' ? 'monetization.payouts.processingTitle' : 'monetization.payouts.pendingTitle')}
             </span>
             {pendingPayout && (
               <span className="text-body-md text-foreground tabular-nums">
@@ -357,6 +381,22 @@ export function PayoutsTab({ suspended }: { suspended: boolean }) {
               </span>
             )}
             <span className="text-body-sm text-muted-foreground">{t('monetization.payouts.pendingNote')}</span>
+          </div>
+        ) : retry && retryingId !== retry.id ? (
+          <div className="flex flex-col gap-2 rounded-lg bg-destructive/10 p-4" role="status" data-testid="payout-retry">
+            <span className="flex items-center gap-2 text-body-md font-semibold text-foreground">
+              <CircleAlertIcon className="size-4.5 text-destructive" aria-hidden />
+              {t(retry.status === 'FAILED' ? 'monetization.payouts.failedTitle' : 'monetization.payouts.rejectedTitle')}
+            </span>
+            <span className="text-body-md text-foreground tabular-nums">
+              {t('monetization.payouts.pendingLine', { amount: formatVnd(retry.amount.amount), bank: retry.bank.code, last4: retry.bank.last4, date: formatDay(retry.createdAt) })}
+            </span>
+            {retryNote && <span className="text-body-md text-foreground">{t('monetization.payouts.reason', { reason: retryNote })}</span>}
+            <span className="text-body-sm text-muted-foreground">{t('monetization.payouts.refunded')}</span>
+            <Button variant="secondary" className="mt-1 self-start" onClick={() => setRetryingId(retry.id)} data-testid="payout-retry-button">
+              <RotateCcwIcon />
+              {t('monetization.payouts.retry')}
+            </Button>
           </div>
         ) : (
           <>

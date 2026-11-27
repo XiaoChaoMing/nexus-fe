@@ -2,7 +2,8 @@ import { Fragment, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { ChevronDownIcon, ReceiptTextIcon, TriangleAlertIcon } from 'lucide-react'
+import { Link } from 'react-router'
+import { ChevronDownIcon, ReceiptTextIcon, TriangleAlertIcon, WalletIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -30,7 +31,7 @@ function Details({ order, onCancel }: { order: Order; onCancel: (o: Order) => vo
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-body-sm text-muted-foreground" data-testid="payment-details">
       <span>{order.paidAt ? t('payments.createdPaid', { created: time(order.createdAt), paid: time(order.paidAt) }) : t('payments.created', { created: time(order.createdAt) })}</span>
       {reason && <span className="text-foreground">{t(`result.reasons.${reason}`)}</span>}
-      {order.status === 'VOIDED' && <span className="text-foreground">{t('payments.voided')}</span>}
+      {order.status === 'VOIDED' && <span className="text-foreground">{t(order.orderType === 'TOPUP' ? 'payments.voidedTopup' : 'payments.voided')}</span>}
       {order.status === 'PAID' && order.needsReview && <span className="text-foreground">{t('payments.review')}</span>}
       {order.status === 'PENDING' && (
         <>
@@ -45,7 +46,41 @@ function Details({ order, onCancel }: { order: Order; onCancel: (o: Order) => vo
 }
 
 function planLabel(t: ReturnType<typeof useTranslation<'billing'>>['t'], o: Order) {
+  if (!o.tier) return t('payments.planTopup')
+
   return o.kind === 'RENEW' ? t('payments.planRenew', { tier: o.tier.level }) : t('payments.planNew', { tier: o.tier.level })
+}
+
+/** The channel of a subscription order, or "Ví của bạn" (a link to `/wallet`) for a top-up. */
+function OrderTarget({ order, strong = false, link = true }: { order: Order; strong?: boolean; link?: boolean }) {
+  const { t } = useTranslation('billing')
+  const name = cn('truncate text-foreground', strong ? 'text-body-md font-semibold' : 'font-medium')
+  if (!order.channel) {
+    const body = (
+      <>
+        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/12 text-primary" aria-hidden>
+          <WalletIcon className="size-3.5" />
+        </span>
+        <span className={name}>{t('payments.wallet')}</span>
+      </>
+    )
+
+    // The mobile card is a button already: no link inside it (its details carry one).
+    return link ? (
+      <Link to="/wallet" onClick={(e) => e.stopPropagation()} className="flex min-w-0 items-center gap-2 hover:underline" data-testid="payment-wallet-link">
+        {body}
+      </Link>
+    ) : (
+      <span className="flex min-w-0 items-center gap-2">{body}</span>
+    )
+  }
+
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <ChannelAvatar channel={order.channel} size="sm" className="size-6 shrink-0" />
+      <span className={name}>{order.channel.displayName || order.channel.handle}</span>
+    </span>
+  )
 }
 
 /**
@@ -125,14 +160,11 @@ export function PaymentsSettingsPage() {
                         </button>
                       </td>
                       <td className="max-w-40 px-2.5">
-                        <span className="flex min-w-0 items-center gap-2">
-                          <ChannelAvatar channel={o.channel} size="sm" className="size-6 shrink-0" />
-                          <span className="truncate font-medium text-foreground">{o.channel.displayName || o.channel.handle}</span>
-                        </span>
+                        <OrderTarget order={o} />
                       </td>
                       <td className="px-2.5 whitespace-nowrap text-foreground">
                         <span className="flex items-center gap-1.5">
-                          <TierBadge tier={o.tier.level} />
+                          {o.tier && <TierBadge tier={o.tier.level} />}
                           {planLabel(t, o)}
                         </span>
                       </td>
@@ -167,12 +199,9 @@ export function PaymentsSettingsPage() {
               <li key={o.id} className="rounded-lg border bg-surface" data-testid="payment-card" data-invoice={o.invoiceNumber}>
                 <button type="button" className="flex w-full flex-col gap-2 p-3 text-left" aria-expanded={open === o.id} onClick={() => toggle(o.id)}>
                   <span className="flex items-start justify-between gap-3">
-                    <span className="flex min-w-0 items-center gap-2">
-                      <ChannelAvatar channel={o.channel} size="sm" className="size-6 shrink-0" />
-                      <span className="flex min-w-0 flex-col">
-                        <span className="truncate text-body-md font-semibold text-foreground">{o.channel.displayName || o.channel.handle}</span>
-                        <span className="text-body-sm text-muted-foreground">{planLabel(t, o)}</span>
-                      </span>
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <OrderTarget order={o} strong link={false} />
+                      <span className="pl-8 text-body-sm text-muted-foreground">{planLabel(t, o)}</span>
                     </span>
                     <span className="flex shrink-0 flex-col items-end gap-1">
                       <Vnd value={o.amount.amount} className="text-body-md font-semibold text-foreground" />
@@ -187,6 +216,11 @@ export function PaymentsSettingsPage() {
                 {open === o.id && (
                   <div className="flex flex-col gap-2 border-t px-3 py-3">
                     <Details order={o} onCancel={setAsking} />
+                    {!o.channel && (
+                      <Link to="/wallet" className="text-body-sm font-semibold text-primary hover:underline" data-testid="payment-wallet-link">
+                        {t('payments.openWallet')}
+                      </Link>
+                    )}
                     <span className="flex items-center gap-2 text-body-sm text-muted-foreground">
                       {t(`method.table.${methodChoice(o.paymentMethod)}`)}
                       <CopyInvoiceButton invoice={o.invoiceNumber} />

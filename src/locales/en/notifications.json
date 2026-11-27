@@ -73,7 +73,16 @@
     "subExpired": "Your <b>Tier {{tier}}</b> subscription to <b>{{channel}}</b> has ended",
     "subNew": "<b>@{{name}}</b> just subscribed at Tier {{tier}}",
     "subNewGrouped_one": "<b>@{{name}}</b> and {{count}} other just subscribed to your channel",
-    "subNewGrouped_other": "<b>@{{name}}</b> and {{count}} others just subscribed to your channel"
+    "subNewGrouped_other": "<b>@{{name}}</b> and {{count}} others just subscribed to your channel",
+    "payoutPaid": "Payout <b>{{code}}</b> ({{amount}}) has been paid. Reference: {{reference}}",
+    "payoutFailed": "Payout <b>{{code}}</b> ({{amount}}) failed: {{reason}}. The amount is back in your balance.",
+    "payoutRejected": "Payout request <b>{{code}}</b> ({{amount}}) was rejected: {{reason}}. The amount is back in your balance.",
+    "giftReceived": "<b>@{{name}}</b> sent {{quantity}} × {{item}} ({{amount}})",
+    "giftReceivedGrouped_one": "<b>@{{name}}</b> and {{count}} other gift just came in for your channel",
+    "giftReceivedGrouped_other": "<b>@{{name}}</b> and {{count}} other gifts just came in for your channel",
+    "topupSucceeded": "<b>{{amount}}</b> was added to your wallet (order {{invoice}})",
+    "topupFailed": "Wallet top-up not completed (order {{invoice}})",
+    "topupVoided": "The payment gateway reversed your top-up of <b>{{amount}}</b> (order {{invoice}}). The amount was taken back from your wallet."
   },
   "toast": {
     "live": "<b>{{channel}}</b> is live",

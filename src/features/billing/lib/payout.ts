@@ -1,4 +1,4 @@
-import type { LedgerEntry, Summary } from '@/features/billing/types'
+import type { LedgerEntry, Payout, PayoutStatus, Summary } from '@/features/billing/types'
 
 /** The 12 banks of G6-Q10, in the server's order ("Mã · Tên" in the select, no logos). */
 export const BANKS = [
@@ -61,11 +61,25 @@ export function payoutFormState(i: { summary: Summary; hasPending: boolean; susp
   return 'open'
 }
 
+/** A channel has at most one open payout (BR-H39); its money is held until it is PAID, REJECTED or FAILED. */
+export function isOpenPayout(status: PayoutStatus): boolean {
+  return status === 'REQUESTED' || status === 'APPROVED' || status === 'PROCESSING'
+}
+
+/** The newest payout (history is newest first) when it ended REJECTED / FAILED: the form offers "Rút lại". */
+export function retryablePayout(history: Payout[]): Payout | null {
+  const last = history[0]
+
+  return last && (last.status === 'FAILED' || last.status === 'REJECTED') ? last : null
+}
+
 /** Sổ cái label (brief S1): kind × source; the signed amount follows the direction. */
-export type LedgerLabel = 'revenue' | 'fee' | 'payout' | 'revenueReversed' | 'feeRefunded'
+export type LedgerLabel = 'revenue' | 'giftRevenue' | 'fee' | 'payoutHold' | 'payoutReversal' | 'revenueReversed' | 'feeRefunded'
 
 export function ledgerLabel(e: LedgerEntry): LedgerLabel {
-  if (e.kind === 'PAYOUT') return 'payout'
+  if (e.kind === 'PAYOUT_HOLD') return 'payoutHold'
+  if (e.kind === 'PAYOUT_REVERSAL') return 'payoutReversal'
+  if (e.kind === 'GIFT_REVENUE') return 'giftRevenue'
   if (e.kind === 'SUB_REVENUE') return e.direction === 'DEBIT' ? 'revenueReversed' : 'revenue'
 
   return e.direction === 'CREDIT' ? 'feeRefunded' : 'fee'

@@ -473,7 +473,7 @@
     "overview": {
       "available": "Số dư khả dụng",
       "balanceLine": "Số dư {{balance}} · Đang chờ rút {{pending}}",
-      "pendingBadge": "Chờ duyệt",
+      "pendingBadge": "Đang xử lý",
       "withdraw": "Rút tiền",
       "minHint": "Tối thiểu {{amount}} mỗi lần rút",
       "net": "Thực nhận",
@@ -490,7 +490,9 @@
       "copyLink": "Sao chép liên kết kênh",
       "copied": "Đã sao chép liên kết",
       "failed": "Không tải được",
-      "seeIncome": "Xem thu nhập"
+      "seeIncome": "Xem thu nhập",
+      "gifts": "Doanh thu quà tặng",
+      "grossNote_other": "Gồm Subscription và quà · {{count}} ngày qua"
     },
     "tiers": {
       "note": "Giá do NexusLive đặt và giống nhau cho mọi kênh. Bạn có thể tạm ngưng Tier 2, Tier 3 và sửa mô tả quyền lợi.",
@@ -530,9 +532,11 @@
       "kinds": {
         "revenue": "Doanh thu Subscription",
         "fee": "Phí nền tảng",
-        "payout": "Rút tiền",
+        "payoutHold": "Giữ tiền rút",
+        "payoutReversal": "Hoàn tiền rút",
         "revenueReversed": "Đảo doanh thu — giao dịch bị hủy",
-        "feeRefunded": "Hoàn phí nền tảng — giao dịch bị hủy"
+        "feeRefunded": "Hoàn phí nền tảng — giao dịch bị hủy",
+        "giftRevenue": "Doanh thu quà tặng"
       },
       "payoutRef": "Yêu cầu rút #{{code}}",
       "empty": "Chưa có bút toán nào",
@@ -571,7 +575,14 @@
       "insufficient": "Cần số dư khả dụng tối thiểu {{min}} để rút tiền. Hiện có {{available}}.",
       "pendingTitle": "Bạn có một yêu cầu đang chờ duyệt",
       "pendingLine": "{{amount}} · {{bank}} ••••{{last4}} · gửi {{date}}",
-      "pendingNote": "Mỗi kênh chỉ có một yêu cầu chờ duyệt tại một thời điểm.",
+      "pendingNote": "Mỗi kênh chỉ có một yêu cầu đang mở (chờ duyệt hoặc đang chi trả) tại một thời điểm. Bạn có thể gửi yêu cầu mới khi yêu cầu này kết thúc.",
+      "processingTitle": "Yêu cầu rút tiền của bạn đang được chi trả",
+      "failedTitle": "Yêu cầu rút tiền gần nhất chưa chi trả được",
+      "rejectedTitle": "Yêu cầu rút tiền gần nhất bị từ chối",
+      "reason": "Lý do: {{reason}}",
+      "refunded": "Số tiền đã được hoàn về số dư khả dụng.",
+      "retry": "Rút lại",
+      "reference": "Mã tham chiếu: {{ref}}",
       "historyTitle": "Lịch sử yêu cầu",
       "cols": {
         "date": "Ngày yêu cầu",
@@ -583,8 +594,11 @@
       },
       "status": {
         "REQUESTED": "Chờ duyệt",
-        "APPROVED": "Đã chi trả",
-        "REJECTED": "Bị từ chối"
+        "APPROVED": "Đã duyệt",
+        "PROCESSING": "Đang chi trả",
+        "PAID": "Đã chi trả",
+        "REJECTED": "Bị từ chối",
+        "FAILED": "Chi trả thất bại"
       },
       "empty": "Chưa có yêu cầu rút tiền nào",
       "loadFailed": "Không tải được lịch sử yêu cầu",

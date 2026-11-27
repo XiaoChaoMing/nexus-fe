@@ -5,6 +5,7 @@ import {
   ClockIcon,
   FileXIcon,
   FlagIcon,
+  GiftIcon,
   HeadsetIcon,
   ReceiptTextIcon,
   ShieldAlertIcon,
@@ -12,6 +13,7 @@ import {
   StarIcon,
   StarOffIcon,
   VideoOffIcon,
+  WalletIcon,
   type LucideIcon,
 } from 'lucide-react'
 import { ChannelAvatar } from '@/features/channels/components/channel-avatar'
@@ -112,6 +114,16 @@ export function NotificationLead({ n, ring = 'ring-surface' }: { n: AppNotificat
           return <IconBox icon={HeadsetIcon} tone="warning" />
         case 'SUB_EXPIRING':
           return <IconBox icon={ClockIcon} tone="warning" />
+        case 'PAYOUT_PAID':
+        case 'TOPUP_SUCCEEDED':
+          return <IconBox icon={WalletIcon} tone="primary" />
+        case 'PAYOUT_FAILED':
+        case 'PAYOUT_REJECTED':
+        case 'TOPUP_FAILED':
+        case 'TOPUP_VOIDED':
+          return <IconBox icon={WalletIcon} tone="danger" />
+        case 'GIFT_RECEIVED':
+          return <IconBox icon={GiftIcon} tone="primary" />
         default:
           return <IconBox icon={CircleAlertIcon} tone="warning" />
       }

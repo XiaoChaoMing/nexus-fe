@@ -4,6 +4,7 @@ import { BanIcon, ClockIcon, LockIcon, LogInIcon, SendHorizontalIcon, SmileIcon,
 import { Button } from '@/components/ui/button'
 import { useResendVerification } from '@/features/account/hooks/use-resend-verification'
 import { FollowButton } from '@/features/channels/components/follow-button'
+import { GiftButton } from '@/features/billing/components/gift-dialog'
 import { SubscribeButton } from '@/features/billing/components/subscribe-button'
 import { useOpenSubscribe } from '@/features/billing/hooks/use-open-subscribe'
 import { EmotePicker } from '@/features/chat/components/emote-picker'
@@ -420,6 +421,7 @@ export function ChatInput({ room, channel, modeBar, leading, inTab = false }: In
                 }
               />
             )}
+            {enabled && channel && <GiftButton channel={channel} variant="icon" className={button} />}
             {!action && (
               <button
                 type="button"

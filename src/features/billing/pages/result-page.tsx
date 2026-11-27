@@ -13,7 +13,7 @@ import { useCopyInvoice } from '@/features/billing/hooks/use-copy-invoice'
 import { billingKeys, invalidateAccountBilling, useUserId } from '@/features/billing/hooks/use-billing'
 import { useOpenSubscribe } from '@/features/billing/hooks/use-open-subscribe'
 import { RESULT_POLL_MS, RESULT_WAIT_MS, resultView, type ResultView } from '@/features/billing/lib/state'
-import type { Order, OrderView, Sub } from '@/features/billing/types'
+import type { Order, OrderView, Sub, TierLevel } from '@/features/billing/types'
 import { profilePath } from '@/features/channels/lib/handle'
 import { useEmotes } from '@/features/chat/hooks/use-emotes'
 import { useNow } from '@/hooks/use-now'
@@ -68,18 +68,18 @@ function InvoiceLine({ invoice }: { invoice: string }) {
   )
 }
 
-function Unlocked({ order }: { order: Order }) {
+function Unlocked({ channelId, tier }: { channelId: string; tier: TierLevel }) {
   const { t } = useTranslation('billing')
-  const { emotes } = useEmotes(order.channelId)
-  const mine = emotes.filter((e) => e.channelId === order.channelId && e.tierRequired !== null && e.tierRequired <= order.tier.level).slice(0, 6)
+  const { emotes } = useEmotes(channelId)
+  const mine = emotes.filter((e) => e.channelId === channelId && e.tierRequired !== null && e.tierRequired <= tier).slice(0, 6)
 
   return (
     <div className="flex w-full flex-col gap-2.5 rounded-lg bg-primary/6 p-3.5 text-left outline-1 outline-primary/12">
       <span className="text-body-md font-semibold text-foreground">{t('result.unlockedTitle')}</span>
       <span className="flex flex-wrap items-center gap-2.5">
         <span className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground">
-          <TierBadge tier={order.tier.level} />
-          {t('button.subscribed', { tier: order.tier.level })}
+          <TierBadge tier={tier} />
+          {t('button.subscribed', { tier })}
         </span>
         {mine.length > 0 && <span className="h-5 w-px bg-border" aria-hidden />}
         {mine.map((e) => (
@@ -97,8 +97,14 @@ function Summary({ order, sub }: { order: Order; sub: Sub | null }) {
   return (
     <div className="flex w-full flex-col gap-2.5 rounded-panel bg-surface p-4 text-left outline-1 outline-border">
       <SummaryRow label={t('summary.plan')}>
-        <TierBadge tier={order.tier.level} />
-        {t('summary.planValue', { channel: order.channel.displayName || order.channel.handle, tier: order.tier.level })}
+        {order.channel && order.tier ? (
+          <>
+            <TierBadge tier={order.tier.level} />
+            {t('summary.planValue', { channel: order.channel.displayName || order.channel.handle, tier: order.tier.level })}
+          </>
+        ) : (
+          t('summary.planTopup')
+        )}
       </SummaryRow>
       {until && <SummaryRow label={t('summary.validity')}>{t('summary.until', { date: formatDay(until) })}</SummaryRow>}
       <SummaryRow label={t('summary.method')}>{t(`method.short.${methodChoice(order.paymentMethod)}`)}</SummaryRow>
@@ -126,8 +132,14 @@ function ResultBody({ view, data, elapsedMs }: { view: ResultView; data: OrderVi
   const order = data?.order ?? null
   const sub = data?.subscription ?? null
   const channel = order?.channel
+  const topup = order?.orderType === 'TOPUP'
+  // "Về kênh" for a subscription, "Về ví" for a top-up.
   const toChannel = (primary: boolean) =>
-    channel ? (
+    topup ? (
+      <Button asChild variant={primary ? 'default' : 'secondary'}>
+        <Link to="/wallet">{t('result.toWallet')}</Link>
+      </Button>
+    ) : channel ? (
       <Button asChild variant={primary ? 'default' : 'secondary'}>
         <Link to={profilePath(channel.handle)}>{t('result.toChannel')}</Link>
       </Button>
@@ -137,8 +149,12 @@ function ResultBody({ view, data, elapsedMs }: { view: ResultView; data: OrderVi
       <Link to="/settings/payments">{t('result.history')}</Link>
     </Button>
   )
-  const retry = order ? (
-    <Button onClick={() => openSubscribe(order.channel, { step: 'method', tier: order.tier.level, signedIn: true })} data-testid="result-retry">
+  const retry = topup ? (
+    <Button asChild data-testid="result-retry">
+      <Link to="/wallet?topup=1">{t('result.retry')}</Link>
+    </Button>
+  ) : order?.channel ? (
+    <Button onClick={() => order.channel && openSubscribe(order.channel, { step: 'method', tier: order.tier?.level, signedIn: true })} data-testid="result-retry">
       {t('result.retry')}
     </Button>
   ) : null
@@ -163,6 +179,17 @@ function ResultBody({ view, data, elapsedMs }: { view: ResultView; data: OrderVi
       )
     case 'success':
       if (!order) return null
+      if (topup) {
+        return (
+          <Panel tone="success" icon={<CircleCheckIcon />} title={t('result.topupTitle')} testState="success" actions={toChannel(true)}>
+            <p className="text-body-md text-muted-foreground">
+              <Trans t={t} i18nKey="result.topupBody" values={{ amount: formatVnd(order.amount.amount) }} components={{ b: <strong className="font-semibold text-foreground" /> }} />
+            </p>
+            <Summary order={order} sub={null} />
+            {verified && <p className="text-body-sm text-muted-foreground">{t('result.receipt')}</p>}
+          </Panel>
+        )
+      }
 
       return (
         <Panel
@@ -182,15 +209,15 @@ function ResultBody({ view, data, elapsedMs }: { view: ResultView; data: OrderVi
               <Trans
                 t={t}
                 i18nKey="result.renewBody"
-                values={{ tier: order.tier.level, channel: order.channel.displayName, date: sub ? formatDay(sub.currentPeriodEnd) : '' }}
+                values={{ tier: order.tier?.level, channel: order.channel?.displayName, date: sub ? formatDay(sub.currentPeriodEnd) : '' }}
                 components={{ b: <strong className="font-semibold text-foreground" /> }}
               />
             ) : (
-              <Trans t={t} i18nKey="result.successBody" values={{ tier: order.tier.level, channel: order.channel.displayName }} components={{ b: <strong className="font-semibold text-foreground" /> }} />
+              <Trans t={t} i18nKey="result.successBody" values={{ tier: order.tier?.level, channel: order.channel?.displayName }} components={{ b: <strong className="font-semibold text-foreground" /> }} />
             )}
           </p>
           <Summary order={order} sub={sub} />
-          {!view.renew && <Unlocked order={order} />}
+          {!view.renew && order.channelId && order.tier && <Unlocked channelId={order.channelId} tier={order.tier.level} />}
           {verified && <p className="text-body-sm text-muted-foreground">{t('result.receipt')}</p>}
         </Panel>
       )

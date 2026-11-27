@@ -4,6 +4,8 @@ import type {
   CheckoutConfig,
   CreatedOrder,
   FailureReason,
+  GiftItem,
+  GiftSend,
   LedgerEntry,
   Money,
   Order,
@@ -13,6 +15,7 @@ import type {
   PaymentMethod,
   PaymentUpdate,
   Payout,
+  PayoutStatus,
   StudioTier,
   Sub,
   SubStatus,
@@ -21,6 +24,7 @@ import type {
   TierContext,
   TierLevel,
   TierRef,
+  WalletEntry,
 } from '@/features/billing/types'
 
 /** billing-svc and chat-svc payloads are untrusted: unknown values fall back, broken items are dropped. */
@@ -141,14 +145,17 @@ export function parseMethod(v: unknown): PaymentMethod | null {
 export function parseOrder(v: unknown): Order | null {
   if (!isRec(v) || !str(v.id)) return null
   const createdAt = date(v.createdAt)
+  // A top-up has no channel, tier or sub action: never fill in the "Tier 1" defaults of a subscription order.
+  const topup = v.orderType === 'TOPUP'
 
   return {
     id: str(v.id),
     invoiceNumber: str(v.invoiceNumber),
-    channelId: str(v.channelId),
-    channel: parseChannelRef(v.channel),
-    tier: parseTierRef(v.tier),
-    kind: v.kind === 'RENEW' ? 'RENEW' : 'NEW',
+    orderType: topup ? 'TOPUP' : 'SUBSCRIPTION',
+    channelId: topup ? null : str(v.channelId),
+    channel: topup ? null : parseChannelRef(v.channel),
+    tier: topup ? null : parseTierRef(v.tier),
+    kind: topup ? null : v.kind === 'RENEW' ? 'RENEW' : 'NEW',
     amount: parseMoney(v.amount),
     paymentMethod: parseMethod(v.paymentMethod),
     status: oneOf(v.status, ORDER_STATUSES) ?? 'PENDING',
@@ -231,7 +238,7 @@ export function parseConfig(v: unknown): CheckoutConfig {
 
 function parseLedgerEntry(v: unknown): LedgerEntry | null {
   if (!isRec(v) || !str(v.id)) return null
-  const kind = oneOf(v.kind, ['SUB_REVENUE', 'PLATFORM_FEE', 'PAYOUT'] as const)
+  const kind = oneOf(v.kind, ['SUB_REVENUE', 'PLATFORM_FEE', 'PAYOUT_HOLD', 'PAYOUT_REVERSAL', 'GIFT_REVENUE'] as const)
   if (!kind) return null
 
   return {
@@ -240,7 +247,7 @@ function parseLedgerEntry(v: unknown): LedgerEntry | null {
     kind,
     direction: v.direction === 'DEBIT' ? 'DEBIT' : 'CREDIT',
     amount: parseMoney(v.amount),
-    source: oneOf(v.source, ['CHARGE', 'VOID', 'PAYOUT'] as const) ?? (kind === 'PAYOUT' ? 'PAYOUT' : 'CHARGE'),
+    source: oneOf(v.source, ['CHARGE', 'VOID', 'PAYOUT', 'GIFT'] as const) ?? (kind.startsWith('PAYOUT') ? 'PAYOUT' : kind === 'GIFT_REVENUE' ? 'GIFT' : 'CHARGE'),
     invoiceNumber: strOrNull(v.invoiceNumber),
     payoutId: strOrNull(v.payoutId),
     payoutCode: strOrNull(v.payoutCode),
@@ -248,6 +255,8 @@ function parseLedgerEntry(v: unknown): LedgerEntry | null {
 }
 
 export const parseLedgerPage = (v: unknown) => page(v, parseLedgerEntry)
+
+const PAYOUT_STATUSES: readonly PayoutStatus[] = ['REQUESTED', 'APPROVED', 'PROCESSING', 'PAID', 'REJECTED', 'FAILED']
 
 export function parsePayout(v: unknown): Payout | null {
   if (!isRec(v) || !str(v.id)) return null
@@ -258,10 +267,15 @@ export function parsePayout(v: unknown): Payout | null {
     code: str(v.code),
     amount: parseMoney(v.amount),
     bank: { code: str(bank.code), name: str(bank.name) || str(bank.code), last4: str(bank.last4), accountName: strOrNull(bank.accountName) },
-    status: oneOf(v.status, ['REQUESTED', 'APPROVED', 'REJECTED'] as const) ?? 'REQUESTED',
+    status: oneOf(v.status, PAYOUT_STATUSES) ?? 'REQUESTED',
     rejectReason: strOrNull(v.rejectReason),
     createdAt: date(v.createdAt),
     reviewedAt: dateOrNull(v.reviewedAt),
+    provider: strOrNull(v.provider),
+    providerRef: strOrNull(v.providerRef),
+    failureReason: strOrNull(v.failureReason),
+    paidAt: dateOrNull(v.paidAt),
+    settledAt: dateOrNull(v.settledAt),
   }
 }
 
@@ -281,6 +295,7 @@ export function parseSummary(v: unknown): Summary {
     to: date(r.to),
     subscribers,
     gross: parseMoney(r.gross),
+    gifts: parseMoney(r.gifts),
     platformFee: parseMoney(r.platformFee),
     net: parseMoney(r.net),
     todayNet: parseMoney(r.todayNet),
@@ -290,6 +305,71 @@ export function parseSummary(v: unknown): Summary {
     feeBps: int(r.feeBps) ?? 500,
     payoutMin: r.payoutMin ? parseMoney(r.payoutMin) : { amount: 100_000, currency: 'VND' },
   }
+}
+
+/** `GET /v1/me/wallet` → the balance (may be negative after a voided top-up). */
+export function parseWallet(v: unknown): Money {
+  return parseMoney(isRec(v) ? v.balance : null)
+}
+
+const WALLET_KINDS = ['TOPUP', 'TOPUP_VOID', 'GIFT_SPEND'] as const
+
+function parseWalletEntry(v: unknown): WalletEntry | null {
+  if (!isRec(v) || !str(v.id)) return null
+  const kind = oneOf(v.kind, WALLET_KINDS)
+  if (!kind) return null
+  const g = isRec(v.gift) ? v.gift : null
+  const item = g && isRec(g.item) ? g.item : {}
+
+  return {
+    id: str(v.id),
+    kind,
+    // TOPUP is the only credit; trust the kind when the direction is missing.
+    direction: v.direction === 'CREDIT' || (v.direction !== 'DEBIT' && kind === 'TOPUP') ? 'CREDIT' : 'DEBIT',
+    amount: parseMoney(v.amount),
+    createdAt: date(v.createdAt),
+    invoiceNumber: strOrNull(v.invoiceNumber),
+    gift: g ? { item: { name: str(item.name), icon: str(item.icon) }, quantity: int(g.quantity) ?? 1, channel: parseChannelRef(g.channel) } : null,
+  }
+}
+
+export const parseWalletPage = (v: unknown) => page(v, parseWalletEntry)
+
+function parseGiftItem(v: unknown): GiftItem | null {
+  if (!isRec(v) || !str(v.id) || !str(v.name)) return null
+  const price = parseMoney(v.price)
+  if (price.amount <= 0) return null
+
+  return { id: str(v.id), name: str(v.name), price, icon: str(v.icon), sortOrder: int(v.sortOrder) ?? 0 }
+}
+
+/** `GET /v1/gift-items`: active items, in the server's order (sort order, then age). */
+export function parseGiftItems(v: unknown): GiftItem[] {
+  return (isRec(v) && Array.isArray(v.items) ? v.items : []).map(parseGiftItem).filter((x): x is GiftItem => x !== null)
+}
+
+export function parseGiftSend(v: unknown): GiftSend | null {
+  if (!isRec(v) || !str(v.id)) return null
+  const item = isRec(v.item) ? v.item : {}
+
+  return {
+    id: str(v.id),
+    item: { id: str(item.id), name: str(item.name), icon: str(item.icon) },
+    quantity: int(v.quantity) ?? 1,
+    unitPrice: parseMoney(v.unitPrice),
+    total: parseMoney(v.total),
+    message: strOrNull(v.message),
+    channel: parseChannelRef(v.channel),
+    createdAt: date(v.createdAt),
+  }
+}
+
+/** `POST /v1/channels/{id}/gifts` → 201 `{gift, balance}`. */
+export function parseSentGift(v: unknown): { gift: GiftSend; balance: Money } | null {
+  const r = isRec(v) ? v : {}
+  const gift = parseGiftSend(r.gift)
+
+  return gift ? { gift, balance: parseMoney(r.balance) } : null
 }
 
 /** `payment_updated` frame data; null when it has no order id or status. */

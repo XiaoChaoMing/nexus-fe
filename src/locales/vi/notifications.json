@@ -67,7 +67,15 @@
     "subExpiring_other": "Subscription <b>Tier {{tier}}</b> kênh <b>{{channel}}</b> sẽ hết hạn sau {{count}} ngày ({{date}}). Gia hạn để giữ badge và emote.",
     "subExpired": "Subscription <b>Tier {{tier}}</b> kênh <b>{{channel}}</b> đã hết hạn",
     "subNew": "<b>@{{name}}</b> vừa subscribe Tier {{tier}}",
-    "subNewGrouped_other": "<b>@{{name}}</b> và {{count}} người khác vừa subscribe kênh của bạn"
+    "subNewGrouped_other": "<b>@{{name}}</b> và {{count}} người khác vừa subscribe kênh của bạn",
+    "payoutPaid": "Yêu cầu rút <b>{{code}}</b> ({{amount}}) đã được chi trả. Mã tham chiếu: {{reference}}",
+    "payoutFailed": "Chi trả yêu cầu rút <b>{{code}}</b> ({{amount}}) thất bại: {{reason}}. Số tiền đã được hoàn về số dư.",
+    "payoutRejected": "Yêu cầu rút <b>{{code}}</b> ({{amount}}) bị từ chối: {{reason}}. Số tiền đã được hoàn về số dư.",
+    "giftReceived": "<b>@{{name}}</b> tặng {{quantity}} × {{item}} ({{amount}})",
+    "giftReceivedGrouped_other": "<b>@{{name}}</b> và {{count}} lượt quà khác vừa tặng kênh của bạn",
+    "topupSucceeded": "Đã nạp <b>{{amount}}</b> vào ví (đơn {{invoice}})",
+    "topupFailed": "Nạp ví chưa hoàn tất (đơn {{invoice}})",
+    "topupVoided": "Cổng thanh toán đã hủy khoản nạp <b>{{amount}}</b> (đơn {{invoice}}). Số tiền đã bị trừ khỏi ví."
   },
   "toast": {
     "live": "<b>{{channel}}</b> đang phát",

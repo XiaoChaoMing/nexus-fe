@@ -140,9 +140,10 @@ export function OverviewTab({ range, onWithdraw, handle }: { range: SummaryRange
           {s ? <SubscriberBlock summary={s} handle={handle} /> : <Skeleton className="h-28" />}
         </section>
       </div>
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5">
         <MoneyTile label={t('monetization.overview.net')} value={s?.net.amount ?? 0} note={t('monetization.range.last', { count: days })} loading={loading} testId="tile-net" />
-        <MoneyTile label={t('monetization.overview.gross')} value={s?.gross.amount ?? 0} note={t('monetization.range.last', { count: days })} loading={loading} testId="tile-gross" />
+        <MoneyTile label={t('monetization.overview.gross')} value={s?.gross.amount ?? 0} note={t('monetization.overview.grossNote', { count: days })} loading={loading} testId="tile-gross" />
+        <MoneyTile label={t('monetization.overview.gifts')} value={s?.gifts.amount ?? 0} note={t('monetization.range.last', { count: days })} loading={loading} testId="tile-gifts" />
         <MoneyTile label={t('monetization.overview.fee', { percent })} value={s?.platformFee.amount ?? 0} note={t('monetization.range.last', { count: days })} loading={loading} testId="tile-fee" />
         <MoneyTile label={t('monetization.overview.today')} value={s?.todayNet.amount ?? 0} note={t('monetization.overview.todayNote', { percent })} loading={loading} testId="tile-today" />
       </div>

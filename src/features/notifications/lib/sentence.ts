@@ -34,6 +34,14 @@ type ItemKey =
   | 'item.subExpired'
   | 'item.subNew'
   | 'item.subNewGrouped'
+  | 'item.payoutPaid'
+  | 'item.payoutFailed'
+  | 'item.payoutRejected'
+  | 'item.giftReceived'
+  | 'item.giftReceivedGrouped'
+  | 'item.topupSucceeded'
+  | 'item.topupFailed'
+  | 'item.topupVoided'
 
 export type Sentence = { key: ItemKey; values: Record<string, string | number> }
 
@@ -129,5 +137,24 @@ function subscriptionSentence(n: AppNotification, p: SubPayload, ch: (c: Channel
 
       return n.groupCount > 1 ? { key: 'item.subNewGrouped', values: { name, count: n.groupCount - 1 } } : { key: 'item.subNew', values: { name, tier: p.tier } }
     }
+    case 'PAYOUT_PAID':
+      return { key: 'item.payoutPaid', values: { code: p.code, amount: formatVnd(p.amount), reference: p.reference ?? '—' } }
+    case 'PAYOUT_FAILED':
+      return { key: 'item.payoutFailed', values: { code: p.code, amount: formatVnd(p.amount), reason: p.reason ?? '—' } }
+    case 'PAYOUT_REJECTED':
+      return { key: 'item.payoutRejected', values: { code: p.code, amount: formatVnd(p.amount), reason: p.reason ?? '—' } }
+    case 'GIFT_RECEIVED': {
+      const name = p.lastSender?.username || p.lastSender?.displayName || someone
+
+      return n.groupCount > 1
+        ? { key: 'item.giftReceivedGrouped', values: { name, count: n.groupCount - 1 } }
+        : { key: 'item.giftReceived', values: { name, quantity: p.quantity, item: p.itemName, amount: formatVnd(p.total) } }
+    }
+    case 'TOPUP_SUCCEEDED':
+      return { key: 'item.topupSucceeded', values: { amount: formatVnd(p.amount), invoice: p.invoiceNumber } }
+    case 'TOPUP_FAILED':
+      return { key: 'item.topupFailed', values: { invoice: p.invoiceNumber } }
+    case 'TOPUP_VOIDED':
+      return { key: 'item.topupVoided', values: { amount: formatVnd(p.amount), invoice: p.invoiceNumber } }
   }
 }

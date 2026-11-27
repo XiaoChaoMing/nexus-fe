@@ -83,7 +83,7 @@ export function initialTier(tiers: readonly Tier[], sub: Sub | null | undefined,
   return pick?.level ?? null
 }
 
-/** `/checkout/result` (brief K5): 13 states, decided only by what the server says. */
+/** `/checkout/result` (brief K5): 13 states, decided only by what the server says. A top-up's `success` is never a renewal. */
 export type ResultView =
   | { kind: 'confirming' }
   | { kind: 'longWait' }
@@ -119,7 +119,7 @@ export function resultView(i: { order: Order | null; sub: Sub | null; error: 'no
       return i.elapsedMs >= RESULT_WAIT_MS ? { kind: 'longWait' } : { kind: 'confirming' }
     case 'PAID':
       // Paid but not applied (a late payment for another tier): the server flags it, or the sub is another tier.
-      if (order.needsReview || (i.sub && i.sub.tier.level !== order.tier.level)) return { kind: 'review' }
+      if (order.needsReview || (i.sub && order.tier && i.sub.tier.level !== order.tier.level)) return { kind: 'review' }
 
       return { kind: 'success', renew: order.kind === 'RENEW' }
     case 'VOIDED':

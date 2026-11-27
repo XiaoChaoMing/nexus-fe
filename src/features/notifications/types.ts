@@ -32,6 +32,11 @@ export type SubscriptionPayload =
   | { kind: 'SUB_EXPIRING'; channel: ChannelRef | null; tier: number; currentPeriodEnd: string | null; price: number; renewable: boolean }
   | { kind: 'SUB_EXPIRED'; channel: ChannelRef | null; tier: number; reason: string }
   | { kind: 'NEW_SUBSCRIBER'; lastSubscriber: PersonRef | null; tier: number }
+  // Payout closed (TSD payout-settlement §4.8): `reference` once PAID, `reason` once FAILED / REJECTED.
+  | { kind: 'PAYOUT_PAID' | 'PAYOUT_FAILED' | 'PAYOUT_REJECTED'; code: string; amount: number; reference: string | null; reason: string | null }
+  // Gifts and wallet top-ups (TSD donate §4.8): GIFT_RECEIVED is grouped per channel for 60 minutes.
+  | { kind: 'GIFT_RECEIVED'; giftSendId: string; channelId: string; lastSender: PersonRef | null; itemName: string; icon: string; quantity: number; total: number }
+  | { kind: 'TOPUP_SUCCEEDED' | 'TOPUP_FAILED' | 'TOPUP_VOIDED'; orderId: string; invoiceNumber: string; amount: number }
 
 export type NotificationPayload =
   | { type: 'CREATOR_LIVE'; channel: ChannelRef | null; streamId: string; title: string }

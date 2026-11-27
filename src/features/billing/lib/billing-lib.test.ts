@@ -3,8 +3,8 @@ import { checkoutEntries, isAllowedActionUrl, readCheckout, storeCheckout, submi
 import { createOrderError, payoutError } from '@/features/billing/lib/errors'
 import { canonical, createKeyRing } from '@/features/billing/lib/idempotency'
 import { feePercent, formatSignedVndIn, formatVndIn, parseAmountInput, platformFee } from '@/features/billing/lib/money'
-import { parseCheckout, parseOrder, parsePaymentUpdate, parseSummary, parseTierList } from '@/features/billing/lib/parse'
-import { ledgerLabel, normalizeAccountName, payoutFormState, signedAmount, validatePayout } from '@/features/billing/lib/payout'
+import { parseCheckout, parseLedgerPage, parseOrder, parsePaymentUpdate, parsePayout, parseSummary, parseTierList } from '@/features/billing/lib/parse'
+import { isOpenPayout, ledgerLabel, normalizeAccountName, payoutFormState, retryablePayout, signedAmount, validatePayout } from '@/features/billing/lib/payout'
 import {
   initialTier,
   isEmoteLocked,
@@ -48,6 +48,7 @@ function order(over: Partial<Order> = {}): Order {
   return {
     id: 'o',
     invoiceNumber: 'NXL7Q2K9M4X1C',
+    orderType: 'SUBSCRIPTION',
     channelId: 'c',
     channel: { id: 'c', handle: 'kaelen', displayName: 'Kaelen', avatarUrl: null },
     tier: { id: 't1', level: 1, name: 'Tier 1', price: { amount: 59_000, currency: 'VND' }, active: true },
@@ -338,8 +339,38 @@ describe('payout form', () => {
     expect(ledgerLabel(e('SUB_REVENUE', 'DEBIT'))).toBe('revenueReversed')
     expect(ledgerLabel(e('PLATFORM_FEE', 'DEBIT'))).toBe('fee')
     expect(ledgerLabel(e('PLATFORM_FEE', 'CREDIT'))).toBe('feeRefunded')
-    expect(ledgerLabel(e('PAYOUT', 'DEBIT'))).toBe('payout')
+    expect(ledgerLabel(e('PAYOUT_HOLD', 'DEBIT'))).toBe('payoutHold')
+    expect(ledgerLabel(e('PAYOUT_REVERSAL', 'CREDIT'))).toBe('payoutReversal')
     expect(signedAmount(e('PLATFORM_FEE', 'DEBIT'))).toBe(-2_950)
+    expect(signedAmount(e('PAYOUT_REVERSAL', 'CREDIT'))).toBe(2_950)
+  })
+
+  it('parses hold / reversal entries and drops the retired PAYOUT kind', () => {
+    const page = parseLedgerPage({
+      items: [
+        { id: '1', kind: 'PAYOUT_HOLD', direction: 'DEBIT', amount: { amount: 100_000 }, payoutCode: 'PO-0012' },
+        { id: '2', kind: 'PAYOUT_REVERSAL', direction: 'CREDIT', amount: { amount: 100_000 }, source: 'PAYOUT' },
+        { id: '3', kind: 'PAYOUT', direction: 'DEBIT', amount: { amount: 1 } },
+      ],
+    })
+    expect(page.items.map((e) => [e.kind, e.source])).toEqual([
+      ['PAYOUT_HOLD', 'PAYOUT'],
+      ['PAYOUT_REVERSAL', 'PAYOUT'],
+    ])
+  })
+
+  it('parses the payout lifecycle and finds the open / retryable one', () => {
+    const paid = parsePayout({ id: 'p1', status: 'PAID', provider: 'MANUAL', providerRef: 'FT123', paidAt: '2026-11-27T10:00:00Z', settledAt: '2026-11-27T10:00:00Z' })!
+    expect(paid).toMatchObject({ status: 'PAID', provider: 'MANUAL', providerRef: 'FT123', failureReason: null, paidAt: '2026-11-27T10:00:00Z' })
+    const failed = parsePayout({ id: 'p2', status: 'FAILED', failureReason: 'Sai số tài khoản người nhận' })!
+    expect(failed).toMatchObject({ status: 'FAILED', failureReason: 'Sai số tài khoản người nhận', providerRef: null, settledAt: null })
+    expect(parsePayout({ id: 'p3', status: 'WAT' })!.status).toBe('REQUESTED')
+
+    expect((['REQUESTED', 'APPROVED', 'PROCESSING', 'PAID', 'REJECTED', 'FAILED'] as const).filter(isOpenPayout)).toEqual(['REQUESTED', 'APPROVED', 'PROCESSING'])
+    expect(retryablePayout([failed, paid])).toBe(failed)
+    expect(retryablePayout([{ ...failed, status: 'REJECTED' }])?.id).toBe('p2')
+    expect(retryablePayout([paid, failed])).toBeNull()
+    expect(retryablePayout([])).toBeNull()
   })
 })
 

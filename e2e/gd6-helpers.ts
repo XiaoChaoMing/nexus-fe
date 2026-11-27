@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { expect, type APIRequestContext, type Page } from '@playwright/test'
-import { apiContext, APP_URL, linkFromMail } from './helpers.ts'
-import { AdminApi, registerAccount, type Account } from './gd5-helpers.ts'
+import { apiContext, apiLogin, APP_URL, linkFromMail, SEED_ADMIN } from './helpers.ts'
+import { registerAccount, type Account } from './gd5-helpers.ts'
 
 /**
  * GĐ6 E2E helpers (working plan GĐ6 WP12): the billing / chat CLIs of the backend (dev only), a verified viewer,
@@ -91,6 +91,15 @@ export async function channelTiers(api: APIRequestContext, channelId: string): P
   return ((await res.json()) as { data: { items: Tier[] } }).data.items
 }
 
+/** Form POST to the fake PSP, then "Trả tiền", as a browser would. */
+async function payOnFakePsp(api: APIRequestContext, order: Order, checkout: Checkout) {
+  const form = new URLSearchParams(checkout.fields.map((f) => [f.name, f.value]))
+  const page = await api.post(checkout.actionUrl, { headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, data: form.toString() })
+  expect(page.status(), 'fake PSP page').toBe(200)
+  const pay = await api.post(new URL(`/dev/fake-psp/${order.invoiceNumber}/pay`, checkout.actionUrl).toString(), { maxRedirects: 0 })
+  expect(pay.status(), 'fake PSP pay').toBe(303)
+}
+
 /** Creates an order over the API and pays it on the fake PSP (form POST, then "Trả tiền"), as a browser would. */
 export async function subscribeOverApi(api: APIRequestContext, token: string, tierId: string): Promise<Order> {
   const res = await api.post('/v1/checkout/orders', {
@@ -99,13 +108,30 @@ export async function subscribeOverApi(api: APIRequestContext, token: string, ti
   })
   expect([200, 201], `create order: ${await res.text()}`).toContain(res.status())
   const { order, checkout } = ((await res.json()) as { data: { order: Order; checkout: Checkout } }).data
-  const form = new URLSearchParams(checkout.fields.map((f) => [f.name, f.value]))
-  const page = await api.post(checkout.actionUrl, { headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, data: form.toString() })
-  expect(page.status(), 'fake PSP page').toBe(200)
-  const pay = await api.post(new URL(`/dev/fake-psp/${order.invoiceNumber}/pay`, checkout.actionUrl).toString(), { maxRedirects: 0 })
-  expect(pay.status(), 'fake PSP pay').toBe(303)
+  await payOnFakePsp(api, order, checkout)
 
   return order
+}
+
+/** Wallet top-up (TSD donate S1) over the API, paid on the fake PSP like `subscribeOverApi`. */
+export async function topupOverApi(api: APIRequestContext, token: string, amount: number): Promise<Order> {
+  const res = await api.post('/v1/checkout/topups', {
+    headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': crypto.randomUUID() },
+    data: { amount, paymentMethod: 'BANK_TRANSFER' },
+  })
+  expect([200, 201], `create top-up: ${await res.text()}`).toContain(res.status())
+  const { order, checkout } = ((await res.json()) as { data: { order: Order; checkout: Checkout } }).data
+  await payOnFakePsp(api, order, checkout)
+
+  return order
+}
+
+/** `GET /v1/me/wallet` balance in đồng. */
+export async function walletBalance(api: APIRequestContext, token: string): Promise<number> {
+  const res = await api.get('/v1/me/wallet', { headers: { Authorization: `Bearer ${token}` } })
+  expect(res.status(), 'wallet').toBe(200)
+
+  return ((await res.json()) as { data: { balance: { amount: number } } }).data.balance.amount
 }
 
 export async function orderOf(api: APIRequestContext, token: string, orderId: string): Promise<Order> {
@@ -165,18 +191,48 @@ export async function payThroughModal(page: Page, method: 'BANK_TRANSFER' | 'CAR
   await page.waitForURL(/\/dev\/fake-psp/, { timeout: 20_000 })
 }
 
-/** A payout request left by an earlier run would close the form: the seed admin approves it first (nexuslive-admin's job). */
-export async function approvePendingPayouts(channelId: string) {
-  const admin = await AdminApi.open()
+let adminToken: Promise<string> | undefined
+
+/** Runs fn with the seed admin's token, logging in once per run: the edge allows ~5 logins a minute (nxl_auth). */
+async function asAdmin<T>(fn: (api: APIRequestContext, headers: { Authorization: string }) => Promise<T>): Promise<T> {
+  const api = await apiContext()
   try {
-    const res = await admin.api.get('/v1/admin/payouts?status=REQUESTED&limit=50', { headers: admin.headers })
-    expect(res.status(), 'admin payouts').toBe(200)
-    const items = ((await res.json()) as { data: { items: { id: string; channel: { id: string } }[] } }).data.items
-    for (const p of items.filter((x) => x.channel.id === channelId)) {
-      const ok = await admin.api.post(`/v1/admin/payouts/${p.id}/approve`, { headers: admin.headers })
-      expect([200, 409]).toContain(ok.status())
-    }
+    adminToken ??= apiLogin(api, SEED_ADMIN)
+
+    return await fn(api, { Authorization: `Bearer ${await adminToken}` })
   } finally {
-    await admin.dispose()
+    await api.dispose()
   }
+}
+
+/** Admin step on a payout (TSD payout-settlement §4.6); returns the HTTP status. */
+export async function adminPayout(id: string, action: 'approve' | 'mark-paid' | 'mark-failed', data?: { reference?: string; reason?: string }): Promise<number> {
+  return asAdmin(async (api, headers) => (await api.post(`/v1/admin/payouts/${id}/${action}`, { headers, data })).status())
+}
+
+/** An open payout left by an earlier run would close the form: the seed admin pays it out first (nexuslive-admin's job). */
+export async function settleOpenPayouts(channelId: string) {
+  await asAdmin(async (api, headers) => {
+    for (const status of ['REQUESTED', 'APPROVED', 'PROCESSING'] as const) {
+      const res = await api.get(`/v1/admin/payouts?status=${status}&limit=50`, { headers })
+      expect(res.status(), 'admin payouts').toBe(200)
+      const items = ((await res.json()) as { data: { items: { id: string; channel: { id: string } }[] } }).data.items
+      for (const p of items.filter((x) => x.channel.id === channelId)) {
+        if (status !== 'PROCESSING') expect([200, 409]).toContain((await api.post(`/v1/admin/payouts/${p.id}/approve`, { headers })).status())
+        const paid = await api.post(`/v1/admin/payouts/${p.id}/mark-paid`, { headers, data: { reference: 'E2E-CLEANUP' } })
+        expect([200, 409]).toContain(paid.status())
+      }
+    }
+  })
+}
+
+/** Studio → Rút tiền with the form ready; a failed / rejected last payout keeps it behind "Rút lại". */
+export async function openPayoutForm(page: Page) {
+  await expect(async () => {
+    await page.goto('/studio/monetization?tab=payouts')
+    const retry = page.getByTestId('payout-retry-button')
+    await expect(page.getByTestId('payout-submit').or(retry)).toBeVisible({ timeout: 5_000 })
+    if (await retry.isVisible()) await retry.click()
+    await expect(page.getByTestId('payout-submit')).toBeEnabled({ timeout: 2_000 })
+  }).toPass({ timeout: 30_000 })
 }

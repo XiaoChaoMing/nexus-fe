@@ -25,6 +25,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { channelsApi } from '@/features/channels/api/channels-api'
 import { FollowButton } from '@/features/channels/components/follow-button'
+import { GiftButton } from '@/features/billing/components/gift-dialog'
 import { SubscribeButton } from '@/features/billing/components/subscribe-button'
 import { useOpenSubscribe } from '@/features/billing/hooks/use-open-subscribe'
 import { ScheduleCard } from '@/features/channels/components/schedule-card'
@@ -161,6 +162,7 @@ function ChannelHeader({ profile: p }: { profile: ChannelProfileFull }) {
           <ShareButton path={profilePath(p.handle)} className="md:order-last" />
           <ReportMenu channelId={p.id} target={{ type: 'CHANNEL', id: p.id, displayName: p.displayName || p.handle, handle: p.handle, avatarUrl: p.avatarUrl }} className="md:order-last" />
           <SubscribeButton channel={p} owner={p.viewer?.isOwner} className="max-md:order-last max-md:h-11 max-md:w-full" />
+          <GiftButton channel={p} owner={p.viewer?.isOwner} className="max-md:order-last max-md:h-11 max-md:w-full" />
         </div>
       </div>
     </header>

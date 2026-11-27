@@ -121,7 +121,8 @@
     "until": "Hết hạn {{date}}",
     "method": "Phương thức",
     "paid": "Đã thanh toán",
-    "amount": "Số tiền"
+    "amount": "Số tiền",
+    "planTopup": "Nạp ví"
   },
   "redirect": {
     "title": "Đang chuyển tới cổng thanh toán SePay…",
@@ -131,7 +132,8 @@
     "failedTitle": "Không mở được cổng thanh toán",
     "retry": "Thử lại",
     "back": "Quay lại kênh",
-    "resumed": "Bạn có một thanh toán Tier {{tier}} đang chờ — tiếp tục thanh toán đơn này."
+    "resumed": "Bạn có một thanh toán Tier {{tier}} đang chờ — tiếp tục thanh toán đơn này.",
+    "resumedTopup": "Bạn đã có một đơn nạp ví cùng số tiền đang chờ — tiếp tục thanh toán đơn này."
   },
   "result": {
     "invoiceLine": "Mã đơn <code>{{invoice}}</code>",
@@ -172,7 +174,10 @@
     "history": "Xem lịch sử giao dịch",
     "retry": "Thử lại",
     "home": "Về trang chủ",
-    "elapsed": "Đã chờ {{time}}"
+    "elapsed": "Đã chờ {{time}}",
+    "toWallet": "Về ví",
+    "topupTitle": "Nạp tiền thành công",
+    "topupBody": "Đã cộng <b>{{amount}}</b> vào ví của bạn."
   },
   "status": {
     "PAID": "Thành công",
@@ -227,8 +232,8 @@
   },
   "payments": {
     "title": "Lịch sử giao dịch",
-    "subtitle": "Mọi thanh toán Subscription của bạn, mới nhất trước.",
-    "caption": "Lịch sử giao dịch Subscription",
+    "subtitle": "Mọi thanh toán Subscription và nạp ví của bạn, mới nhất trước.",
+    "caption": "Lịch sử thanh toán Subscription và nạp ví",
     "cols": {
       "time": "Thời điểm",
       "channel": "Kênh",
@@ -256,7 +261,11 @@
     "all": "Đã hiện tất cả.",
     "empty": "Bạn chưa có giao dịch nào",
     "loadFailed": "Không tải được lịch sử giao dịch",
-    "details": "Chi tiết giao dịch {{invoice}}"
+    "details": "Chi tiết giao dịch {{invoice}}",
+    "planTopup": "Nạp ví",
+    "wallet": "Ví của bạn",
+    "openWallet": "Mở ví",
+    "voidedTopup": "Cổng thanh toán đã hủy giao dịch này. Số tiền đã bị trừ khỏi ví."
   },
   "chat": {
     "channelEmotes": "Emote kênh · {{channel}}",
@@ -264,6 +273,75 @@
     "footer": "Subscribe để dùng emote kênh",
     "subsOnlyCta": "Subscribe",
     "subNew": "<b>@{{username}}</b> vừa subscribe Tier {{tier}}",
-    "subRenew": "<b>@{{username}}</b> đã gia hạn Tier {{tier}}"
+    "subRenew": "<b>@{{username}}</b> đã gia hạn Tier {{tier}}",
+    "gift": "<b>@{{username}}</b> tặng {{quantity}} × {{item}} ({{amount}})"
+  },
+  "wallet": {
+    "title": "Ví của tôi",
+    "badge": "Ví: {{amount}}",
+    "balance": "Số dư",
+    "topup": "Nạp tiền",
+    "hint": "Dùng số dư để tặng quà cho kênh.",
+    "negative": "Số dư âm do một khoản nạp bị cổng thanh toán hủy. Nạp thêm để tiếp tục tặng quà.",
+    "history": "Lịch sử ví",
+    "empty": "Chưa có giao dịch ví nào",
+    "loadFailed": "Không tải được lịch sử ví",
+    "giftLine": "Tặng {{quantity}} × {{item}} cho",
+    "kinds": {
+      "TOPUP": "Nạp ví",
+      "TOPUP_VOID": "Khoản nạp bị hủy",
+      "GIFT_SPEND": "Tặng quà"
+    }
+  },
+  "topup": {
+    "title": "Nạp tiền vào ví",
+    "step": "Bước {{n}}/3 · {{name}}",
+    "steps": {
+      "amount": "Số tiền",
+      "method": "Phương thức",
+      "confirm": "Xác nhận"
+    },
+    "presets": "Mức nạp gợi ý",
+    "custom": "Hoặc nhập số tiền",
+    "range": "Từ {{min}} đến {{max}} mỗi lần nạp.",
+    "errors": {
+      "required": "Chọn hoặc nhập số tiền cần nạp."
+    },
+    "noWithdraw": "Số dư ví chỉ dùng để tặng quà, không rút về ngân hàng và không được hoàn lại.",
+    "pendingTitle": "Bạn có một đơn nạp ví khác đang chờ",
+    "pendingBody": "Hủy đơn đó để nạp số tiền mới, hoặc thanh toán đơn đang chờ.",
+    "resume": "Thanh toán đơn đang chờ"
+  },
+  "gift": {
+    "button": "Tặng quà",
+    "title": "Tặng quà cho {{channel}}",
+    "intro": "Chọn vật phẩm, số lượng và lời nhắn để tặng {{channel}}. Tiền được trừ từ số dư ví.",
+    "items": "Vật phẩm",
+    "loadFailed": "Không tải được danh sách vật phẩm",
+    "empty": "Chưa có vật phẩm nào.",
+    "quantity": "Số lượng",
+    "less": "Bớt một",
+    "more": "Thêm một",
+    "message": "Lời nhắn (không bắt buộc)",
+    "messagePlaceholder": "Gửi lời chúc tới streamer…",
+    "messageHint": "Lời nhắn hiện trong chat khi kênh đang live.",
+    "balance": "Số dư ví",
+    "feeNote": "Quà đã tặng không được hoàn lại.",
+    "send": "Tặng {{amount}}",
+    "sent": "Đã tặng {{quantity}} × {{item}} cho {{channel}}",
+    "topup": "Nạp tiền",
+    "errors": {
+      "insufficient": "Số dư không đủ để tặng quà này.",
+      "inactive": "Vật phẩm này vừa ngừng bán. Danh sách đã được tải lại.",
+      "self": "Bạn không thể tặng quà cho kênh của mình.",
+      "suspended": "Kênh đang tạm ngưng, chưa thể tặng quà.",
+      "network": "Không kết nối được. Kiểm tra mạng rồi thử lại.",
+      "other": "Không tặng được quà. Thử lại sau.",
+      "fields": {
+        "quantity": "Số lượng từ 1 đến 99, tổng không quá 5.000.000 ₫.",
+        "message": "Lời nhắn tối đa 200 ký tự, không chứa ký tự điều khiển.",
+        "itemId": "Chọn một vật phẩm."
+      }
+    }
   }
 }

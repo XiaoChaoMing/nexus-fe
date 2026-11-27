@@ -25,13 +25,17 @@ export type OrderStatus = 'PENDING' | 'PAID' | 'CANCELLED' | 'FAILED' | 'EXPIRED
 
 export type FailureReason = 'CANCELLED_BY_USER' | 'DECLINED' | 'EXPIRED' | 'AMOUNT_MISMATCH' | 'PROVIDER_ERROR' | 'UNKNOWN'
 
+/** `SUBSCRIPTION` (GĐ6) or a wallet `TOPUP` (TSD donate §4.5): a top-up has no channel, tier or sub action. */
+export type OrderType = 'SUBSCRIPTION' | 'TOPUP'
+
 export type Order = {
   id: string
   invoiceNumber: string
-  channelId: string
-  channel: ChannelRef
-  tier: TierRef
-  kind: 'NEW' | 'RENEW'
+  orderType: OrderType
+  channelId: string | null
+  channel: ChannelRef | null
+  tier: TierRef | null
+  kind: 'NEW' | 'RENEW' | null
   amount: Money
   paymentMethod: PaymentMethod | null
   status: OrderStatus
@@ -84,7 +88,11 @@ export type TierContext = { tierId: string; channel: ChannelRef & { ownerId: str
 
 export type Page<T> = { items: T[]; nextCursor: string | null }
 
-export type LedgerKind = 'SUB_REVENUE' | 'PLATFORM_FEE' | 'PAYOUT'
+/**
+ * `PAYOUT_HOLD` is debited when a payout is requested, `PAYOUT_REVERSAL` credits it back on REJECTED / FAILED;
+ * `GIFT_REVENUE` is credited for every gift sent to the channel (TSD donate §4.5).
+ */
+export type LedgerKind = 'SUB_REVENUE' | 'PLATFORM_FEE' | 'PAYOUT_HOLD' | 'PAYOUT_REVERSAL' | 'GIFT_REVENUE'
 
 export type LedgerEntry = {
   id: string
@@ -92,13 +100,14 @@ export type LedgerEntry = {
   kind: LedgerKind
   direction: 'CREDIT' | 'DEBIT'
   amount: Money
-  source: 'CHARGE' | 'VOID' | 'PAYOUT'
+  source: 'CHARGE' | 'VOID' | 'PAYOUT' | 'GIFT'
   invoiceNumber: string | null
   payoutId: string | null
   payoutCode: string | null
 }
 
-export type PayoutStatus = 'REQUESTED' | 'APPROVED' | 'REJECTED'
+/** TSD payout-settlement §3: REQUESTED → APPROVED → PROCESSING → PAID, exits REJECTED / FAILED. */
+export type PayoutStatus = 'REQUESTED' | 'APPROVED' | 'PROCESSING' | 'PAID' | 'REJECTED' | 'FAILED'
 
 export type Payout = {
   id: string
@@ -109,6 +118,12 @@ export type Payout = {
   rejectReason: string | null
   createdAt: string
   reviewedAt: string | null
+  provider: string | null
+  /** Transfer reference, set once PAID. */
+  providerRef: string | null
+  failureReason: string | null
+  paidAt: string | null
+  settledAt: string | null
 }
 
 export type SummaryRange = '7d' | '28d'
@@ -119,7 +134,9 @@ export type Summary = {
   from: string
   to: string
   subscribers: { tier1: number; tier2: number; tier3: number; total: number }
+  /** Gross includes gift revenue; `gifts` is that part alone. */
   gross: Money
+  gifts: Money
   platformFee: Money
   net: Money
   todayNet: Money
@@ -128,6 +145,33 @@ export type Summary = {
   pendingPayout: Money
   feeBps: number
   payoutMin: Money
+}
+
+/** Wallet entries (TSD donate §4.5): a top-up, its void, or a gift paid from the balance. */
+export type WalletKind = 'TOPUP' | 'TOPUP_VOID' | 'GIFT_SPEND'
+
+export type WalletEntry = {
+  id: string
+  kind: WalletKind
+  direction: 'CREDIT' | 'DEBIT'
+  amount: Money
+  createdAt: string
+  invoiceNumber: string | null
+  gift: { item: { name: string; icon: string }; quantity: number; channel: ChannelRef } | null
+}
+
+/** An active gift item; `icon` is a key of the web's fixed icon set (unknown keys get a fallback icon). */
+export type GiftItem = { id: string; name: string; price: Money; icon: string; sortOrder: number }
+
+export type GiftSend = {
+  id: string
+  item: { id: string; name: string; icon: string }
+  quantity: number
+  unitPrice: Money
+  total: Money
+  message: string | null
+  channel: ChannelRef
+  createdAt: string
 }
 
 export type PayoutInput = { amount: number; bankCode: string; accountNumber: string; accountName: string }

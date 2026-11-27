@@ -2,6 +2,7 @@ import { apiRequest, apiRequestWithStatus } from '@/lib/api-client'
 import {
   parseConfig,
   parseCreatedOrder,
+  parseGiftItems,
   parseLedgerPage,
   parseOrder,
   parseOrderPage,
@@ -14,7 +15,10 @@ import {
   parseSubPage,
   parseSummary,
   parseTierContext,
+  parseSentGift,
   parseTierList,
+  parseWallet,
+  parseWalletPage,
 } from '@/features/billing/lib/parse'
 import type { CreatedOrder, MethodChoice, OrderView, PayoutInput, SummaryRange, TierLevel } from '@/features/billing/types'
 import { ApiError } from '@/lib/api-error'
@@ -48,6 +52,13 @@ export const billingApi = {
 
     return { ...required(parseCreatedOrder(data), 'order'), resumed: status === 200 }
   },
+  /** Wallet top-up (TSD donate §4.5): same answer and pending-order rules as `createOrder`. */
+  createTopup: async (amount: number, method: MethodChoice, idempotencyKey: string): Promise<CreatedOrder & { resumed: boolean }> => {
+    const body = method === 'ON_SEPAY' ? { amount } : { amount, paymentMethod: method }
+    const { data, status } = await apiRequestWithStatus<unknown>('/v1/checkout/topups', { method: 'POST', body, auth: true, headers: { 'Idempotency-Key': idempotencyKey } })
+
+    return { ...required(parseCreatedOrder(data), 'order'), resumed: status === 200 }
+  },
   order: async (id: string): Promise<OrderView> => required(parseOrderView(await apiRequest<unknown>(`/v1/checkout/orders/${enc(id)}`, { auth: true })), 'order'),
   syncOrder: async (id: string, outcome: 'SUCCESS' | 'ERROR' | 'CANCEL'): Promise<OrderView> =>
     required(parseOrderView(await apiRequest<unknown>(`/v1/checkout/orders/${enc(id)}/sync`, { method: 'POST', body: { outcome }, auth: true })), 'order'),
@@ -65,6 +76,11 @@ export const billingApi = {
     required(parseSub(await apiRequest<unknown>(`/v1/me/subscriptions/${enc(id)}/cancel`, { method: 'POST', auth: true, headers: { 'Idempotency-Key': idempotencyKey } })), 'subscription'),
   resumeSub: async (id: string) => required(parseSub(await apiRequest<unknown>(`/v1/me/subscriptions/${enc(id)}/resume`, { method: 'POST', auth: true })), 'subscription'),
   payments: async (cursor: string | null) => parseOrderPage(await apiRequest<unknown>(`/v1/me/payments${query({ cursor, limit: 20 })}`, { auth: true })),
+  wallet: async () => parseWallet(await apiRequest<unknown>('/v1/me/wallet', { auth: true })),
+  walletEntries: async (cursor: string | null) => parseWalletPage(await apiRequest<unknown>(`/v1/me/wallet/entries${query({ cursor, limit: 20 })}`, { auth: true })),
+  giftItems: async () => parseGiftItems(await apiRequest<unknown>('/v1/gift-items')),
+  sendGift: async (channelId: string, body: { itemId: string; quantity: number; message?: string }, idempotencyKey: string) =>
+    required(parseSentGift(await apiRequest<unknown>(`/v1/channels/${enc(channelId)}/gifts`, { method: 'POST', body, auth: true, headers: { 'Idempotency-Key': idempotencyKey } })), 'gift'),
 
   studioTiers: async () => parseStudioTiers(await apiRequest<unknown>('/v1/studio/monetization/tiers', { auth: true })),
   updateTier: async (level: TierLevel, patch: { active?: boolean; description?: string }) =>
