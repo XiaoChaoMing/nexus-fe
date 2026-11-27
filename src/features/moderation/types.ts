@@ -53,6 +53,8 @@ export type ReportTarget =
   | { type: 'USER'; id: string; username: string; displayName: string; streamId: string | null }
   | { type: 'STREAM'; id: string; title: string; channelName: string; thumbnailUrl: string | null }
   | { type: 'CHANNEL'; id: string; displayName: string; handle: string; avatarUrl: string | null }
+  /** A replay or an uploaded video (safety-svc target `VOD`, `targetId` = vodId). */
+  | { type: 'VOD'; id: string; title: string; channelName: string; thumbnailUrl: string | null }
 
 /** Limits shared with chat-svc (TSD §5.2) and identity (§5.3). */
 export const MOD_LIMITS = {

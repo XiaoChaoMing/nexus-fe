@@ -70,7 +70,7 @@ export const blocksApi = {
   unblock: (userId: string) => apiRequest<void>(`/v1/me/blocks/${enc(userId)}`, { method: 'DELETE', auth: true }),
 }
 
-export type ReportRequest = { targetType: 'USER' | 'CHANNEL' | 'STREAM' | 'MESSAGE'; targetId: string; reason: ReportReason; note?: string; streamId?: string }
+export type ReportRequest = { targetType: 'USER' | 'CHANNEL' | 'STREAM' | 'MESSAGE' | 'VOD'; targetId: string; reason: ReportReason; note?: string; streamId?: string }
 
 /** safety-svc (TSD GĐ5 §5.4): a duplicate open report answers 200 with the same id. */
 export const reportsApi = {

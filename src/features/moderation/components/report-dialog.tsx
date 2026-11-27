@@ -30,7 +30,7 @@ function Initials({ name, id }: { name: string; id: string }) {
   )
 }
 
-/** The block quoting what is reported (tin nhắn / người dùng / buổi phát / kênh). */
+/** The block quoting what is reported (tin nhắn / người dùng / buổi phát / video / kênh). */
 function TargetPreview({ target }: { target: ReportTarget }) {
   const box = 'flex w-full rounded-lg border bg-background px-3 py-2.5'
   switch (target.type) {
@@ -59,6 +59,7 @@ function TargetPreview({ target }: { target: ReportTarget }) {
         </div>
       )
     case 'STREAM':
+    case 'VOD':
       return (
         <div className={cn(box, 'items-center gap-3')} data-testid="report-target">
           <span className="aspect-video w-24 shrink-0 overflow-hidden rounded-control bg-card">
@@ -115,7 +116,9 @@ function ReportForm({ target, onDone }: { target: ReportTarget; onDone: () => vo
         ? t('report.titleUser', { username: target.username })
         : target.type === 'STREAM'
           ? t('report.titleStream')
-          : t('report.titleChannel')
+          : target.type === 'VOD'
+            ? t('report.titleVod')
+            : t('report.titleChannel')
   const canSubmit = reason !== null && !tooLong && !send.isPending
   const withEvidence = target.type === 'MESSAGE' || (target.type === 'USER' && target.streamId)
 

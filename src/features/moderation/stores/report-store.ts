@@ -30,6 +30,7 @@ export function parseReportTarget(raw: string | undefined): ReportTarget | null 
       case 'USER':
       case 'STREAM':
       case 'CHANNEL':
+      case 'VOD':
         return v as ReportTarget
       default:
         return null

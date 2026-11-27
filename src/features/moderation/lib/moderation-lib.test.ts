@@ -139,6 +139,8 @@ describe('client-side lists', () => {
   it('report targets survive the sign-in modal as JSON', () => {
     const target = { type: 'CHANNEL' as const, id: 'c', displayName: 'K', handle: 'k', avatarUrl: null }
     expect(parseReportTarget(reportParams(target).target)).toEqual(target)
+    const vod = { type: 'VOD' as const, id: 'v', title: 'Học Go buổi 1', channelName: 'Khoa Code Dạo', thumbnailUrl: null }
+    expect(parseReportTarget(reportParams(vod).target)).toEqual(vod)
     expect(parseReportTarget('{"type":"MESSAGE","id":"m"}')).toBeNull()
     expect(parseReportTarget('nope')).toBeNull()
     expect(parseReportTarget(undefined)).toBeNull()
