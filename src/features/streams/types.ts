@@ -48,17 +48,27 @@ export type StreamList = {
   nextCursor: string | null
 }
 
+/** Where a video comes from (TSD video upload §4.2): the recording of a broadcast, or a file the creator uploaded. */
+export type VodSource = 'LIVE' | 'UPLOAD'
+
 export type Vod = {
   id: string
-  streamId: string
+  /** Null for an uploaded video. */
+  streamId: string | null
   channelId: string
+  /** Absent from servers before the upload feature: treat as `LIVE`. */
+  source?: VodSource
   title: string
+  description?: string | null
   durationSec: number
   manifestUrl: string
   thumbnailUrl: string
   status: string
   createdAt: string
-  expiresAt: string
+  /** When an uploaded video became READY; null otherwise. */
+  publishedAt?: string | null
+  /** Null for uploaded videos, which never expire. */
+  expiresAt: string | null
   channel?: ChannelSummary | null
   category?: CategoryIdRef | null
   isMature?: boolean
@@ -164,4 +174,14 @@ export function isOnAir(status: StreamStatus | undefined): boolean {
 /** A detail that is a regular (on-air or ended) stream, not an upcoming or cancelled broadcast. */
 export function isRegularStream(s: StreamDetail): s is Stream {
   return s.status === 'LIVE' || s.status === 'INTERRUPTED' || s.status === 'ENDED'
+}
+
+/** An uploaded video (anything else, including data from older servers, is a broadcast recording). */
+export function isUploaded(vod: { source?: VodSource }): boolean {
+  return vod.source === 'UPLOAD'
+}
+
+/** "Đăng …" date of an upload (publishedAt, falling back to createdAt) or "Phát …" date of a replay. */
+export function vodDate(vod: { source?: VodSource; createdAt: string; publishedAt?: string | null }): string {
+  return isUploaded(vod) ? (vod.publishedAt ?? vod.createdAt) : vod.createdAt
 }

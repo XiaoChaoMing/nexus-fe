@@ -11,6 +11,7 @@ import type {
   StreamDetail,
   Studio,
   Vod,
+  VodSource,
   VodList,
 } from '@/features/streams/types'
 
@@ -56,8 +57,9 @@ export const streamsApi = {
   vods: (f: { category?: string | null; limit?: number }, cursor?: string | null) =>
     apiRequest<VodList>(`/v1/vods?${query({ category: f.category, limit: f.limit, cursor })}`),
   recommendedVods: (limit: number) => apiRequest<VodList>(`/v1/vods/recommended?limit=${limit}`),
-  channelVods: (channelId: string, cursor?: string | null, limit = 24) =>
-    apiRequest<VodList>(`/v1/channels/${enc(channelId)}/vods?${query({ limit, cursor })}`),
+  /** `source` narrows to replays (LIVE) or uploads (UPLOAD); none = both. */
+  channelVods: (channelId: string, cursor?: string | null, limit = 24, source?: VodSource) =>
+    apiRequest<VodList>(`/v1/channels/${enc(channelId)}/vods?${query({ limit, cursor, source })}`),
   /** With a token the VOD carries `viewer.positionSec`. */
   getVod: (id: string) => apiRequest<Vod>(`/v1/vods/${enc(id)}`, { auth: true }),
   /** Opens a playback session; the Bearer token is optional (guests send `X-NXL-Anon-Id`). */
