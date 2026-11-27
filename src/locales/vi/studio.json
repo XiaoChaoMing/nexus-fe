@@ -185,7 +185,7 @@
       "streams": "Buổi phát",
       "hours": "Giờ phát",
       "hoursValue": "{{value}} giờ",
-      "vods": "Bản xem lại đang lưu",
+      "vods": "Video trên kênh",
       "vodsSplit": "{{public}} công khai, {{hidden}} đã ẩn",
       "followers": "Người theo dõi",
       "newFollowers": "+{{value}} trong {{days}} ngày"
@@ -214,19 +214,24 @@
   "content": {
     "title": "Nội dung",
     "filters": {
-      "label": "Lọc bản xem lại",
+      "label": "Lọc video",
       "all": "Tất cả",
       "public": "Công khai",
       "hidden": "Đã ẩn",
-      "expired": "Đã hết hạn"
+      "expired": "Đã hết hạn",
+      "processing": "Đang xử lý",
+      "processingCount": "Đang xử lý ({{count}})",
+      "failed": "Lỗi",
+      "failedCount": "Lỗi ({{count}})"
     },
     "col": {
-      "video": "Bản xem lại",
-      "date": "Ngày phát",
+      "video": "Video",
+      "date": "Ngày",
       "duration": "Thời lượng",
-      "visibility": "Hiển thị",
-      "expiry": "Thời hạn",
-      "actions": "Thao tác"
+      "expiry": "Hết hạn",
+      "actions": "Thao tác",
+      "type": "Loại",
+      "status": "Trạng thái"
     },
     "public": "Công khai",
     "hidden": "Đã ẩn",
@@ -238,7 +243,10 @@
       "rename": "Đổi tên",
       "hide": "Ẩn",
       "unhide": "Hiện",
-      "delete": "Xóa"
+      "delete": "Xóa",
+      "edit": "Sửa thông tin",
+      "retry": "Thử lại xử lý",
+      "cancelUpload": "Hủy tải lên"
     },
     "renameLabel": "Tiêu đề mới",
     "renameError": "Tiêu đề từ 1 đến 140 ký tự",
@@ -251,10 +259,53 @@
     "deleteConfirm": "Xóa",
     "deleted": "Đã xóa bản xem lại",
     "failed": "Không thực hiện được. Thử lại sau.",
-    "emptyTitle": "Chưa có bản xem lại",
-    "emptyBody": "VOD xuất hiện sau mỗi buổi phát và được giữ 14 ngày",
-    "filterEmpty": "Không có bản xem lại nào ở mục này",
-    "loadFailed": "Không tải được danh sách"
+    "emptyTitle": "Chưa có video nào",
+    "emptyBody": "Tải video lên hoặc phát trực tiếp — bản xem lại xuất hiện sau mỗi buổi phát và được giữ 14 ngày.",
+    "filterEmpty": "Không có video nào khớp bộ lọc",
+    "loadFailed": "Không tải được danh sách",
+    "subtitle": "Video tải lên và bản xem lại buổi phát của kênh.",
+    "source": {
+      "label": "Nguồn video",
+      "all": "Tất cả",
+      "LIVE": "Phát trực tiếp",
+      "UPLOAD": "Tải lên"
+    },
+    "status": {
+      "ready": "Sẵn sàng",
+      "hidden": "Đã ẩn",
+      "processing": "Đang xử lý {{percent}}%",
+      "failed": "Lỗi",
+      "uploading": "Đang tải lên {{percent}}%",
+      "expired": "Đã hết hạn"
+    },
+    "noExpiry": "Không hết hạn",
+    "thumb": {
+      "processing": "Đang xử lý",
+      "uploading": "Đang tải lên",
+      "failed": "Lỗi xử lý"
+    },
+    "retried": "Đang xử lý lại video",
+    "readyToast": "“{{title}}” đã sẵn sàng.",
+    "readyView": "Xem",
+    "failedToast": "“{{title}}” xử lý thất bại.",
+    "deleteUploadTitle": "Xóa video?",
+    "deleteUploadBody": "“{{title}}” sẽ bị xóa vĩnh viễn khỏi kênh. Không thể khôi phục.",
+    "deleteUploadConfirm": "Xóa video",
+    "deletedUpload": "Đã xóa video",
+    "goLive": "Phát trực tiếp",
+    "filterEmptyBody": "Thử chọn bộ lọc khác.",
+    "clearFilters": "Xóa bộ lọc",
+    "edit": {
+      "title": "Sửa thông tin video",
+      "description": "Tiêu đề, mô tả, danh mục, nội dung 18+ và chế độ hiển thị của video tải lên.",
+      "published": "Đăng ngày {{date}}",
+      "qualities": "Chất lượng: 720p · 480p · 360p",
+      "qualitiesProcessing": "Chất lượng: Đang xử lý…",
+      "save": "Lưu thay đổi",
+      "cancel": "Hủy",
+      "saved": "Đã lưu thông tin video",
+      "failed": "Không lưu được. Thử lại."
+    }
   },
   "schedule": {
     "title": "Lịch phát",
@@ -542,5 +593,113 @@
     "suspended": "Kênh đang bị tạm ngưng. Bạn chưa thể sửa tier, nhận subscriber mới hoặc rút tiền cho tới khi kênh được mở lại.",
     "loadMore": "Tải thêm",
     "allShown": "Đã hiện tất cả."
+  },
+  "upload": {
+    "button": "Tải video lên",
+    "dialogTitle": "Tải video lên",
+    "dialogDescription": "Chọn một file video để tải lên kênh của bạn.",
+    "locked": "Bạn đang có 3 video đang tải lên hoặc đang xử lý. Hãy chờ một video xong rồi tải tiếp.",
+    "drop": {
+      "title": "Kéo thả file video vào đây",
+      "or": "hoặc",
+      "choose": "Chọn file",
+      "dragging": "Thả file vào đây để bắt đầu tải lên",
+      "limits": "MP4, MOV, MKV hoặc WebM · Tối đa 2 GB · Dài tối đa 2 giờ",
+      "note": "Video được chuyển sang 720p, 480p và 360p để xem mượt trên mọi kết nối.",
+      "starting": "Đang mở phiên tải lên…"
+    },
+    "problems": {
+      "format": "File “{{name}}” không được hỗ trợ. Hãy chọn MP4, MOV, MKV hoặc WebM.",
+      "size": "File nặng {{size}}, vượt giới hạn 2 GB.",
+      "many": "Mỗi lần chỉ tải được 1 video.",
+      "empty": "File “{{name}}” trống. Hãy chọn file khác."
+    },
+    "errors": {
+      "format": "Định dạng file không được hỗ trợ. Hãy chọn MP4, MOV, MKV hoặc WebM.",
+      "size": "File vượt giới hạn 2 GB.",
+      "limitActive": "Bạn đang có 3 video đang tải lên hoặc đang xử lý. Hãy chờ một video xong rồi tải tiếp.",
+      "limitDaily": "Bạn đã tải 10 video hôm nay. Hãy thử lại vào ngày mai.",
+      "suspended": "Kênh của bạn đang bị tạm ngưng nên không thể tải video lên.",
+      "notCreator": "Chỉ Creator mới tải được video lên kênh.",
+      "storage": "Máy chủ lưu trữ đang gặp sự cố. Thử lại sau ít phút.",
+      "expired": "Phiên tải lên đã hết hạn. Hãy chọn lại file để tải từ đầu.",
+      "network": "Không tải lên được. Kiểm tra kết nối mạng.",
+      "signedOut": "Phiên đăng nhập đã hết. Hãy đăng nhập lại rồi bấm Tiếp tục tải.",
+      "generic": "Không tải lên được. Thử lại sau."
+    },
+    "row": {
+      "progress": "{{percent}}% · {{sent}} / {{total}}",
+      "speed": "{{speed}}/s",
+      "leftSec_other": "còn khoảng {{count}} giây",
+      "leftMin_other": "còn khoảng {{count}} phút",
+      "leftHour_other": "còn khoảng {{count}} giờ",
+      "retrying": "Mất kết nối, đang thử lại… (lần {{attempt}}/{{max}})",
+      "offline": "Mất kết nối, đang thử lại…",
+      "completing": "Đang hoàn tất…",
+      "starting": "Đang chuẩn bị…",
+      "done": "Đã tải xong ✓",
+      "doneProcessing": "Đã tải xong ✓ — Đang xử lý",
+      "resume": "Tiếp tục tải",
+      "reselect": "Chọn lại file",
+      "cancel": "Hủy tải lên {{name}}",
+      "remove": "Bỏ {{name}} khỏi danh sách"
+    },
+    "cancelConfirm": {
+      "title": "Hủy tải lên?",
+      "body": "Phần đã tải ({{size}}) sẽ bị xóa. Thông tin bạn đã nhập cũng không được lưu.",
+      "confirm": "Hủy tải lên",
+      "keep": "Tiếp tục tải"
+    },
+    "form": {
+      "title": "Tiêu đề",
+      "titlePlaceholder": "Nhập tiêu đề video",
+      "titleError": "Tiêu đề từ 1 đến 140 ký tự",
+      "description": "Mô tả (không bắt buộc)",
+      "descriptionPlaceholder": "Giới thiệu nội dung video, liên kết, mốc thời gian…",
+      "descriptionError": "Mô tả tối đa 5000 ký tự",
+      "category": "Danh mục (không bắt buộc)",
+      "mature": "Nội dung 18+",
+      "matureHint": "Người xem phải xác nhận đủ 18 tuổi trước khi xem",
+      "visibility": "Hiển thị",
+      "public": "Công khai — mọi người xem được trên kênh",
+      "hidden": "Ẩn — chỉ bạn thấy trong Studio"
+    },
+    "preview": {
+      "pending": "Ảnh xem trước có sau khi xử lý",
+      "fileName": "Tên file: {{name}}",
+      "fileSize": "Dung lượng: {{size}}"
+    },
+    "footerHint": "Bạn có thể đóng cửa sổ này, video vẫn tiếp tục tải lên.",
+    "save": "Lưu",
+    "savedHint": "Thông tin đã được lưu. Bạn có thể sửa lại trong bảng Nội dung.",
+    "processingBanner": "Video đang được xử lý. Thường mất 1–3 lần độ dài video. Bạn sẽ thấy video trong bảng Nội dung.",
+    "done": "Xong",
+    "doneToast": "Đã tải lên “{{title}}”. Đang xử lý…",
+    "saveFailed": "Không lưu được thông tin video. Hãy sửa lại trong bảng Nội dung.",
+    "tray": {
+      "label": "Tiến độ tải lên",
+      "uploading_other": "Đang tải lên {{count}} video · {{percent}}%",
+      "offline": "Mất kết nối, đang thử lại…",
+      "interrupted": "Tải lên bị gián đoạn",
+      "done_other": "Đã tải lên {{count}} video",
+      "expand": "Mở rộng",
+      "collapse": "Thu gọn",
+      "close": "Đóng"
+    },
+    "reason": {
+      "format": "Định dạng không được hỗ trợ",
+      "noVideo": "File không có hình ảnh",
+      "tooLong": "Video dài quá 2 giờ",
+      "corrupt": "File không đọc được",
+      "failed": "Xử lý thất bại, thử lại sau"
+    },
+    "reasonHint": {
+      "format": "Hãy chuyển video sang MP4, MOV, MKV hoặc WebM rồi tải lên lại.",
+      "noVideo": "File chỉ có âm thanh. Hãy chọn file có hình ảnh rồi tải lên lại.",
+      "tooLong": "Video vượt giới hạn 2 giờ. Hãy cắt video dưới 2 giờ rồi tải lên lại.",
+      "corrupt": "File có thể đã hỏng. Hãy xuất lại video rồi tải lên lại.",
+      "failed": "Lỗi tạm thời khi xử lý. Bạn có thể thử lại.",
+      "sourceGone": "File gốc đã bị xóa. Hãy tải lên lại."
+    }
   }
 }

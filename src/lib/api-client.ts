@@ -16,6 +16,15 @@ export function configureAuth(hooks: AuthHooks) {
   authHooks = hooks
 }
 
+/**
+ * The same token source and refresh as `apiRequest`, for transports that cannot resend their whole body after a 401
+ * (the chunked video upload resends only the part that failed).
+ */
+export const authSession = {
+  accessToken: (): string | null => authHooks.getAccessToken(),
+  refresh: (): Promise<boolean> => authHooks.refresh(),
+}
+
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown

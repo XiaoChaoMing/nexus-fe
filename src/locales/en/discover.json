@@ -87,7 +87,8 @@
     "liveSub": "{{category}} · {{value}} viewers",
     "liveSubNoCategory": "{{value}} viewers",
     "lastLive": "Last live {{time}}",
-    "neverLive": "Not streamed yet"
+    "neverLive": "Not streamed yet",
+    "posted": "Posted {{time}}"
   },
   "sidebar": {
     "offline": "Offline",

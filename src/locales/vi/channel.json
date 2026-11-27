@@ -62,7 +62,15 @@
     "verified": "Đã xác minh",
     "share": "Chia sẻ kênh",
     "suspendedTitle": "Kênh tạm thời không khả dụng",
-    "suspendedBody": "Kênh này đang bị tạm ngưng do vi phạm quy định."
+    "suspendedBody": "Kênh này đang bị tạm ngưng do vi phạm quy định.",
+    "videosSource": {
+      "label": "Lọc theo nguồn",
+      "all": "Tất cả",
+      "live": "Phát trực tiếp",
+      "upload": "Tải lên"
+    },
+    "videosEmptyUpload": "Kênh chưa đăng video nào",
+    "videosEmptyLive": "Chưa có bản xem lại nào"
   },
   "links": {
     "YOUTUBE": "YouTube",

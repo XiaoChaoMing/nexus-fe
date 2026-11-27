@@ -62,7 +62,15 @@
     "verified": "Verified",
     "share": "Share channel",
     "suspendedTitle": "This channel is temporarily unavailable",
-    "suspendedBody": "This channel is suspended for breaking the rules."
+    "suspendedBody": "This channel is suspended for breaking the rules.",
+    "videosSource": {
+      "label": "Filter by source",
+      "all": "All",
+      "live": "Live streams",
+      "upload": "Uploads"
+    },
+    "videosEmptyUpload": "This channel has not posted any videos",
+    "videosEmptyLive": "No replays yet"
   },
   "links": {
     "YOUTUBE": "YouTube",

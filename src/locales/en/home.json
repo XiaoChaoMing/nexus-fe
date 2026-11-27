@@ -18,7 +18,8 @@
     "count_one": "{{count}} item",
     "count_other": "{{count}} items",
     "watched": "{{percent}}% watched",
-    "streamed": "Streamed {{time}}"
+    "streamed": "Streamed {{time}}",
+    "posted": "Posted {{time}}"
   },
   "nobodyLive": {
     "title": "Nobody is live yet",

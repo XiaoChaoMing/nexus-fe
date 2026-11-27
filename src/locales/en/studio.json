@@ -187,7 +187,7 @@
       "streams": "Streams",
       "hours": "Hours live",
       "hoursValue": "{{value}} h",
-      "vods": "Replays stored",
+      "vods": "Videos on the channel",
       "vodsSplit": "{{public}} public, {{hidden}} hidden",
       "followers": "Followers",
       "newFollowers": "+{{value}} in {{days}} days"
@@ -217,19 +217,24 @@
   "content": {
     "title": "Content",
     "filters": {
-      "label": "Filter replays",
+      "label": "Filter videos",
       "all": "All",
       "public": "Public",
       "hidden": "Hidden",
-      "expired": "Expired"
+      "expired": "Expired",
+      "processing": "Processing",
+      "processingCount": "Processing ({{count}})",
+      "failed": "Failed",
+      "failedCount": "Failed ({{count}})"
     },
     "col": {
-      "video": "Replay",
-      "date": "Streamed",
+      "video": "Video",
+      "date": "Date",
       "duration": "Duration",
-      "visibility": "Visibility",
       "expiry": "Expires",
-      "actions": "Actions"
+      "actions": "Actions",
+      "type": "Type",
+      "status": "Status"
     },
     "public": "Public",
     "hidden": "Hidden",
@@ -242,7 +247,10 @@
       "rename": "Rename",
       "hide": "Hide",
       "unhide": "Unhide",
-      "delete": "Delete"
+      "delete": "Delete",
+      "edit": "Edit details",
+      "retry": "Retry processing",
+      "cancelUpload": "Cancel upload"
     },
     "renameLabel": "New title",
     "renameError": "Titles are 1 to 140 characters",
@@ -255,10 +263,53 @@
     "deleteConfirm": "Delete",
     "deleted": "Replay deleted",
     "failed": "That didn't work. Try again later.",
-    "emptyTitle": "No replays yet",
-    "emptyBody": "Replays appear after each stream and are kept for 14 days",
-    "filterEmpty": "No replays in this view",
-    "loadFailed": "Couldn't load the list"
+    "emptyTitle": "No videos yet",
+    "emptyBody": "Upload a video or go live — a replay appears after each stream and is kept for 14 days.",
+    "filterEmpty": "No videos match these filters",
+    "loadFailed": "Couldn't load the list",
+    "subtitle": "Uploaded videos and replays of your channel's streams.",
+    "source": {
+      "label": "Video source",
+      "all": "All",
+      "LIVE": "Live streams",
+      "UPLOAD": "Uploads"
+    },
+    "status": {
+      "ready": "Ready",
+      "hidden": "Hidden",
+      "processing": "Processing {{percent}}%",
+      "failed": "Failed",
+      "uploading": "Uploading {{percent}}%",
+      "expired": "Expired"
+    },
+    "noExpiry": "Never expires",
+    "thumb": {
+      "processing": "Processing",
+      "uploading": "Uploading",
+      "failed": "Processing failed"
+    },
+    "retried": "Processing the video again",
+    "readyToast": "“{{title}}” is ready.",
+    "readyView": "Watch",
+    "failedToast": "“{{title}}” failed to process.",
+    "deleteUploadTitle": "Delete video?",
+    "deleteUploadBody": "“{{title}}” will be permanently deleted from your channel. This cannot be undone.",
+    "deleteUploadConfirm": "Delete video",
+    "deletedUpload": "Video deleted",
+    "goLive": "Go live",
+    "filterEmptyBody": "Try other filters.",
+    "clearFilters": "Clear filters",
+    "edit": {
+      "title": "Edit video details",
+      "description": "Title, description, category, 18+ content and visibility of an uploaded video.",
+      "published": "Published {{date}}",
+      "qualities": "Quality: 720p · 480p · 360p",
+      "qualitiesProcessing": "Quality: Processing…",
+      "save": "Save changes",
+      "cancel": "Cancel",
+      "saved": "Video details saved",
+      "failed": "Could not save. Try again."
+    }
   },
   "schedule": {
     "title": "Schedule",
@@ -552,5 +603,118 @@
     "suspended": "Your channel is suspended. You can't edit tiers, get new subscribers or withdraw until it's restored.",
     "loadMore": "Load more",
     "allShown": "That's everything."
+  },
+  "upload": {
+    "button": "Upload video",
+    "dialogTitle": "Upload video",
+    "dialogDescription": "Choose a video file to upload to your channel.",
+    "locked": "You already have 3 videos uploading or processing. Wait for one to finish, then upload again.",
+    "drop": {
+      "title": "Drag and drop a video file here",
+      "or": "or",
+      "choose": "Choose file",
+      "dragging": "Drop the file here to start uploading",
+      "limits": "MP4, MOV, MKV or WebM · Up to 2 GB · Up to 2 hours long",
+      "note": "Videos are converted to 720p, 480p and 360p to play smoothly on any connection.",
+      "starting": "Opening the upload…"
+    },
+    "problems": {
+      "format": "“{{name}}” is not supported. Choose an MP4, MOV, MKV or WebM file.",
+      "size": "The file is {{size}}, over the 2 GB limit.",
+      "many": "You can upload only 1 video at a time.",
+      "empty": "“{{name}}” is empty. Choose another file."
+    },
+    "errors": {
+      "format": "This file format is not supported. Choose an MP4, MOV, MKV or WebM file.",
+      "size": "The file is over the 2 GB limit.",
+      "limitActive": "You already have 3 videos uploading or processing. Wait for one to finish, then upload again.",
+      "limitDaily": "You have uploaded 10 videos today. Try again tomorrow.",
+      "suspended": "Your channel is suspended, so you cannot upload videos.",
+      "notCreator": "Only creators can upload videos to a channel.",
+      "storage": "Storage is having trouble. Try again in a few minutes.",
+      "expired": "This upload has expired. Choose the file again to start over.",
+      "network": "Upload failed. Check your network connection.",
+      "signedOut": "Your session has ended. Sign in again, then press Resume upload.",
+      "generic": "Upload failed. Try again later."
+    },
+    "row": {
+      "progress": "{{percent}}% · {{sent}} / {{total}}",
+      "speed": "{{speed}}/s",
+      "leftSec_one": "about {{count}} second left",
+      "leftSec_other": "about {{count}} seconds left",
+      "leftMin_one": "about {{count}} minute left",
+      "leftMin_other": "about {{count}} minutes left",
+      "leftHour_one": "about {{count}} hour left",
+      "leftHour_other": "about {{count}} hours left",
+      "retrying": "Connection lost, retrying… (attempt {{attempt}}/{{max}})",
+      "offline": "Connection lost, retrying…",
+      "completing": "Finishing…",
+      "starting": "Getting ready…",
+      "done": "Uploaded ✓",
+      "doneProcessing": "Uploaded ✓ — Processing",
+      "resume": "Resume upload",
+      "reselect": "Choose the file again",
+      "cancel": "Cancel uploading {{name}}",
+      "remove": "Remove {{name}} from the list"
+    },
+    "cancelConfirm": {
+      "title": "Cancel upload?",
+      "body": "The uploaded part ({{size}}) will be deleted. The details you entered will not be saved either.",
+      "confirm": "Cancel upload",
+      "keep": "Keep uploading"
+    },
+    "form": {
+      "title": "Title",
+      "titlePlaceholder": "Enter a video title",
+      "titleError": "Title must be 1 to 140 characters",
+      "description": "Description (optional)",
+      "descriptionPlaceholder": "What the video is about, links, timestamps…",
+      "descriptionError": "Description can be up to 5000 characters",
+      "category": "Category (optional)",
+      "mature": "18+ content",
+      "matureHint": "Viewers must confirm they are 18 or older before watching",
+      "visibility": "Visibility",
+      "public": "Public — anyone can watch it on your channel",
+      "hidden": "Hidden — only you see it in Studio"
+    },
+    "preview": {
+      "pending": "The preview appears after processing",
+      "fileName": "File name: {{name}}",
+      "fileSize": "Size: {{size}}"
+    },
+    "footerHint": "You can close this window; the video keeps uploading.",
+    "save": "Save",
+    "savedHint": "Details saved. You can change them in the Content table.",
+    "processingBanner": "The video is being processed. This usually takes 1–3 times the video length. You will see it in the Content table.",
+    "done": "Done",
+    "doneToast": "Uploaded “{{title}}”. Processing…",
+    "saveFailed": "Could not save the video details. Edit them in the Content table.",
+    "tray": {
+      "label": "Upload progress",
+      "uploading_one": "Uploading {{count}} video · {{percent}}%",
+      "uploading_other": "Uploading {{count}} videos · {{percent}}%",
+      "offline": "Connection lost, retrying…",
+      "interrupted": "Upload interrupted",
+      "done_one": "Uploaded {{count}} video",
+      "done_other": "Uploaded {{count}} videos",
+      "expand": "Expand",
+      "collapse": "Collapse",
+      "close": "Close"
+    },
+    "reason": {
+      "format": "Format not supported",
+      "noVideo": "The file has no video",
+      "tooLong": "Video is longer than 2 hours",
+      "corrupt": "The file cannot be read",
+      "failed": "Processing failed, try again later"
+    },
+    "reasonHint": {
+      "format": "Convert the video to MP4, MOV, MKV or WebM, then upload it again.",
+      "noVideo": "The file only has audio. Choose a file with video, then upload it again.",
+      "tooLong": "The video is over the 2-hour limit. Trim it under 2 hours, then upload it again.",
+      "corrupt": "The file may be damaged. Export the video again, then upload it again.",
+      "failed": "A temporary processing error. You can try again.",
+      "sourceGone": "The original file has been deleted. Upload the video again."
+    }
   }
 }

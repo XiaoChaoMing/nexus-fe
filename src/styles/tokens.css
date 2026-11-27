@@ -139,10 +139,22 @@
 
   /* Skeleton: opacity 100% ↔ 60% over 1.2 s (GĐ2 loading frames). */
   --animate-skeleton: skeleton 1.2s ease-in-out infinite;
+
+  /* Progress/Bar/Không xác định: a cyan streak looping left → right ("Đang hoàn tất…"). */
+  --animate-progress-indeterminate: progress-indeterminate 1.4s ease-in-out infinite;
 }
 
 @keyframes skeleton {
   50% {
     opacity: 0.6;
+  }
+}
+
+@keyframes progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
   }
 }

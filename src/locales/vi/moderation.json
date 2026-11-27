@@ -138,7 +138,9 @@
     "more": "Thêm tùy chọn",
     "reportStream": "Báo cáo buổi phát",
     "reportChannel": "Báo cáo kênh",
-    "share": "Chia sẻ"
+    "share": "Chia sẻ",
+    "titleVod": "Báo cáo video",
+    "reportVod": "Báo cáo video"
   },
   "community": {
     "title": "Cộng đồng",

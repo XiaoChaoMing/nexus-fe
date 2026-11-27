@@ -86,7 +86,8 @@
     "liveSub": "{{category}} · {{value}} người xem",
     "liveSubNoCategory": "{{value}} người xem",
     "lastLive": "Phát lần cuối {{time}}",
-    "neverLive": "Chưa phát"
+    "neverLive": "Chưa phát",
+    "posted": "Đăng {{time}}"
   },
   "sidebar": {
     "offline": "Ngoại tuyến",

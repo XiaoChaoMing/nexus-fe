@@ -17,7 +17,8 @@
     "heading": "Tiếp tục xem",
     "count_other": "{{count}} nội dung",
     "watched": "Đã xem {{percent}}%",
-    "streamed": "Phát {{time}}"
+    "streamed": "Phát {{time}}",
+    "posted": "Đăng {{time}}"
   },
   "nobodyLive": {
     "title": "Chưa có ai đang phát",

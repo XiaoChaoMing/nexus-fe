@@ -143,7 +143,9 @@
     "more": "More options",
     "reportStream": "Report stream",
     "reportChannel": "Report channel",
-    "share": "Share"
+    "share": "Share",
+    "titleVod": "Report video",
+    "reportVod": "Report video"
   },
   "community": {
     "title": "Community",
