@@ -201,7 +201,9 @@
     "limit": "Đã đạt giới hạn {{max}} từ khóa",
     "empty": "Chưa có từ khóa chặn",
     "emptyBody": "Tin chứa từ khóa trong danh sách sẽ không được gửi.",
-    "saved": "Đã lưu"
+    "saved": "Đã lưu",
+    "guestToggle": "Cho phép khách chat",
+    "guestDesc": "Người chưa đăng nhập được gửi tin với biệt danh, nhãn Khách, tối đa 1 tin / 10 giây, không gửi được link."
   },
   "restrictions": {
     "filterLabel": "Lọc theo loại",
@@ -227,7 +229,8 @@
     "untimeout": "Gỡ timeout",
     "empty": "Không có ai đang bị hạn chế",
     "emptyBody": "Người bị cấm hoặc timeout trong chat sẽ hiện ở đây.",
-    "none": "—"
+    "none": "—",
+    "guest": "Khách"
   },
   "modPage": {
     "subtitle": "@{{handle}} · Trang kiểm duyệt",

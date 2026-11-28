@@ -206,7 +206,9 @@
     "limit": "You've reached the limit of {{max}} terms",
     "empty": "No blocked terms",
     "emptyBody": "Messages containing a term from the list won't be sent.",
-    "saved": "Saved"
+    "saved": "Saved",
+    "guestToggle": "Let guests chat",
+    "guestDesc": "Signed-out viewers chat under a nickname with a Guest label, at most one message per 10 s, no links."
   },
   "restrictions": {
     "filterLabel": "Filter by type",
@@ -232,7 +234,8 @@
     "untimeout": "Lift timeout",
     "empty": "Nobody is restricted",
     "emptyBody": "People banned or timed out in the chat show up here.",
-    "none": "—"
+    "none": "—",
+    "guest": "Guest"
   },
   "modPage": {
     "subtitle": "@{{handle}} · Moderation",

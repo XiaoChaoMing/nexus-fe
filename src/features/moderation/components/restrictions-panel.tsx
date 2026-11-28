@@ -51,6 +51,22 @@ function useRestrictionTimes() {
   }
 }
 
+/** A guest has no @username: the "Khách" label stands in its place. */
+function Handle({ r, className }: { r: Restriction; className: string }) {
+  const { t } = useTranslation('moderation')
+
+  return r.guest ? (
+    <span className={cn(className, 'self-start rounded-sm border border-border px-1')} data-testid="restriction-guest">
+      {t('restrictions.guest')}
+    </span>
+  ) : (
+    <span className={className}>@{r.user.username}</span>
+  )
+}
+
+/** Toasts name a guest by its nickname. */
+const nameOf = (r: Restriction) => (r.guest ? r.user.displayName : r.user.username)
+
 function TypeBadge({ type }: { type: RestrictionType }) {
   const { t } = useTranslation('moderation')
 
@@ -88,10 +104,10 @@ export function RestrictionsPanel({ channelId, readOnly = false }: { channelId: 
   const lift = useMutation({
     mutationFn: (r: Restriction) => (r.type === 'BAN' ? modApi.unban(channelId, r.user.id) : modApi.untimeout(channelId, r.user.id)),
     onSuccess: (_d, r) => {
-      toast.success(t(r.type === 'BAN' ? 'toast.unbanned' : 'toast.untimedOut', { username: r.user.username }))
+      toast.success(t(r.type === 'BAN' ? 'toast.unbanned' : 'toast.untimedOut', { username: nameOf(r) }))
       void qc.invalidateQueries({ queryKey: ['restrictions', channelId] })
     },
-    onError: (err, r) => toast.error(t(modError(err, r.type === 'BAN' ? 'unban' : 'untimeout').key, { username: r.user.username })),
+    onError: (err, r) => toast.error(t(modError(err, r.type === 'BAN' ? 'unban' : 'untimeout').key, { username: nameOf(r) })),
   })
 
   const items = (list.data?.pages.flatMap((p) => p.items) ?? []).filter((r) => r.type === 'BAN' || !r.until || Date.parse(r.until) > now)
@@ -121,7 +137,7 @@ export function RestrictionsPanel({ channelId, readOnly = false }: { channelId: 
   )
 
   const action = (r: Restriction) => (
-    <RowButton onClick={() => lift.mutate(r)} disabled={readOnly || (lift.isPending && lift.variables?.user.id === r.user.id)} testId={`lift-${r.user.username}`}>
+    <RowButton onClick={() => lift.mutate(r)} disabled={readOnly || (lift.isPending && lift.variables?.user.id === r.user.id)} testId={`lift-${r.guest ? r.user.id : r.user.username}`}>
       {r.type === 'BAN' ? t('restrictions.unban') : t('restrictions.untimeout')}
     </RowButton>
   )
@@ -162,7 +178,7 @@ export function RestrictionsPanel({ channelId, readOnly = false }: { channelId: 
                     <UserInitials id={r.user.id} name={r.user.displayName || r.user.username} size={32} />
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate font-semibold text-foreground">{r.user.displayName}</span>
-                      <span className="truncate text-label-sm font-normal">@{r.user.username}</span>
+                      <Handle r={r} className="truncate text-label-sm font-normal" />
                     </span>
                   </span>
                 </td>
@@ -189,7 +205,7 @@ export function RestrictionsPanel({ channelId, readOnly = false }: { channelId: 
               <UserInitials id={r.user.id} name={r.user.displayName || r.user.username} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-body-md font-semibold text-foreground">{r.user.displayName}</span>
-                <span className="truncate text-[13px] text-muted-foreground">@{r.user.username}</span>
+                <Handle r={r} className="truncate text-[13px] text-muted-foreground" />
               </span>
               <TypeBadge type={r.type} />
             </div>

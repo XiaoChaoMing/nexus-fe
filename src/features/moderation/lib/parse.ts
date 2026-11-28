@@ -62,7 +62,7 @@ export function parseRestriction(v: unknown): Restriction | null {
   const type = restrictionType(v.type)
   if (!user || !type) return null
 
-  return { user, type, until: dateOrNull(v.until), actor: actor(v.actor), reason: strOrNull(v.reason), createdAt: dateOrNull(v.createdAt) ?? '' }
+  return { user, guest: v.guest === true, type, until: dateOrNull(v.until), actor: actor(v.actor), reason: strOrNull(v.reason), createdAt: dateOrNull(v.createdAt) ?? '' }
 }
 
 export const parseRestrictions = (v: unknown) => page(v, parseRestriction)

@@ -11,7 +11,9 @@ export type RestrictionType = 'BAN' | 'TIMEOUT'
 
 /** A ban (`until` null) or a running timeout of the channel's chat. */
 export type Restriction = {
+  /** For a guest (`guest`), `user.id` is its guest key, `username` is empty and `displayName` its nickname. */
   user: UserRef
+  guest: boolean
   type: RestrictionType
   until: string | null
   actor: ActorRef | null

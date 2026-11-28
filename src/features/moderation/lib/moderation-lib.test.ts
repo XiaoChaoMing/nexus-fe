@@ -37,6 +37,12 @@ describe('messageMenu (Menu/Chat Message)', () => {
     expect(canRestrict('ADMIN', ['STREAMER'])).toBe(false)
     expect(canDelete('MODERATOR', ['VIP'], false)).toBe(true)
   })
+
+  it('guest authors: no block (no account), everything else stays', () => {
+    expect(messageMenu({ ...base, authorBadges: ['GUEST'] })).toEqual({ mod: [], personal: ['report', 'mute'] })
+    expect(messageMenu({ ...base, authorBadges: ['GUEST'], muted: true }).personal).toEqual(['report', 'unmute'])
+    expect(messageMenu({ ...base, canModerate: true, myRole: 'MODERATOR', authorBadges: ['GUEST'] })).toEqual({ mod: ['delete', 'timeout', 'ban', 'pin'], personal: ['report'] })
+  })
 })
 
 describe('cardActions (Chat/User Card)', () => {
@@ -114,7 +120,9 @@ describe('modError', () => {
 describe('moderation parsers', () => {
   it('restrictions, roles, cards, terms, channels, block ids', () => {
     const r = parseRestrictions({ items: [{ user: { id: 'u', username: 'an' }, type: 'TIMEOUT', until: '2026-10-15T10:00:00Z', actor: { id: 'm', username: 'mod' }, reason: null, createdAt: '2026-10-15T09:50:00Z' }, { type: 'X' }], nextCursor: null })
-    expect(r.items).toEqual([{ user: { id: 'u', username: 'an', displayName: 'an' }, type: 'TIMEOUT', until: '2026-10-15T10:00:00Z', actor: { id: 'm', username: 'mod' }, reason: null, createdAt: '2026-10-15T09:50:00Z' }])
+    expect(r.items).toEqual([{ user: { id: 'u', username: 'an', displayName: 'an' }, guest: false, type: 'TIMEOUT', until: '2026-10-15T10:00:00Z', actor: { id: 'm', username: 'mod' }, reason: null, createdAt: '2026-10-15T09:50:00Z' }])
+    const guest = parseRestrictions({ items: [{ user: { id: 'k', username: '', displayName: 'Mèo Con' }, guest: true, type: 'BAN', until: null }] }).items[0]
+    expect(guest).toMatchObject({ user: { id: 'k', username: '', displayName: 'Mèo Con' }, guest: true, type: 'BAN' })
     expect(parseRoles({ items: [{ user: { id: 'u', username: 'an' }, role: 'VIP', grantedBy: null, createdAt: 'x' }, { user: { id: 'v' }, role: 'OWNER' }] }).items).toHaveLength(1)
     expect(parseCard({ user: { id: 'u', username: 'an' }, badges: ['MOD', 'VIP', 'MOD'], role: 'OWNER', restriction: { type: 'BAN', until: null } })).toMatchObject({ role: 'OWNER', badges: ['MODERATOR', 'VIP'], restriction: { type: 'BAN', until: null } })
     expect(parseCard({ user: {} })).toBeNull()

@@ -20,7 +20,8 @@ export function useMessageMenu(message: ChatMessage) {
     muted: ctx.muted.has(message.user.id),
     blocked: ctx.blocked.has(message.user.id),
   })
-  const user = { id: message.user.id, username: message.user.username }
+  // A guest has no username: its nickname names it in the dialogs and toasts.
+  const user = { id: message.user.id, username: message.user.username || message.user.displayName }
   const label = (a: MessageAction) => {
     switch (a) {
       case 'block':

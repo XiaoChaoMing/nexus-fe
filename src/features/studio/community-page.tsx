@@ -54,7 +54,7 @@ export function StudioCommunityPage() {
           <div className={tab === 'banned' ? 'max-w-[1040px]' : 'max-w-[920px]'}>
             {tab === 'mods' && <RolesPanel channelId={c.id} role="MODERATOR" readOnly={readOnly} />}
             {tab === 'vips' && <RolesPanel channelId={c.id} role="VIP" readOnly={readOnly} />}
-            {tab === 'terms' && <TermsPanel channelId={c.id} readOnly={readOnly} />}
+            {tab === 'terms' && <TermsPanel channelId={c.id} readOnly={readOnly} showGuestChat />}
             {tab === 'banned' && <RestrictionsPanel channelId={c.id} readOnly={readOnly} />}
           </div>
         </>

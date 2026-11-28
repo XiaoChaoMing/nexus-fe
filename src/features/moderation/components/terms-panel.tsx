@@ -20,23 +20,33 @@ import { MEDIA, useMediaQuery } from '@/hooks/use-media-query'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-/** "Chặn liên kết trong chat": the only chat setting on this page (PUT keeps the other modes as they are). */
-function LinkToggle({ channelId, readOnly }: { channelId: string; readOnly: boolean }) {
+type ToggleField = 'blockLinks' | 'guestChat'
+
+const TOGGLE_TEXT = {
+  blockLinks: { label: 'terms.linkToggle', desc: 'terms.linkDesc', testId: 'block-links' },
+  guestChat: { label: 'terms.guestToggle', desc: 'terms.guestDesc', testId: 'guest-chat' },
+} as const satisfies Record<ToggleField, { label: string; desc: string; testId: string }>
+
+/**
+ * "Chặn liên kết trong chat" / "Cho phép khách chat": the chat settings on this page. PUT keeps the other modes as
+ * they are, and sends `guestChat` only when that is the switch (a Moderator sending it would get 403).
+ */
+function SettingToggle({ channelId, readOnly, field }: { channelId: string; readOnly: boolean; field: ToggleField }) {
   const { t } = useTranslation('moderation')
   const qc = useQueryClient()
   const key = ['chat-settings', channelId] as const
   const settings = useQuery({ queryKey: key, queryFn: () => chatApi.settings(channelId), enabled: Boolean(channelId) })
   const id = useId()
   const save = useMutation({
-    mutationFn: (blockLinks: boolean) => {
+    mutationFn: (value: boolean) => {
       const s = settings.data
       if (!s) throw new Error('settings not loaded')
 
-      return chatApi.updateSettings(channelId, { slowSec: s.slowSec, followersMin: s.followersMin, subsOnly: s.subsOnly, blockLinks })
+      return chatApi.updateSettings(channelId, { slowSec: s.slowSec, followersMin: s.followersMin, subsOnly: s.subsOnly, blockLinks: s.blockLinks, [field]: value })
     },
-    onMutate: (blockLinks) => {
+    onMutate: (value) => {
       const before = qc.getQueryData<ChatSettings>(key)
-      if (before) qc.setQueryData(key, { ...before, blockLinks })
+      if (before) qc.setQueryData(key, { ...before, [field]: value })
 
       return { before }
     },
@@ -54,9 +64,9 @@ function LinkToggle({ channelId, readOnly }: { channelId: string; readOnly: bool
     <div className="flex items-center gap-4 rounded-panel border bg-surface px-4 py-3">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <label htmlFor={id} className="text-body-md font-medium text-foreground">
-          {t('terms.linkToggle')}
+          {t(TOGGLE_TEXT[field].label)}
         </label>
-        <p className="text-[13px] leading-4.5 text-muted-foreground">{t('terms.linkDesc')}</p>
+        <p className="text-[13px] leading-4.5 text-muted-foreground">{t(TOGGLE_TEXT[field].desc)}</p>
       </div>
       {settings.isPending ? (
         <Skeleton className="h-6 w-10 rounded-full bg-card" />
@@ -64,10 +74,10 @@ function LinkToggle({ channelId, readOnly }: { channelId: string; readOnly: bool
         <Switch
           id={id}
           size="md"
-          checked={settings.data?.blockLinks ?? false}
+          checked={settings.data?.[field] ?? false}
           disabled={readOnly || !settings.data || save.isPending}
           onCheckedChange={(v) => save.mutate(v)}
-          data-testid="block-links"
+          data-testid={TOGGLE_TEXT[field].testId}
         />
       )}
     </div>
@@ -77,8 +87,9 @@ function LinkToggle({ channelId, readOnly }: { channelId: string; readOnly: bool
 /**
  * "Từ khóa chặn": the link switch, add a word or phrase (2–100 characters, ≤ 100 per channel), the list with
  * who added each term; every change is saved at once (no Save Bar), applied by chat-svc within 5 s.
+ * `showGuestChat`: the owner's Studio adds "Cho phép khách chat" (hidden on a Moderator's page: 403 for them).
  */
-export function TermsPanel({ channelId, readOnly = false }: { channelId: string; readOnly?: boolean }) {
+export function TermsPanel({ channelId, readOnly = false, showGuestChat = false }: { channelId: string; readOnly?: boolean; showGuestChat?: boolean }) {
   const { t } = useTranslation('moderation')
   const qc = useQueryClient()
   const [term, setTerm] = useState('')
@@ -131,7 +142,8 @@ export function TermsPanel({ channelId, readOnly = false }: { channelId: string;
 
   return (
     <div className="flex flex-col gap-4" data-testid="terms-panel">
-      <LinkToggle channelId={channelId} readOnly={readOnly} />
+      <SettingToggle channelId={channelId} readOnly={readOnly} field="blockLinks" />
+      {showGuestChat && <SettingToggle channelId={channelId} readOnly={readOnly} field="guestChat" />}
       <form
         className="flex flex-wrap items-end gap-3"
         onSubmit={(e) => {

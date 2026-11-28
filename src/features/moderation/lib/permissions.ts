@@ -53,7 +53,8 @@ export function messageMenu(i: MessageMenuInput): { mod: MessageAction[]; person
   if (i.isOwn) return { mod, personal: [] }
   const personal: MessageAction[] = ['report']
   if (!i.canModerate) {
-    personal.push(i.blocked ? 'unblock' : 'block')
+    // A guest has no account to block (hiding its lines still works).
+    if (!i.authorBadges.includes('GUEST')) personal.push(i.blocked ? 'unblock' : 'block')
     personal.push(i.muted ? 'unmute' : 'mute')
   }
 
