@@ -25,6 +25,8 @@ export type PendingActionType =
   | 'report'
   /** Subscribe to a channel (NXL-H, brief K1): the Subscribe modal opens again on that channel after sign-in. */
   | 'subscribe'
+  /** Send a gift (TSD donate S3): the gift dialog opens again on that channel (`channelId`) after sign-in. */
+  | 'gift'
 
 export type PendingAction = {
   type: PendingActionType
@@ -36,7 +38,7 @@ export type PendingAction = {
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
-const TYPES: readonly PendingActionType[] = ['goLive', 'becomeCreator', 'follow', 'remind', 'navigate', 'chat', 'report', 'subscribe']
+const TYPES: readonly PendingActionType[] = ['goLive', 'becomeCreator', 'follow', 'remind', 'navigate', 'chat', 'report', 'subscribe', 'gift']
 
 function defaultStorage(): StorageLike | null {
   try {

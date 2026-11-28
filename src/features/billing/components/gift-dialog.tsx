@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -19,6 +19,7 @@ import { SummaryRow, Vnd } from '@/features/billing/components/parts'
 import { billingKeys, useGiftItems, useUserId, useWallet } from '@/features/billing/hooks/use-billing'
 import { giftError, type GiftError } from '@/features/billing/lib/errors'
 import { createKeyRing } from '@/features/billing/lib/idempotency'
+import { useGiftRequest } from '@/features/billing/stores/gift-store'
 import { GIFT_MAX_QUANTITY, GIFT_MESSAGE_MAX, giftMessageLength, giftQuantity } from '@/features/billing/lib/wallet'
 import type { ChannelRef, Money } from '@/features/billing/types'
 import { formatVnd } from '@/lib/format'
@@ -164,7 +165,7 @@ function GiftBody({ channel, onClose }: { channel: ChannelRef; onClose: () => vo
             ))}
           </div>
         )}
-        {fieldError('itemId') && <p className="text-label-sm text-destructive" role="alert">{fieldError('itemId')}</p>}
+        {fieldError('itemId') && <p className="text-label-sm text-destructive-text" role="alert">{fieldError('itemId')}</p>}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${ids}-q`}>{t('gift.quantity')}</Label>
           <div className="flex items-center gap-2">
@@ -190,7 +191,7 @@ function GiftBody({ channel, onClose }: { channel: ChannelRef; onClose: () => vo
               <PlusIcon />
             </Button>
           </div>
-          {fieldError('quantity') && <p className="text-label-sm text-destructive" role="alert">{fieldError('quantity')}</p>}
+          {fieldError('quantity') && <p className="text-label-sm text-destructive-text" role="alert">{fieldError('quantity')}</p>}
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${ids}-m`}>{t('gift.message')}</Label>
@@ -208,7 +209,7 @@ function GiftBody({ channel, onClose }: { channel: ChannelRef; onClose: () => vo
             data-testid="gift-message"
           />
           <span className="flex justify-between gap-3 text-label-sm font-normal text-muted-foreground">
-            <span className={cn(fieldError('message') && 'text-destructive')} role={fieldError('message') ? 'alert' : undefined}>
+            <span className={cn(fieldError('message') && 'text-destructive-text')} role={fieldError('message') ? 'alert' : undefined}>
               {fieldError('message') ?? t('gift.messageHint')}
             </span>
             <span className="tabular-nums">
@@ -218,7 +219,7 @@ function GiftBody({ channel, onClose }: { channel: ChannelRef; onClose: () => vo
         </div>
         <div className="flex flex-col gap-2.5 rounded-panel bg-surface p-4 outline-1 outline-border">
           <SummaryRow label={t('gift.balance')}>
-            {balance === null ? '—' : <Vnd value={balance} className={cn(balance < 0 && 'text-destructive')} />}
+            {balance === null ? '—' : <Vnd value={balance} className={cn(balance < 0 && 'text-destructive-text')} />}
           </SummaryRow>
           <span className="h-px bg-border" aria-hidden />
           <div className="flex items-center justify-between gap-3">
@@ -251,7 +252,7 @@ type ButtonProps = {
 }
 
 /**
- * "Tặng quà" (TSD donate S3): hidden on the viewer's own channel; a guest signs in first and comes back to the page.
+ * "Tặng quà" (TSD donate S3): hidden on the viewer's own channel; a guest signs in first and the dialog opens again.
  */
 export function GiftButton({ channel, owner, variant = 'button', className }: ButtonProps) {
   const { t } = useTranslation('billing')
@@ -259,8 +260,18 @@ export function GiftButton({ channel, owner, variant = 'button', className }: Bu
   const own = useAuthStore((s) => s.me?.channelId === channel.id) || owner === true
   const gated = useGatedAction()
   const [open, setOpen] = useState(false)
+  // A guest who signed in from this button (`pendingAction = gift`) gets the dialog back, now or once mounted.
+  useEffect(() => {
+    if (!signedIn || own) return
+    const claim = () => {
+      if (useGiftRequest.getState().take(channel.id)) setOpen(true)
+    }
+    claim()
+
+    return useGiftRequest.subscribe(claim)
+  }, [signedIn, own, channel.id])
   if (own) return null
-  const click = () => (signedIn ? setOpen(true) : gated({ type: 'navigate' }))
+  const click = () => (signedIn ? setOpen(true) : gated({ type: 'gift', params: { channelId: channel.id } }))
 
   return (
     <>

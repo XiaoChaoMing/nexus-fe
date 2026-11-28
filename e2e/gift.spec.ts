@@ -90,3 +90,26 @@ test('Gift: top-up → balance → 5 × item to a creator → balance drops → 
     await creator.api.dispose()
   }
 })
+
+test('Gift: a guest who signs in from "Tặng quà" gets the gift dialog back on the same channel', async ({ page }) => {
+  const creator = await CreatorV4.open()
+
+  try {
+    const channel = await creator.channel()
+    const viewer = await verifiedAccount('giftg')
+
+    await page.goto(`/c/${channel.handle}`)
+    await page.getByTestId('gift-button').click()
+    const modal = page.getByRole('dialog')
+    await modal.getByLabel('Email hoặc tên người dùng').fill(viewer.username)
+    await modal.getByLabel('Mật khẩu').fill(viewer.password)
+    await modal.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
+
+    await expect(page.getByTestId('gift-dialog')).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(`/c/${channel.handle}$`))
+    // One dialog, even if the channel shows a second GiftButton (chat input).
+    await expect(page.getByTestId('gift-dialog')).toHaveCount(1)
+  } finally {
+    await creator.api.dispose()
+  }
+})

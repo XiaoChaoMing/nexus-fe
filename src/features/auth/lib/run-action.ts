@@ -5,6 +5,7 @@ import { remindAfterSignIn } from '@/features/channels/hooks/use-reminder'
 import { goLiveTarget } from '@/features/auth/lib/roles'
 import { openReportFromParams } from '@/features/moderation/stores/report-store'
 import { openSubscribeFromParams } from '@/features/billing/stores/subscribe-store'
+import { useGiftRequest } from '@/features/billing/stores/gift-store'
 import { sanitizeReturnTo, type PendingAction } from '@/features/auth/lib/pending-action'
 import type { Me } from '@/features/auth/types'
 
@@ -68,6 +69,13 @@ export function runAction(action: Pick<PendingAction, 'type' | 'params' | 'retur
         return
       }
       openSubscribeFromParams(action.params)
+
+      return
+    }
+    case 'gift': {
+      const back = sanitizeReturnTo(action.returnTo, currentPath)
+      if (back !== currentPath) navigate(back)
+      if (action.params.channelId) useGiftRequest.getState().request(action.params.channelId)
 
       return
     }
