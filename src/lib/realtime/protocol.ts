@@ -4,7 +4,7 @@
  */
 
 export type ClientFrame =
-  | { op: 'auth'; token: string | null; anonId?: string }
+  | { op: 'auth'; token: string | null; anonId?: string; role?: 'overlay' }
   | { op: 'subscribe'; topic: string; lastSeq?: number }
   | { op: 'unsubscribe'; topic: string }
   | { op: 'ping' }

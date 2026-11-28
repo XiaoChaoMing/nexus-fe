@@ -26,7 +26,8 @@ export type TopicListener = {
   onError?: (error: ErrorFrame) => void
 }
 
-export type RealtimeAuth = { token: string | null; anonId?: string }
+/** `role: 'overlay'`: a read-only guest (OBS overlay) — not counted as a viewer, cannot send. */
+export type RealtimeAuth = { token: string | null; anonId?: string; role?: 'overlay' }
 
 export type WebSocketLike = {
   readonly readyState: number
@@ -242,7 +243,9 @@ export class RealtimeClient {
   private authFrame(): ClientFrame {
     const auth = this.opts.getAuth()
 
-    return auth.token ? { op: 'auth', token: auth.token } : { op: 'auth', token: null, ...(auth.anonId ? { anonId: auth.anonId } : {}) }
+    if (auth.token) return { op: 'auth', token: auth.token }
+
+    return { op: 'auth', token: null, ...(auth.anonId ? { anonId: auth.anonId } : {}), ...(auth.role ? { role: auth.role } : {}) }
   }
 
   private handle(frame: ServerFrame) {

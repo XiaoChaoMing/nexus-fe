@@ -41,6 +41,9 @@ export const router = createBrowserRouter([
       { path: '/notifications/unsubscribe', element: <UnsubscribePage /> },
       // 29 · Chuyển sang SePay: no app frame, the signed form is posted from here.
       { element: <RequireAuth />, hydrateFallbackElement: <div className="min-h-dvh bg-background" />, children: [{ path: '/checkout/redirect', lazy: async () => ({ Component: (await import('@/features/billing/pages/redirect-page')).CheckoutRedirectPage }) }] },
+      // Stream overlay for OBS Browser Source: no app frame, no account, transparent page.
+      { path: '/overlay/chat/:handle', hydrateFallbackElement: <div />, lazy: async () => ({ Component: (await import('@/features/overlay/pages/overlay-chat-page')).OverlayChatPage }) },
+      { path: '/overlay/alerts/:handle', hydrateFallbackElement: <div />, lazy: async () => ({ Component: (await import('@/features/overlay/pages/overlay-alerts-page')).OverlayAlertsPage }) },
       {
         element: <AppShell />,
         // Lazy player routes: shown while their chunk loads on a direct visit.
@@ -93,6 +96,7 @@ export const router = createBrowserRouter([
                   { path: 'schedule', lazy: async () => ({ Component: (await import('@/features/studio/schedule-page')).StudioSchedulePage }) },
                   { path: 'channel', lazy: async () => ({ Component: (await import('@/features/studio/channel-page')).StudioChannelPage }) },
                   { path: 'community', lazy: async () => ({ Component: (await import('@/features/studio/community-page')).StudioCommunityPage }) },
+                  { path: 'overlay', lazy: async () => ({ Component: (await import('@/features/studio/overlay-page')).StudioOverlayPage }) },
                   { path: 'monetization', lazy: async () => ({ Component: (await import('@/features/studio/monetization/monetization-page')).StudioMonetizationPage }) },
                   // Older links (notification-svc NEW_FOLLOWER) name the overview "dashboard".
                   { path: 'dashboard', element: <Navigate to="/studio" replace /> },

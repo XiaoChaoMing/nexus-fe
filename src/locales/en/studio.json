@@ -158,7 +158,8 @@
     "channel": "Channel",
     "viewChannel": "View channel",
     "community": "Community",
-    "monetization": "Income"
+    "monetization": "Income",
+    "overlay": "OBS overlay"
   },
   "category": {
     "label": "Category",
@@ -730,6 +731,87 @@
       "corrupt": "The file may be damaged. Export the video again, then upload it again.",
       "failed": "A temporary processing error. You can try again.",
       "sourceGone": "The original file has been deleted. Upload the video again."
+    }
+  },
+  "overlay": {
+    "title": "OBS overlay",
+    "subtitle": "Show your chat and donate alerts on stream through a Browser Source in OBS.",
+    "loadFailed": "Couldn't load the overlay settings.",
+    "save": "Save changes",
+    "saved": "Saved. Open overlays update by themselves.",
+    "saveFailed": "Couldn't save. Try again later.",
+    "testSent": "Test alert sent.",
+    "testSlow": "Slow down a little (at most 1 per second).",
+    "testFailed": "Couldn't send the test alert.",
+    "links": {
+      "title": "Links for OBS",
+      "chat": "Chat overlay",
+      "alerts": "Donate alert overlay",
+      "guide": "In OBS: Sources → + → Browser → paste the link. Chat: width 450 × height 700. Alerts: width 1280 × height 720 (or your canvas). No sign-in needed; the background is transparent."
+    },
+    "chat": {
+      "title": "Chat look",
+      "preset": "Style",
+      "presets": {
+        "GLASS": "Glass",
+        "DARK": "Dark",
+        "NEON": "Neon",
+        "MINIMAL": "Minimal"
+      },
+      "background": "Background",
+      "backgrounds": {
+        "TRANSPARENT": "Transparent",
+        "SOLID": "Colour"
+      },
+      "bgColor": "Background colour",
+      "bgOpacity": "Background opacity",
+      "textColor": "Text colour",
+      "font": "Font",
+      "fonts": {
+        "INTER": "Inter",
+        "SYSTEM": "System",
+        "MONO": "Monospace",
+        "ROUNDED": "Rounded"
+      },
+      "fontSize": "Font size",
+      "usernameColor": "Name colour",
+      "usernameColors": {
+        "PALETTE": "Per user",
+        "UNIFORM": "Same as text"
+      },
+      "showBadges": "Show badges",
+      "maxMessages": "Max messages",
+      "fadeAfter": "Hide messages after",
+      "fadeHint": "seconds (0 = keep)"
+    },
+    "alert": {
+      "title": "Donate alerts",
+      "accent": "Accent colour",
+      "position": "Position",
+      "positions": {
+        "TOP": "Top",
+        "CENTER": "Centre",
+        "BOTTOM": "Bottom"
+      },
+      "animation": "Animation",
+      "animations": {
+        "SLIDE": "Slide",
+        "POP": "Pop",
+        "FADE": "Fade"
+      },
+      "duration": "Display time",
+      "seconds": "seconds",
+      "minTotal": "Only show from",
+      "showMessage": "Show message"
+    },
+    "preview": {
+      "chat": "Chat preview",
+      "alert": "Alert preview"
+    },
+    "test": {
+      "button": "Send test",
+      "hint": "Sends a sample donate to the overlay open in OBS.",
+      "saveFirst": "Save your changes before sending a test."
     }
   }
 }

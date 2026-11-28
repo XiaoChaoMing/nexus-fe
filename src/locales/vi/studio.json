@@ -156,7 +156,8 @@
     "channel": "Kênh",
     "viewChannel": "Xem kênh",
     "community": "Cộng đồng",
-    "monetization": "Thu nhập"
+    "monetization": "Thu nhập",
+    "overlay": "Overlay OBS"
   },
   "category": {
     "label": "Danh mục",
@@ -714,6 +715,87 @@
       "corrupt": "File có thể đã hỏng. Hãy xuất lại video rồi tải lên lại.",
       "failed": "Lỗi tạm thời khi xử lý. Bạn có thể thử lại.",
       "sourceGone": "File gốc đã bị xóa. Hãy tải lên lại."
+    }
+  },
+  "overlay": {
+    "title": "Overlay OBS",
+    "subtitle": "Hiển thị chat và thông báo donate lên stream của bạn qua Browser Source trong OBS.",
+    "loadFailed": "Không tải được cài đặt overlay.",
+    "save": "Lưu thay đổi",
+    "saved": "Đã lưu. Overlay đang mở sẽ tự cập nhật.",
+    "saveFailed": "Không lưu được. Thử lại sau.",
+    "testSent": "Đã gửi thông báo thử.",
+    "testSlow": "Gửi chậm lại một chút (tối đa 1 lần/giây).",
+    "testFailed": "Không gửi được thông báo thử.",
+    "links": {
+      "title": "Liên kết cho OBS",
+      "chat": "Overlay chat",
+      "alerts": "Overlay thông báo donate",
+      "guide": "Trong OBS: Sources → + → Browser → dán liên kết. Chat: rộng 450 × cao 700. Thông báo: rộng 1280 × cao 720 (hoặc bằng canvas). Không cần đăng nhập, nền tự trong suốt."
+    },
+    "chat": {
+      "title": "Giao diện chat",
+      "preset": "Kiểu",
+      "presets": {
+        "GLASS": "Kính mờ",
+        "DARK": "Tối",
+        "NEON": "Neon",
+        "MINIMAL": "Tối giản"
+      },
+      "background": "Nền",
+      "backgrounds": {
+        "TRANSPARENT": "Trong suốt",
+        "SOLID": "Màu nền"
+      },
+      "bgColor": "Màu nền",
+      "bgOpacity": "Độ đậm nền",
+      "textColor": "Màu chữ",
+      "font": "Phông chữ",
+      "fonts": {
+        "INTER": "Inter",
+        "SYSTEM": "Hệ thống",
+        "MONO": "Đơn cách",
+        "ROUNDED": "Bo tròn"
+      },
+      "fontSize": "Cỡ chữ",
+      "usernameColor": "Màu tên",
+      "usernameColors": {
+        "PALETTE": "Theo người dùng",
+        "UNIFORM": "Cùng màu chữ"
+      },
+      "showBadges": "Hiện huy hiệu",
+      "maxMessages": "Số tin tối đa",
+      "fadeAfter": "Tự ẩn tin sau",
+      "fadeHint": "giây (0 = giữ)"
+    },
+    "alert": {
+      "title": "Thông báo donate",
+      "accent": "Màu nhấn",
+      "position": "Vị trí",
+      "positions": {
+        "TOP": "Trên",
+        "CENTER": "Giữa",
+        "BOTTOM": "Dưới"
+      },
+      "animation": "Hiệu ứng",
+      "animations": {
+        "SLIDE": "Trượt",
+        "POP": "Bật lên",
+        "FADE": "Mờ dần"
+      },
+      "duration": "Thời gian hiện",
+      "seconds": "giây",
+      "minTotal": "Chỉ hiện từ mức",
+      "showMessage": "Hiện lời nhắn"
+    },
+    "preview": {
+      "chat": "Xem trước chat",
+      "alert": "Xem trước thông báo"
+    },
+    "test": {
+      "button": "Gửi thử",
+      "hint": "Gửi một donate mẫu tới overlay đang mở trong OBS.",
+      "saveFirst": "Lưu thay đổi trước khi gửi thử."
     }
   }
 }

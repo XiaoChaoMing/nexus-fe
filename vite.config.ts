@@ -33,6 +33,8 @@ export default defineConfig(({ mode }) => {
         '/v1/ws': { target: chat, changeOrigin: true, ws: true },
         '/v1/chat': { target: chat, changeOrigin: true },
         '^/v1/channels/[^/]+/chat-settings': { target: chat, changeOrigin: true },
+        // Stream overlay (OBS): settings + test alert live in chat-svc.
+        '^/v1/channels/[^/]+/(overlay-settings|overlay-test)': { target: chat, changeOrigin: true },
         // Global emote images (/emotes/<code>.webp) are static files of the Nginx edge.
         '/emotes': { target: emotes, changeOrigin: true },
         // GĐ4 (TSD §3.2): channel VODs live in stream-svc; following, search, categories, schedules and the
