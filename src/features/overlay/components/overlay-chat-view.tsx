@@ -1,13 +1,24 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ChatBadgeIcon } from '@/features/chat/components/chat-badge'
 import type { ChatMessage, Fragment } from '@/features/chat/types'
-import { chatRowStyle, nameColor } from '@/features/overlay/lib/theme'
+import { chatRowStyle, GUEST_BADGE_STYLE, nameColor } from '@/features/overlay/lib/theme'
 import type { OverlayChatSettings } from '@/features/overlay/types'
 
 /** A message with the time it reached the overlay (for fading). */
 export type OverlayChatLine = { message: ChatMessage; at: number }
 
 const FADE_MS = 600
+
+function GuestBadge() {
+  const { t } = useTranslation('chat')
+
+  return (
+    <span style={GUEST_BADGE_STYLE} data-testid="overlay-badge-guest">
+      {t('badge.GUEST')}
+    </span>
+  )
+}
 
 function Body({ fragments, body }: { fragments: Fragment[]; body: string }) {
   if (fragments.length === 0) return <>{body}</>
@@ -55,9 +66,7 @@ export function OverlayChatView({ lines, settings, now: fixedNow }: { lines: Ove
           <div key={m.id} style={{ ...chatRowStyle(settings), opacity: faded ? 0 : 1, transition: `opacity ${FADE_MS}ms ease` }}>
             {settings.showBadges && m.user.badges.length > 0 && (
               <span style={{ display: 'inline-flex', gap: 3, marginRight: 6, verticalAlign: 'middle' }}>
-                {m.user.badges.map((b) => (
-                  <ChatBadgeIcon key={b} badge={b} />
-                ))}
+                {m.user.badges.map((b) => (b === 'GUEST' ? <GuestBadge key={b} /> : <ChatBadgeIcon key={b} badge={b} />))}
               </span>
             )}
             <strong style={{ color: nameColor(settings, m.user.color, m.user.id), marginRight: 6 }}>{m.user.displayName || m.user.username}</strong>

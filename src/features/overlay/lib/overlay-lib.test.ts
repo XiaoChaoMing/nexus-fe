@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chatRowStyle, nameColor, paletteColor, rgba } from '@/features/overlay/lib/theme'
+import { chatRowStyle, GUEST_BADGE_STYLE, nameColor, paletteColor, rgba } from '@/features/overlay/lib/theme'
 import { isOverlayPath } from '@/features/overlay/lib/overlay-session'
 import { parseOverlayGift, parseOverlaySettings } from '@/features/overlay/lib/parse'
 import { DEFAULT_OVERLAY_SETTINGS } from '@/features/overlay/types'
@@ -43,6 +43,11 @@ describe('parseOverlayGift', () => {
 })
 
 describe('theme', () => {
+  it('the Guest label has its own light backing and scales with the overlay font', () => {
+    expect(GUEST_BADGE_STYLE).toMatchObject({ background: 'rgba(255, 255, 255, 0.92)', color: '#18181B', textShadow: 'none' })
+    expect(String(GUEST_BADGE_STYLE.fontSize)).toMatch(/em$/)
+  })
+
   it('rgba converts a hex colour and clamps the opacity', () => {
     expect(rgba('#FF8000', 50)).toBe('rgba(255, 128, 0, 0.5)')
     expect(rgba('#000000', 400)).toBe('rgba(0, 0, 0, 1)')

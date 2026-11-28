@@ -8,6 +8,24 @@ const FONT_STACK: Record<OverlayFont, string> = {
   ROUNDED: "'Nunito', 'Quicksand', ui-rounded, 'Varela Round', system-ui, sans-serif",
 }
 
+/**
+ * The Guest label on the overlay: the app's muted outline label disappears over video, so it carries its own light
+ * backing with dark text, and scales with the overlay font instead of a fixed 10.5 px.
+ */
+export const GUEST_BADGE_STYLE: CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  fontSize: '0.72em',
+  lineHeight: 1,
+  fontWeight: 700,
+  padding: '0.18em 0.45em',
+  borderRadius: 4,
+  background: 'rgba(255, 255, 255, 0.92)',
+  color: '#18181B',
+  textShadow: 'none',
+  verticalAlign: 'middle',
+}
+
 /** Username colours when the chatter has none and the channel picked PALETTE. */
 export const NAME_PALETTE = ['#FF6B6B', '#FFA94D', '#FFD43B', '#69DB7C', '#38D9A9', '#4DABF7', '#9775FA', '#F783AC'] as const
 
