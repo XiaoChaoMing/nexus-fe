@@ -92,10 +92,13 @@ test('guest chat: switch in Studio → nickname → Guest label → limits → t
     await v.keyboard.press('Escape')
     const guestKey = await chatLine(c, hello).getAttribute('data-user-id')
     expect(guestKey).toBeTruthy()
+    // Read the id before the timeout: a hidden line no longer carries its text.
+    const helloId = await chatLine(v, hello).getAttribute('data-message-id')
+    expect(helloId).toBeTruthy()
     const menu = await openLineMenu(c, hello)
     await menu.getByTestId('menu-timeout').hover()
     await c.getByTestId('timeout-60').click()
-    await expect(chatLine(v, hello).getByTestId('chat-deleted')).toBeVisible({ timeout: FAST })
+    await expect(v.locator(`[data-testid="chat-message"][data-message-id="${helloId}"]`).getByTestId('chat-deleted')).toBeVisible({ timeout: FAST })
     await expect(g.getByTestId('chat-input')).toBeDisabled({ timeout: FAST })
     await expect(g.getByTestId('chat-input')).toHaveAttribute('placeholder', /^Bạn bị tạm khóa chat đến \d{2}:\d{2} · còn 0:\d{2}$/)
 
