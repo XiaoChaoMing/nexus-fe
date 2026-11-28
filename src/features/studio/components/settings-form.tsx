@@ -80,7 +80,7 @@ export function SettingsFormCard({ settings, live }: { settings: StreamSettings;
             )}
             {...register('title')}
           />
-          {formState.errors.title && <p className="text-body-sm text-destructive">{msg(formState.errors.title.message, SETTINGS_LIMITS)}</p>}
+          {formState.errors.title && <p className="text-body-sm text-destructive-text">{msg(formState.errors.title.message, SETTINGS_LIMITS)}</p>}
         </div>
 
         <Controller

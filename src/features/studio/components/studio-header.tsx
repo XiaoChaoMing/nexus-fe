@@ -29,7 +29,7 @@ function StatusBadge({ current, now }: { current: StudioStream | null; now: numb
       data-testid="studio-status"
       className={cn(
         'inline-flex h-7 items-center gap-2 rounded-control px-2.5 text-label-sm font-bold uppercase',
-        tone === 'live' && 'bg-live/15 text-live',
+        tone === 'live' && 'bg-live/15 text-live-text',
         tone === 'warning' && 'bg-warning/15 text-warning',
         tone === 'neutral' && 'bg-card text-muted-foreground',
       )}
@@ -97,7 +97,7 @@ export function StudioHeader({ current, channel, now, onEnded }: StudioHeaderPro
         onClose={() => setConfirm(false)}
       >
         {t('header.endConfirmBody')}
-        {end.isError && <span className="mt-2 block text-destructive">{t('header.endFailed')}</span>}
+        {end.isError && <span className="mt-2 block text-destructive-text">{t('header.endFailed')}</span>}
       </ConfirmDialog>
     </div>
   )

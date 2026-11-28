@@ -18,13 +18,14 @@ type ItemProps = {
   onOpen?: () => void
   /** Mobile page: taller rows (≥ 64 px). */
   large?: boolean
+  className?: string
 }
 
 /**
  * Notification/Item: lead, sentence (names bold), relative time (absolute on hover), unread tint + dot, ⋯ with
  * "Đánh dấu đã đọc" / "Xóa". Opening an item reads it and goes to its page; items without a page only get read.
  */
-export function NotificationItem({ n, now, onOpen, large = false }: ItemProps) {
+export function NotificationItem({ n, now, onOpen, large = false, className }: ItemProps) {
   const { t } = useTranslation('notifications')
   const navigate = useNavigate()
   const { markRead, remove } = useNotificationActions()
@@ -40,7 +41,7 @@ export function NotificationItem({ n, now, onOpen, large = false }: ItemProps) {
 
   return (
     <li
-      className={cn('group/item relative flex items-start gap-1 rounded-lg hover:bg-accent', !n.read && 'bg-primary/6', large && 'min-h-16')}
+      className={cn('group/item relative flex items-start gap-1 rounded-lg hover:bg-accent', !n.read && 'bg-primary/6', large && 'min-h-16', className)}
       data-testid="notification-item"
       data-read={n.read}
       data-type={n.payload.type}
@@ -112,10 +113,11 @@ export function GroupedNotifications({ items, now, onOpen, large, compact = fals
     <div className="flex flex-col" aria-label={t('list')} role="region">
       {groupByAge(items, now).map(({ group, items: groupItems }) => (
         <section key={group} aria-label={t(GROUP_KEY[group])}>
-          <h3 className={cn('text-[11px] font-semibold tracking-wide text-subtle-foreground uppercase', compact ? 'px-2.5 pt-2.5 pb-1' : 'px-3 pt-4 pb-1.5')}>{t(GROUP_KEY[group])}</h3>
+          <h3 className={cn('text-caption font-semibold tracking-wide text-subtle-foreground uppercase', compact ? 'px-2.5 pt-2.5 pb-1' : 'px-3 pt-4 pb-1.5')}>{t(GROUP_KEY[group])}</h3>
           <ul className="flex flex-col gap-0.5">
             {groupItems.map((n) => (
-              <NotificationItem key={n.id} n={n} now={now} onOpen={onOpen} large={large} />
+              // The popover (compact) already animates open; only the full page reveals its rows.
+              <NotificationItem key={n.id} n={n} now={now} onOpen={onOpen} large={large} className={compact ? undefined : 'motion-reveal'} />
             ))}
           </ul>
         </section>

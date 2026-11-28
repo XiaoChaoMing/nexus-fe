@@ -68,7 +68,7 @@ export function VideoStatus({ vod }: { vod: StudioVod }) {
           </Pill>
           <Tooltip>
             <TooltipTrigger asChild>
-              <span tabIndex={0} className="w-fit text-label-sm font-normal text-destructive underline decoration-dotted underline-offset-2 outline-none focus-visible:outline-2 focus-visible:outline-ring" data-testid="video-failure-reason">
+              <span tabIndex={0} className="w-fit text-label-sm font-normal text-destructive-text underline decoration-dotted underline-offset-2 outline-none focus-visible:outline-2 focus-visible:outline-ring" data-testid="video-failure-reason">
                 {t(`upload.reason.${key}`)}
               </span>
             </TooltipTrigger>
@@ -103,8 +103,8 @@ export function ProcessingThumb({ state, label, className }: { state: 'processin
 
   return (
     <span className={cn('flex flex-col items-center justify-center gap-1 bg-card p-1 text-center', state === 'failed' && 'border border-destructive', className)} aria-hidden={label ? undefined : true}>
-      <Icon className={cn('shrink-0', label ? 'size-8' : 'size-5', state === 'failed' ? 'text-destructive' : 'text-muted-foreground', state === 'processing' && 'animate-spin [animation-duration:2.5s] motion-reduce:animate-none')} aria-hidden />
-      <span className={cn('line-clamp-2 font-medium text-muted-foreground', label ? 'text-body-sm' : 'text-[10px] leading-3')}>{label ?? t(`content.thumb.${state}`)}</span>
+      <Icon className={cn('shrink-0', label ? 'size-8' : 'size-5', state === 'failed' ? 'text-destructive-text' : 'text-muted-foreground', state === 'processing' && 'animate-spin [animation-duration:2.5s] motion-reduce:animate-none')} aria-hidden />
+      <span className={cn('line-clamp-2 font-medium text-muted-foreground', label ? 'text-body-sm' : 'text-caption leading-3')}>{label ?? t(`content.thumb.${state}`)}</span>
     </span>
   )
 }

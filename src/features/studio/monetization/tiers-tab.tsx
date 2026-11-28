@@ -68,7 +68,7 @@ function TierPanel({ tier, emotes, readOnly, onToggle, toggling }: { tier: Studi
             aria-label={t('monetization.tiers.toggle', { tier: tier.level })}
             data-testid={`tier-toggle-${tier.level}`}
           />
-          {required && <span className="text-[11px] font-medium text-muted-foreground">{t('monetization.tiers.required')}</span>}
+          {required && <span className="text-caption font-medium text-muted-foreground">{t('monetization.tiers.required')}</span>}
         </label>
       </div>
       <div className="flex flex-col gap-1.5">
@@ -85,14 +85,14 @@ function TierPanel({ tier, emotes, readOnly, onToggle, toggling }: { tier: Studi
           data-testid={`tier-desc-${tier.level}`}
         />
         <span className="flex justify-between gap-3 text-label-sm font-normal">
-          <span className={tooLong ? 'text-destructive' : 'text-subtle-foreground'}>{tooLong ? t('monetization.tiers.tooLong') : t('monetization.tiers.descriptionHint')}</span>
-          <span className={cn('tabular-nums', tooLong ? 'text-destructive' : 'text-subtle-foreground')}>
+          <span className={tooLong ? 'text-destructive-text' : 'text-subtle-foreground'}>{tooLong ? t('monetization.tiers.tooLong') : t('monetization.tiers.descriptionHint')}</span>
+          <span className={cn('tabular-nums', tooLong ? 'text-destructive-text' : 'text-subtle-foreground')}>
             {draft.trim().length}/{DESCRIPTION_MAX}
           </span>
         </span>
       </div>
       <div className="flex flex-col gap-2">
-        <span className="text-[11px] font-semibold tracking-wide text-subtle-foreground uppercase">{t('monetization.tiers.emotes')}</span>
+        <span className="text-caption font-semibold tracking-wide text-subtle-foreground uppercase">{t('monetization.tiers.emotes')}</span>
         {mine.length > 0 ? (
           <span className="flex flex-wrap gap-1.5">
             {mine.map((e) => (

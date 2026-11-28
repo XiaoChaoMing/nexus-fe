@@ -107,7 +107,7 @@ export function UploadFileRow({ item, now, inTray = false, onCancel, onResume, o
         className={cn(
           'text-label-sm font-normal tabular-nums',
           line.tone === 'warning' && 'text-warning',
-          line.tone === 'error' && 'text-destructive',
+          line.tone === 'error' && 'text-destructive-text',
           line.tone === 'success' && 'text-success',
           line.tone === 'muted' && 'text-muted-foreground',
         )}

@@ -40,7 +40,7 @@ function EmoteGrid({ title, emotes, large, emoteTier, onPick, onHover, testId }:
 
   return (
     <section className="flex flex-col gap-2.5" data-testid={testId}>
-      <h3 className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+      <h3 className="text-caption font-semibold tracking-wider text-muted-foreground uppercase">
         {title} · {emotes.length}
       </h3>
       <div className={cn('grid grid-cols-6', large ? 'justify-between gap-y-2' : 'gap-2')} onKeyDown={onGridKey}>
@@ -135,7 +135,7 @@ function PickerBody({ onPick, large, channel, me, onSubscribe }: BodyProps) {
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('emote.search')}
           aria-label={t('emote.search')}
-          className={cn('min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground', large ? 'text-body-md' : 'text-body-sm')}
+          className={cn('min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground', large ? 'text-base md:text-body-md' : 'text-base md:text-body-sm')}
         />
       </label>
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-0.5">

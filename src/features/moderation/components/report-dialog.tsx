@@ -137,7 +137,7 @@ function ReportForm({ target, onDone }: { target: ReportTarget; onDone: () => vo
         <DialogDescription className="sr-only">{t('report.question')}</DialogDescription>
         {error && (
           <p className="flex items-start gap-2 rounded-lg bg-destructive/15 px-3 py-2.5 text-[13px] leading-4.5 text-foreground" role="alert" data-testid="report-error">
-            <CircleAlertIcon className="mt-px size-4.5 shrink-0 text-destructive" aria-hidden />
+            <CircleAlertIcon className="mt-px size-4.5 shrink-0 text-destructive-text" aria-hidden />
             {error}
           </p>
         )}
@@ -182,8 +182,8 @@ function ReportForm({ target, onDone }: { target: ReportTarget; onDone: () => vo
             )}
           />
           <div id={`${noteId}-help`} className="flex gap-2 text-label-sm font-normal">
-            <span className={cn('flex-1', tooLong ? 'text-destructive' : 'text-muted-foreground')}>{tooLong ? t('report.noteTooLong') : ''}</span>
-            <span className={cn('tabular-nums', tooLong ? 'text-destructive' : 'text-muted-foreground')}>
+            <span className={cn('flex-1', tooLong ? 'text-destructive-text' : 'text-muted-foreground')}>{tooLong ? t('report.noteTooLong') : ''}</span>
+            <span className={cn('tabular-nums', tooLong ? 'text-destructive-text' : 'text-muted-foreground')}>
               {note.length}/{MOD_LIMITS.reportNoteMax}
             </span>
           </div>

@@ -54,7 +54,8 @@ export function VerifyEmailPage() {
   }, [token])
 
   return (
-    <section className="mx-auto flex w-full max-w-md flex-col items-center gap-4 px-4 py-16 text-center" data-testid="verify-email" data-state={state}>
+    // Keyed by state: each outcome crossfades in instead of swapping in place.
+    <section key={state} className="motion-presence mx-auto flex w-full max-w-md flex-col items-center gap-4 px-4 py-16 text-center" data-testid="verify-email" data-state={state}>
       {state === 'verifying' && (
         <>
           <Loader2Icon className="size-10 animate-spin text-primary" aria-hidden />

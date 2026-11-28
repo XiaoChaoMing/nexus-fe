@@ -23,6 +23,7 @@ import { QualityMenu } from '@/features/player/components/quality-menu'
 import { SeekBar } from '@/features/player/components/seek-bar'
 import { ViewerCount } from '@/features/streams/components/viewer-count'
 import type { StreamStatus } from '@/features/streams/types'
+import { MEDIA_TRANSITION } from '@/components/motion/media-transition'
 import { cn } from '@/lib/utils'
 
 const CONTROLS_HIDE_MS = 3000
@@ -61,6 +62,8 @@ export type HlsPlayerProps = {
   heading?: { title: string; subtitle?: string }
   /** Live only: viewers right now, next to the "TRỰC TIẾP" badge (null/undefined = hidden). */
   viewerCount?: number | null
+  /** Shared-element name matching the thumbnail that opened this page (mediaTransitionName). */
+  transitionName?: string
   className?: string
 }
 
@@ -92,7 +95,7 @@ function LiveBadge({ className }: { className?: string }) {
   const { t } = useTranslation('common')
 
   return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-control bg-live px-2 py-0.75 text-[11px] font-bold tracking-wide text-white md:px-2.5 md:py-1.25 md:text-label-sm md:font-bold', className)}>
+    <span className={cn('inline-flex items-center gap-1.5 rounded-control bg-live-fill px-2 py-0.75 text-caption font-bold tracking-wide text-white md:px-2.5 md:py-1.25 md:text-label-sm md:font-bold', className)}>
       <span className="size-1.5 rounded-full bg-white" aria-hidden />
       {t('status.onAir')}
     </span>
@@ -114,6 +117,7 @@ export function HlsPlayer({
   endedContent,
   heading,
   viewerCount,
+  transitionName,
   className,
 }: HlsPlayerProps) {
   const { t } = useTranslation('player')
@@ -274,6 +278,7 @@ export function HlsPlayer({
         data-testid="player"
         data-state={view}
         data-behind={Math.round(behind)}
+        style={{ ...MEDIA_TRANSITION, viewTransitionName: transitionName }}
         className={cn(
           'group/player relative aspect-video w-full overflow-hidden bg-black',
           !s.fullscreen && 'rounded-panel border',
@@ -297,7 +302,7 @@ export function HlsPlayer({
         {liveBadge && !fullscreenHeading && (
           <span className="pointer-events-none absolute top-2 left-2 flex items-center gap-1.5 md:top-4 md:left-4">
             <LiveBadge />
-            <ViewerCount count={viewerCount} variant="overlay" className="md:py-1" />
+            <ViewerCount count={viewerCount} variant="overlay" className="md:py-1" animated />
           </span>
         )}
 
@@ -311,7 +316,7 @@ export function HlsPlayer({
         {fullscreenHeading && hasControls && (
           <div
             className={cn(
-              'absolute inset-x-0 top-0 flex items-center gap-2 bg-linear-to-t from-background/0 to-background/80 pt-2 pr-4 pb-6 pl-2 transition-opacity',
+              'absolute inset-x-0 top-0 flex items-center gap-2 bg-linear-to-t from-background/0 to-background/80 pt-2 pr-4 pb-6 pl-2 transition-opacity duration-(--duration-base) ease-out',
               controlsShown ? 'opacity-100' : 'pointer-events-none opacity-0',
             )}
           >
@@ -323,7 +328,7 @@ export function HlsPlayer({
               {heading.subtitle && <span className="truncate text-body-sm text-muted-foreground">{heading.subtitle}</span>}
             </div>
             {liveBadge && <LiveBadge />}
-            {liveBadge && <ViewerCount count={viewerCount} variant="overlay" />}
+            {liveBadge && <ViewerCount count={viewerCount} variant="overlay" animated />}
           </div>
         )}
 
@@ -332,8 +337,9 @@ export function HlsPlayer({
             type="button"
             onClick={actions.toggleMute}
             className={cn(
-              'absolute left-2 flex h-11 items-center gap-2 rounded-lg border bg-card px-4 text-label-md font-semibold text-foreground transition-[bottom] hover:bg-accent md:left-4',
-              hasControls && controlsShown ? 'bottom-24 md:bottom-22' : 'bottom-2 md:bottom-4',
+              'absolute left-2 flex h-11 items-center gap-2 rounded-lg border bg-card px-4 text-label-md font-semibold text-foreground transition-[translate,background-color] duration-(--duration-base) ease-out hover:bg-accent md:left-4 bottom-2 md:bottom-4',
+              // Lifted with transform (not `bottom`) so it never relayouts: 6rem/5.5rem above the bar like before.
+              hasControls && controlsShown && '-translate-y-22 md:-translate-y-18',
             )}
           >
             <VolumeXIcon className="size-4.5" aria-hidden />
@@ -344,7 +350,7 @@ export function HlsPlayer({
         {hasControls && (
           <div
             className={cn(
-              'absolute inset-x-0 bottom-0 flex flex-col gap-1.5 bg-linear-to-b from-background/0 to-background/90 px-1 pt-5 transition-opacity md:px-3 md:pt-8 md:pb-2',
+              'absolute inset-x-0 bottom-0 flex flex-col gap-1.5 bg-linear-to-b from-background/0 to-background/90 px-1 pt-5 transition-opacity duration-(--duration-base) ease-out md:px-3 md:pt-8 md:pb-2',
               s.fullscreen && 'px-2 pt-6 pb-2',
               controlsShown ? 'opacity-100' : 'pointer-events-none opacity-0',
             )}
@@ -376,7 +382,7 @@ export function HlsPlayer({
 
               {mode === 'live' ? (
                 atLive ? (
-                  <span data-testid="live-badge" data-at-live="true" className="flex items-center gap-1.5 rounded-control px-2 py-1.5 text-body-sm font-bold tracking-wide text-live">
+                  <span data-testid="live-badge" data-at-live="true" className="flex items-center gap-1.5 rounded-control px-2 py-1.5 text-body-sm font-bold tracking-wide text-live-text">
                     <span className="size-2 rounded-full bg-live" aria-hidden />
                     {t('live')}
                   </span>

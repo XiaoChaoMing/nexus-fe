@@ -40,7 +40,7 @@ function CardButton({ children, onClick, danger, icon, testId }: { children: Rea
       data-testid={testId}
       className={cn(
         'inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg border px-2 text-[13px] font-medium whitespace-nowrap outline-none hover:border-border-strong focus-visible:outline-2 focus-visible:outline-ring max-md:h-11 [&_svg]:size-4.5',
-        danger ? 'bg-surface text-destructive' : 'bg-card text-foreground',
+        danger ? 'bg-surface text-destructive-text' : 'bg-card text-foreground',
       )}
     >
       {icon}

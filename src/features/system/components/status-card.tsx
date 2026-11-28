@@ -6,7 +6,7 @@ type Tone = 'success' | 'warning' | 'danger' | 'neutral'
 const TONE: Record<Tone, string> = {
   success: 'bg-success/15 text-success',
   warning: 'bg-warning/15 text-warning',
-  danger: 'bg-destructive/15 text-destructive',
+  danger: 'bg-destructive/15 text-destructive-text',
   neutral: 'bg-card text-muted-foreground',
 }
 

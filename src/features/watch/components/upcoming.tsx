@@ -33,7 +33,7 @@ export function UpcomingStage({ stream: s, occurrence, now }: StageProps) {
   return (
     <div className="relative grid aspect-video place-items-center overflow-hidden bg-surface md:rounded-panel md:border" data-testid="upcoming-stage" data-phase={phase}>
       {banner && <img src={banner} alt="" className="absolute inset-0 size-full scale-110 object-cover opacity-40 blur-xl" aria-hidden />}
-      <span className="absolute top-3 left-3 rounded-control bg-cyan px-2 py-0.75 text-[11px] font-bold tracking-wide text-cyan-foreground uppercase">{t('upcoming.badge')}</span>
+      <span className="absolute top-3 left-3 rounded-control bg-cyan px-2 py-0.75 text-caption font-bold tracking-wide text-cyan-foreground uppercase">{t('upcoming.badge')}</span>
 
       {phase === 'cancelled' ? (
         <div className="relative flex max-w-md flex-col items-center gap-3 px-4 text-center" role="status" data-testid="upcoming-cancelled">
@@ -101,7 +101,7 @@ export function UpcomingInfo({ stream: s, occurrence, now }: StageProps) {
                 {name}
               </Link>
             )}
-            <span className="shrink-0 rounded-control bg-cyan/15 px-2 py-0.5 text-[11px] font-bold text-cyan uppercase">{t('watch:upcoming.badge')}</span>
+            <span className="shrink-0 rounded-control bg-cyan/15 px-2 py-0.5 text-caption font-bold text-cyan uppercase">{t('watch:upcoming.badge')}</span>
           </div>
           <h1 className="text-body-lg font-medium break-words text-foreground">{s.title}</h1>
           {meta && <p className="text-label-sm font-normal text-muted-foreground">{meta}</p>}

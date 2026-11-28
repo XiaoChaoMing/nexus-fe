@@ -54,7 +54,7 @@ function Cell({ setting, channel, emailVerified, onChange }: { setting: Notifica
         onCheckedChange={(value) => onChange({ type: setting.type, channel, value })}
         data-testid={`setting-${setting.type}-${channel}`}
       />
-      {locked && <span className="text-[11px] font-medium text-muted-foreground">{t('settings.required')}</span>}
+      {locked && <span className="text-caption font-medium text-muted-foreground">{t('settings.required')}</span>}
     </span>
   )
 }

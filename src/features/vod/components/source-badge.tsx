@@ -15,7 +15,7 @@ export function SourceBadge({ source, onImage = false, className }: { source: Vo
   return (
     <span
       className={cn(
-        'inline-flex w-fit items-center gap-1 rounded-control px-1.5 py-0.5 text-[11px] leading-4 font-bold tracking-wide uppercase',
+        'inline-flex w-fit items-center gap-1 rounded-control px-1.5 py-0.5 text-caption leading-4 font-bold tracking-wide uppercase',
         upload ? (onImage ? 'bg-cyan text-cyan-foreground' : 'bg-cyan/15 text-cyan-soft') : onImage ? 'bg-overlay text-white' : 'bg-secondary text-foreground',
         className,
       )}

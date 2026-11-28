@@ -14,10 +14,13 @@ export function CategoryCard({ category: c, className }: { category: Category; c
   return (
     <Link
       to={`/browse/${c.slug}`}
-      className={cn('group flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card outline-none hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring', className)}
+      viewTransition
+      className={cn('group motion-reveal flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card outline-none hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]', className)}
       data-testid="category-card"
     >
-      <Thumbnail src={c.posterUrl} className="aspect-[3/4] w-full" />
+      <span className="block overflow-hidden">
+        <Thumbnail src={c.posterUrl} className="aspect-[3/4] w-full transition-transform duration-(--duration-slow) ease-out group-hover:scale-[1.02]" />
+      </span>
       <span className="flex min-w-0 flex-col gap-0.75 p-3">
         <span className="truncate text-[15px] leading-5 font-semibold text-foreground group-hover:text-primary" title={c.name}>
           {c.name}

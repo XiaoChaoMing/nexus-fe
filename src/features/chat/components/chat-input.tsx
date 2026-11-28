@@ -78,7 +78,7 @@ function InlineNotice({ id, notice, now, onClose }: { id: string; notice: InputN
 
   return (
     <div id={id} role="status" className={cn('flex items-start gap-2 rounded-r-control border-l-2 bg-card py-2 pr-2 pl-2.5', wait ? 'border-warning' : 'border-destructive')} data-testid="chat-notice">
-      <Icon className={cn('mt-px size-4 shrink-0', wait ? 'text-warning' : 'text-destructive')} aria-hidden />
+      <Icon className={cn('mt-px size-4 shrink-0', wait ? 'text-warning' : 'text-destructive-text')} aria-hidden />
       <p className="min-w-0 flex-1 text-[12.5px] leading-4.5 text-foreground">{text}</p>
       <button type="button" onClick={onClose} aria-label={t('input.closeNotice')} className="grid size-5 shrink-0 place-items-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring max-md:size-8">
         <XIcon className="size-3.5" aria-hidden />
@@ -120,7 +120,7 @@ function MentionList({ id, people, active, large, onPick }: { id: string; people
 
   return (
     <div className="absolute inset-x-0 bottom-full z-20 mb-2 flex flex-col gap-0.5 rounded-lg border bg-popover p-1.5" data-testid="mention-suggest">
-      <p className="px-2 pt-0.5 text-[11px] font-semibold tracking-wide text-muted-foreground">{t('mention.title')}</p>
+      <p className="px-2 pt-0.5 text-caption font-semibold tracking-wide text-muted-foreground">{t('mention.title')}</p>
       <ul id={id} role="listbox" aria-label={t('mention.label')} className="flex flex-col gap-0.5">
         {people.map((c, i) => (
           <li
@@ -135,17 +135,17 @@ function MentionList({ id, people, active, large, onPick }: { id: string; people
             }}
             className={cn('flex cursor-pointer items-center gap-2 rounded-control px-2', large ? 'h-11' : 'h-9', i === active && 'bg-accent')}
           >
-            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-avatar text-[10px] font-semibold text-primary" aria-hidden>
+            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-avatar text-caption font-semibold text-primary" aria-hidden>
               {initials(c.displayName || c.username)}
             </span>
             <span className="truncate text-body-sm font-semibold" style={{ color: usernameColor(c.id) }}>
               {c.username}
             </span>
-            {i === active && <span className="ml-auto shrink-0 text-[11px] text-muted-foreground" aria-hidden>Enter ↵</span>}
+            {i === active && <span className="ml-auto shrink-0 text-caption text-muted-foreground" aria-hidden>Enter ↵</span>}
           </li>
         ))}
       </ul>
-      <p className="px-2 text-[11px] leading-4.5 text-muted-foreground" aria-hidden>
+      <p className="px-2 text-caption leading-4.5 text-muted-foreground" aria-hidden>
         {t('mention.hint')}
       </p>
     </div>
@@ -379,14 +379,14 @@ export function ChatInput({ room, channel, modeBar, leading, inTab = false }: In
               aria-activedescendant={open ? `${listId}-${Math.min(active, suggestions.length - 1)}` : undefined}
               rows={1}
               className={cn(
-                'field-sizing-content max-h-[5.25rem] min-w-0 flex-1 resize-none bg-transparent text-body-sm leading-4.5 text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:text-muted-foreground/50',
+                'field-sizing-content max-h-[5.25rem] min-w-0 flex-1 resize-none bg-transparent text-base leading-4.5 md:text-body-sm text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:text-muted-foreground/50',
                 inTab ? 'py-3.25' : 'py-1.75',
                 !enabled && 'pl-1',
               )}
               data-testid="chat-input"
             />
             {counter && enabled && (
-              <span className={cn('shrink-0 px-1 py-2.25 text-[11px] font-semibold tabular-nums', tooLong ? 'text-destructive' : 'text-warning')} aria-live="polite" data-testid="chat-counter">
+              <span className={cn('shrink-0 px-1 py-2.25 text-caption font-semibold tabular-nums', tooLong ? 'text-destructive-text' : 'text-warning')} aria-live="polite" data-testid="chat-counter">
                 {charCount(draft)}/{CHAT_LIMITS.maxChars}
               </span>
             )}

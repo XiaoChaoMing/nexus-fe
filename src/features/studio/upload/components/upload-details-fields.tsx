@@ -23,7 +23,7 @@ export function UploadDetailsFields({ values, onChange, errors }: { values: Uplo
           <label htmlFor={`${id}-title`} className="text-[13px] font-medium text-foreground">
             {t('upload.form.title')}
           </label>
-          <span className={cn('text-body-sm tabular-nums', errors.title ? 'text-destructive' : 'text-subtle-foreground')}>
+          <span className={cn('text-body-sm tabular-nums', errors.title ? 'text-destructive-text' : 'text-subtle-foreground')}>
             {titleLength}/{UPLOAD_TITLE_MAX}
           </span>
         </div>
@@ -38,7 +38,7 @@ export function UploadDetailsFields({ values, onChange, errors }: { values: Uplo
           data-testid="upload-title"
         />
         {errors.title && (
-          <p id={`${id}-title-err`} className="text-body-sm text-destructive">
+          <p id={`${id}-title-err`} className="text-body-sm text-destructive-text">
             {t('upload.form.titleError')}
           </p>
         )}
@@ -49,7 +49,7 @@ export function UploadDetailsFields({ values, onChange, errors }: { values: Uplo
           <label htmlFor={`${id}-desc`} className="text-[13px] font-medium text-foreground">
             {t('upload.form.description')}
           </label>
-          <span className={cn('text-body-sm tabular-nums', errors.description ? 'text-destructive' : 'text-subtle-foreground')}>
+          <span className={cn('text-body-sm tabular-nums', errors.description ? 'text-destructive-text' : 'text-subtle-foreground')}>
             {descriptionLength}/{UPLOAD_DESCRIPTION_MAX}
           </span>
         </div>
@@ -63,7 +63,7 @@ export function UploadDetailsFields({ values, onChange, errors }: { values: Uplo
           className={cn(field, 'resize-y py-2.5', errors.description && 'border-destructive')}
           data-testid="upload-description"
         />
-        {errors.description && <p className="text-body-sm text-destructive">{t('upload.form.descriptionError')}</p>}
+        {errors.description && <p className="text-body-sm text-destructive-text">{t('upload.form.descriptionError')}</p>}
       </div>
 
       <div className="flex flex-col gap-1.5">

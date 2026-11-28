@@ -71,7 +71,7 @@ function AmountStep({ flow }: { flow: TopupFlow }) {
             ₫
           </span>
         </div>
-        <p id={`${id}-hint`} role={showError ? 'alert' : undefined} className={cn('text-label-sm font-normal', showError ? 'text-destructive' : 'text-muted-foreground')}>
+        <p id={`${id}-hint`} role={showError ? 'alert' : undefined} className={cn('text-label-sm font-normal', showError ? 'text-destructive-text' : 'text-muted-foreground')}>
           {showError && flow.amountError === 'required'
             ? t('topup.errors.required')
             : t('topup.range', { min: formatVnd(TOPUP_MIN), max: formatVnd(TOPUP_MAX) })}

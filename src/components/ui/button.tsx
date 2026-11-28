@@ -6,10 +6,10 @@ import { Spinner } from '@/components/ui/spinner'
 
 /**
  * Obsidian Pulse buttons: 8px radius, weight 600, no glow or shadow. Hover changes fill or hairline only.
- * `live` is reserved for stream kill switches / moderation (crimson).
+ * `live` is reserved for stream kill switches / moderation (crimson). Pressing scales to 0.97 (motion tokens).
  */
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-label-md font-semibold whitespace-nowrap transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-label-md font-semibold whitespace-nowrap transition-[color,background-color,border-color,scale] duration-(--duration-fast) ease-out outline-none not-disabled:active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -17,8 +17,8 @@ const buttonVariants = cva(
         secondary: 'border border-border bg-secondary text-secondary-foreground hover:border-border-strong',
         outline: 'border border-border bg-transparent text-foreground hover:bg-accent',
         ghost: 'text-muted-foreground hover:bg-accent hover:text-foreground',
-        destructive: 'bg-destructive text-white hover:bg-destructive/90',
-        live: 'border border-live bg-transparent text-live hover:bg-live hover:text-white',
+        destructive: 'bg-destructive-fill text-white hover:bg-destructive-fill/90',
+        live: 'border border-live bg-transparent text-live-text hover:bg-live-fill hover:text-white',
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {

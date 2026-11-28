@@ -10,21 +10,21 @@ export function StreamStatusBadge({ status, className }: { status: StreamStatus;
 
   if (status === 'LIVE') {
     return (
-      <Badge variant="live" className={cn('px-2 py-0.75 text-[11px] tracking-wide', className)}>
+      <Badge variant="live" className={cn('px-2 py-0.75 text-caption tracking-wide', className)}>
         {t('status.onAir')}
       </Badge>
     )
   }
   if (status === 'INTERRUPTED') {
     return (
-      <Badge variant="warning" className={cn('px-2 py-0.75 text-[11px]', className)}>
+      <Badge variant="warning" className={cn('px-2 py-0.75 text-caption', className)}>
         {t('status.interrupted')}
       </Badge>
     )
   }
 
   return (
-    <Badge variant="secondary" className={cn('px-2 py-0.75 text-[11px]', className)}>
+    <Badge variant="secondary" className={cn('px-2 py-0.75 text-caption', className)}>
       {t('status.ended')}
     </Badge>
   )
@@ -54,7 +54,7 @@ export function StreamTags({ language, tags = [], mature, max, className }: Stre
 
   return (
     <div className={cn('flex min-w-0 flex-wrap items-center gap-1.5', className)}>
-      {mature && <span className="rounded-control border border-warning px-1.5 py-px text-[11px] font-bold text-warning">{t('status.mature')}</span>}
+      {mature && <span className="rounded-control border border-warning px-1.5 py-px text-caption font-bold text-warning">{t('status.mature')}</span>}
       {shown.map((c, i) => (
         <TagChip key={`${c}-${i}`}>{c}</TagChip>
       ))}

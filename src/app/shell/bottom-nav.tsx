@@ -57,9 +57,10 @@ export function BottomNav() {
           <NavLink
             key={item.to}
             to={item.to}
+            viewTransition
             end={item.to === '/'}
             onClick={onClick(item)}
-            className="flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] leading-4 font-medium text-muted-foreground aria-[current=page]:font-semibold aria-[current=page]:text-primary"
+            className="flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-caption leading-4 font-medium text-muted-foreground aria-[current=page]:font-semibold aria-[current=page]:text-primary"
           >
             <Icon className="size-6" aria-hidden />
             {t(item.label)}

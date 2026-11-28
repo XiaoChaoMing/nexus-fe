@@ -71,7 +71,7 @@ export function TimeoutCustomPopover({ user, anchor, onClose }: { user: ModTarge
             </select>
           </div>
           {error && (
-            <p id={`${id}-err`} className="flex items-center gap-1.5 text-label-sm font-normal text-destructive" role="alert">
+            <p id={`${id}-err`} className="flex items-center gap-1.5 text-label-sm font-normal text-destructive-text" role="alert">
               <CircleAlertIcon className="size-3.5" aria-hidden />
               {t(error === 'max' ? 'timeout.max' : 'timeout.min')}
             </p>

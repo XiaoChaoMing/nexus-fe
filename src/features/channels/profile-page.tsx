@@ -130,7 +130,7 @@ function ChannelHeader({ profile: p }: { profile: ChannelProfileFull }) {
               {p.displayName || p.handle}
             </h1>
             {p.verified && <BadgeCheckIcon className="size-5 shrink-0 text-primary md:size-5.5" aria-label={t('channel:profile.verified')} />}
-            {live && <span className="inline-flex items-center gap-1.5 rounded-control bg-live px-2 py-0.75 text-[11px] font-bold text-white uppercase">{t('common:status.onAir')}</span>}
+            {live && <span className="inline-flex items-center gap-1.5 rounded-control bg-live-fill px-2 py-0.75 text-caption font-bold text-white uppercase">{t('common:status.onAir')}</span>}
           </div>
           <p className="text-body-md text-muted-foreground" data-testid="channel-meta">
             @{p.handle} · {t('channel:profile.followerCount', { value: formatNumber(p.followerCount) })}
@@ -206,7 +206,7 @@ function HomeTab({ profile: p, setTab }: { profile: ChannelProfileFull; setTab: 
         <section className="grid gap-4 rounded-panel border bg-surface p-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:p-4" data-testid="profile-live-block">
           <Link to={`/live/${s.id}`} className="relative block aspect-video overflow-hidden rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-ring">
             <Thumbnail src={thumbSrc(liveThumbnail(s.id), now)} className="size-full" eager />
-            <span className="absolute top-2 left-2 rounded-control bg-live px-2 py-0.75 text-[11px] font-bold text-white uppercase">{t('common:status.onAir')}</span>
+            <span className="absolute top-2 left-2 rounded-control bg-live-fill px-2 py-0.75 text-caption font-bold text-white uppercase">{t('common:status.onAir')}</span>
             <span className="absolute inset-0 grid place-items-center bg-black/20" aria-hidden>
               <PlayIcon className="size-12 fill-white text-white" />
             </span>
@@ -243,7 +243,7 @@ function HomeTab({ profile: p, setTab }: { profile: ChannelProfileFull; setTab: 
           </div>
           {latest && (
             <div className="flex min-w-0 flex-col justify-center gap-2">
-              <span className="text-[11px] font-semibold tracking-[0.8px] text-subtle-foreground uppercase">{t('channel:profile.lastBroadcast')}</span>
+              <span className="text-caption font-semibold tracking-[0.8px] text-subtle-foreground uppercase">{t('channel:profile.lastBroadcast')}</span>
               <h2 className="text-body-lg font-semibold break-words text-foreground">{latest.title}</h2>
               <p className="text-body-sm text-muted-foreground">{formatDuration(latest.durationSec)}</p>
               <Button asChild variant="secondary" className="w-fit max-md:h-11 max-md:w-full">

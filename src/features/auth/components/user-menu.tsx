@@ -28,7 +28,7 @@ function ModeratedChannels() {
 
   return (
     <>
-      <DropdownMenuLabel className="px-2.5 pt-1.5 pb-0.5 text-[11px] font-semibold tracking-wide text-subtle-foreground uppercase">{t('modPage.menuSection')}</DropdownMenuLabel>
+      <DropdownMenuLabel className="px-2.5 pt-1.5 pb-0.5 text-caption font-semibold tracking-wide text-subtle-foreground uppercase">{t('modPage.menuSection')}</DropdownMenuLabel>
       {mods.map((m) => (
         <DropdownMenuItem key={m.channel.id} asChild className="h-12 gap-2.5">
           <Link to={`/moderation/${encodeURIComponent(m.channel.handle)}`} data-testid="moderated-channel">

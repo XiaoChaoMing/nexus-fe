@@ -114,7 +114,7 @@ function RenameField({ vod, onDone, onSave }: { vod: StudioVod; onDone: () => vo
           {t('content.renameSave')}
         </Button>
       </div>
-      {invalid && <span className="text-label-sm font-normal text-destructive">{t('content.renameError')}</span>}
+      {invalid && <span className="text-label-sm font-normal text-destructive-text">{t('content.renameError')}</span>}
     </div>
   )
 }
@@ -159,7 +159,7 @@ function VodActions({ vod, actions }: { vod: StudioVod; actions: RowActions }) {
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={actions.onDelete} className="text-destructive focus:text-destructive">
+        <DropdownMenuItem onSelect={actions.onDelete} className="text-destructive-text focus:text-destructive-text">
           {t('content.actions.delete')}
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -174,7 +174,7 @@ function RowThumb({ vod }: { vod: StudioVod }) {
   return (
     <span className="relative shrink-0">
       <Thumbnail src={vod.thumbnailUrl} className={cn('h-14 w-24 overflow-hidden rounded-control', vod.status === 'EXPIRED' && 'opacity-50')} />
-      <span className="absolute right-1 bottom-1 rounded-xs bg-overlay px-1 text-[10px] font-semibold text-white tabular-nums">{formatDuration(vod.durationSec)}</span>
+      <span className="absolute right-1 bottom-1 rounded-xs bg-overlay px-1 text-caption font-semibold text-white tabular-nums">{formatDuration(vod.durationSec)}</span>
     </span>
   )
 }
@@ -277,7 +277,7 @@ function LocalUploadRow({ item }: { item: UploadItem }) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48 bg-surface">
-        <DropdownMenuItem onSelect={() => setConfirm(true)} className="text-destructive focus:text-destructive">
+        <DropdownMenuItem onSelect={() => setConfirm(true)} className="text-destructive-text focus:text-destructive-text">
           {t('content.actions.cancelUpload')}
         </DropdownMenuItem>
       </DropdownMenuContent>

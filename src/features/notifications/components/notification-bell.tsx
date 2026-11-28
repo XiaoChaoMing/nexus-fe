@@ -21,7 +21,7 @@ function BellIconWithCount({ count, error }: { count: number; error: boolean }) 
       <BellIcon className="size-5.5" aria-hidden />
       {badge && (
         <span
-          className="absolute top-0.5 right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-live px-1.25 text-[11px] leading-none font-semibold text-white tabular-nums outline-2 outline-surface"
+          className="absolute top-0.5 right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-live-fill px-1.25 text-caption leading-none font-semibold text-white tabular-nums outline-2 outline-surface"
           aria-hidden
           data-testid="bell-count"
         >

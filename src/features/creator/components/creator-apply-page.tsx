@@ -205,7 +205,7 @@ function ApplicationFormCard({ previous }: { previous: CreatorApplication | null
     <Card testId="creator-form">
       {rejected && (
         <div role="alert" className="flex gap-3 rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-body-sm" data-testid="creator-rejected">
-          <XCircleIcon className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
+          <XCircleIcon className="mt-0.5 size-4 shrink-0 text-destructive-text" aria-hidden />
           <div className="flex flex-col gap-1">
             <span className="font-semibold">{t('rejected.title')}</span>
             {previous.rejectReason && <span className="text-muted-foreground">{t('rejected.reason', { reason: previous.rejectReason })}</span>}
@@ -230,7 +230,7 @@ function ApplicationFormCard({ previous }: { previous: CreatorApplication | null
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={noteId}>{t('form.note')}</Label>
           <Textarea id={noteId} rows={3} maxLength={NOTE_MAX} aria-invalid={errors.note ? true : undefined} {...register('note')} />
-          {errors.note && <p className="text-label-sm text-destructive">{msg(errors.note.message)}</p>}
+          {errors.note && <p className="text-label-sm text-destructive-text">{msg(errors.note.message)}</p>}
         </div>
         <Controller
           control={control}

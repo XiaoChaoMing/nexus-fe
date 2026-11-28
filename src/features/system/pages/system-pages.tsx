@@ -11,7 +11,7 @@ import { useAuthStore } from '@/features/auth/stores/auth-store'
 function SystemScreen({ code, icon, title, body, children, testId }: { code?: string; icon?: ReactNode; title: string; body: string; children?: ReactNode; testId: string }) {
   return (
     <section className="grid place-items-center px-4 py-20 text-center" data-testid={testId}>
-      <div className="flex max-w-md flex-col items-center gap-3">
+      <div className="motion-presence flex max-w-md flex-col items-center gap-3">
         {icon}
         {code && <p className="font-heading text-[56px] leading-none font-bold text-primary">{code}</p>}
         <h1 className="font-heading text-headline-md">{title}</h1>
@@ -103,7 +103,7 @@ export function AccountLockedPage() {
 
   return (
     <section className="grid place-items-center px-4 py-20 max-md:py-10" data-testid="account-locked-page">
-      <div className="flex w-full max-w-130 flex-col items-center gap-4 rounded-xl border bg-surface p-8 max-md:p-6">
+      <div className="motion-presence flex w-full max-w-130 flex-col items-center gap-4 rounded-xl border bg-surface p-8 max-md:p-6">
         <LockedNotice until={params.get('until')} />
         <Button asChild variant="secondary" className="font-medium max-md:h-12 max-md:w-full">
           <Link to="/">

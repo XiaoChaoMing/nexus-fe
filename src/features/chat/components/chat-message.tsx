@@ -124,7 +124,7 @@ function MessageLine({ message, delivery, clientMsgId, blockedReason, myId, myUs
         <div className="flex min-w-0 items-center gap-1.25">
           {time && (
             // §8 #5 (Q8): the time only on hover / long press, never inline by default.
-            <time dateTime={message.createdAt} className={cn('shrink-0 text-[11px] text-muted-foreground tabular-nums', press.shown ? 'inline' : 'hidden group-hover/line:inline')}>
+            <time dateTime={message.createdAt} className={cn('shrink-0 text-caption text-muted-foreground tabular-nums', press.shown ? 'inline' : 'hidden group-hover/line:inline')}>
               {time}
             </time>
           )}
@@ -159,13 +159,13 @@ function MessageLine({ message, delivery, clientMsgId, blockedReason, myId, myUs
         {delivery === 'PENDING' && <span className="sr-only">{t('pending')}</span>}
         {blocked && (
           <p className="flex items-center gap-1.5 pt-0.5 text-label-sm font-normal text-muted-foreground" data-testid="chat-blocked">
-            <BanIcon className="size-3.5 text-destructive" aria-hidden />
+            <BanIcon className="size-3.5 text-destructive-text" aria-hidden />
             {t(blockedReason === 'LINK' ? 'blocked.LINK' : 'blocked.TERM')}
           </p>
         )}
         {failed && clientMsgId && (
           <div className="flex items-center gap-1.5 pt-0.5">
-            <CircleAlertIcon className="size-3.5 text-destructive" aria-hidden />
+            <CircleAlertIcon className="size-3.5 text-destructive-text" aria-hidden />
             <span className="text-label-sm font-normal text-muted-foreground">{t('failed')}</span>
             <button
               type="button"

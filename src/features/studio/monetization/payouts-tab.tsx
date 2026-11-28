@@ -154,7 +154,7 @@ function PayoutForm({ summary, disabled }: { summary: Summary; disabled: boolean
           </Button>
         </div>
         {shown('amount') ? (
-          <p role="alert" className="flex items-center gap-1 text-label-sm text-destructive">
+          <p role="alert" className="flex items-center gap-1 text-label-sm text-destructive-text">
             <CircleAlertIcon className="size-3.5" aria-hidden />
             {shown('amount')}
           </p>
@@ -184,7 +184,7 @@ function PayoutForm({ summary, disabled }: { summary: Summary; disabled: boolean
           ))}
         </select>
         {shown('bankCode') && (
-          <p role="alert" className="flex items-center gap-1 text-label-sm text-destructive">
+          <p role="alert" className="flex items-center gap-1 text-label-sm text-destructive-text">
             <CircleAlertIcon className="size-3.5" aria-hidden />
             {shown('bankCode')}
           </p>
@@ -385,7 +385,7 @@ export function PayoutsTab({ suspended }: { suspended: boolean }) {
         ) : retry && retryingId !== retry.id ? (
           <div className="flex flex-col gap-2 rounded-lg bg-destructive/10 p-4" role="status" data-testid="payout-retry">
             <span className="flex items-center gap-2 text-body-md font-semibold text-foreground">
-              <CircleAlertIcon className="size-4.5 text-destructive" aria-hidden />
+              <CircleAlertIcon className="size-4.5 text-destructive-text" aria-hidden />
               {t(retry.status === 'FAILED' ? 'monetization.payouts.failedTitle' : 'monetization.payouts.rejectedTitle')}
             </span>
             <span className="text-body-md text-foreground tabular-nums">
@@ -402,7 +402,7 @@ export function PayoutsTab({ suspended }: { suspended: boolean }) {
           <>
             <p className="flex items-baseline gap-2 text-body-md text-muted-foreground">
               {t('monetization.payouts.available')}
-              <Vnd value={s.available.amount} className={cn('font-heading text-headline-sm font-bold', s.available.amount < 0 ? 'text-destructive' : 'text-foreground')} />
+              <Vnd value={s.available.amount} className={cn('font-heading text-headline-sm font-bold', s.available.amount < 0 ? 'text-destructive-text' : 'text-foreground')} />
             </p>
             {state === 'insufficient' && (
               <p className="flex items-start gap-2 rounded-lg bg-cyan/15 px-3 py-2.5 text-body-md text-foreground" role="status" data-testid="payout-insufficient">

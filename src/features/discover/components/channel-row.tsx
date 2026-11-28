@@ -28,7 +28,7 @@ export function ChannelRow({ channel, meta, sub, live = false, large = false, ac
   const name = channel.displayName || channel.handle
 
   return (
-    <div className={cn('relative flex min-w-0 items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-accent', className)} data-testid="channel-row">
+    <div className={cn('motion-reveal relative flex min-w-0 items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-accent', className)} data-testid="channel-row">
       <Avatar size={large ? 'xl' : 'lg'} live={live} className={cn(!live && 'opacity-100', !live && sub && 'opacity-60')}>
         {channel.avatarUrl && <AvatarImage src={channel.avatarUrl} alt="" className="object-cover" />}
         <AvatarFallback aria-hidden>{channelInitials(channel)}</AvatarFallback>
@@ -39,7 +39,7 @@ export function ChannelRow({ channel, meta, sub, live = false, large = false, ac
             {name}
           </Link>
           {channel.verified && <BadgeCheckIcon className="size-4 shrink-0 text-primary" aria-label={t('channel:profile.verified')} />}
-          {live && <span className="inline-flex shrink-0 items-center gap-1 rounded-control bg-live px-2 py-0.5 text-[10px] font-bold text-white uppercase">{t('common:status.liveShort')}</span>}
+          {live && <span className="inline-flex shrink-0 items-center gap-1 rounded-control bg-live-fill px-2 py-0.5 text-caption font-bold text-white uppercase">{t('common:status.liveShort')}</span>}
         </span>
         {meta && <span className="truncate text-body-sm text-muted-foreground">{meta}</span>}
         {sub && <span className={cn('truncate text-[12.5px]', live ? 'text-foreground' : 'text-muted-foreground')}>{sub}</span>}

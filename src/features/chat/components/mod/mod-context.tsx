@@ -41,7 +41,7 @@ function BanDialog({ user, onClose, mod }: { user: ModTarget | null; onClose: ()
     <AlertDialog open={user !== null} onOpenChange={(o) => !o && close()}>
       <AlertDialogContent className="gap-4 bg-surface sm:max-w-110" data-testid="ban-dialog">
         <AlertDialogHeader className="flex-row items-center gap-3 text-left">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-destructive/15 text-destructive" aria-hidden>
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-destructive/15 text-destructive-text" aria-hidden>
             <BanIcon className="size-5" />
           </span>
           <AlertDialogTitle className="text-lg leading-6.25">{t('ban.title', { username: user?.username ?? '' })}</AlertDialogTitle>

@@ -36,8 +36,8 @@ function ItemContent({ action, label, danger }: { action: MessageAction; label: 
 
   return (
     <>
-      <Icon className={cn('size-4.5', danger && 'text-destructive')} aria-hidden />
-      <span className={cn('flex-1 text-[13px] font-medium', danger ? 'text-destructive' : 'text-foreground')}>{label}</span>
+      <Icon className={cn('size-4.5', danger && 'text-destructive-text')} aria-hidden />
+      <span className={cn('flex-1 text-[13px] font-medium', danger ? 'text-destructive-text' : 'text-foreground')}>{label}</span>
     </>
   )
 }

@@ -19,7 +19,7 @@ export function LockedNotice({ until, onRetry }: LockedNoticeProps) {
 
   return (
     <div role="alert" data-testid="account-locked" className="flex flex-col items-center gap-4 text-center">
-      <span className="grid size-14 place-items-center rounded-full bg-destructive/15 text-destructive" aria-hidden>
+      <span className="grid size-14 place-items-center rounded-full bg-destructive/15 text-destructive-text" aria-hidden>
         <LockIcon className="size-7" />
       </span>
       <h2 className="text-headline-md leading-6.75 font-bold text-foreground">{valid ? t('locked.titleUntil', { time: lockedUntilText(until) }) : t('locked.titleAdmin')}</h2>

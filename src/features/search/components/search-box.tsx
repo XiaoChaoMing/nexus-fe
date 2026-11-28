@@ -103,7 +103,7 @@ function ResultItem({ item, query }: { item: SearchItem; query: string }) {
 function GroupTitle({ children, action }: { children: string; action?: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between px-3 pt-2.5 pb-1.5">
-      <span className="text-[11px] font-semibold tracking-[0.8px] text-muted-foreground uppercase">{children}</span>
+      <span className="text-caption font-semibold tracking-[0.8px] text-muted-foreground uppercase">{children}</span>
       {action}
     </div>
   )
@@ -364,7 +364,7 @@ export function SearchBox({ variant, onClose, initialQuery = '' }: Props) {
             <div {...optionProps({ kind: 'all', key: 'all' }, i)} data-testid="search-see-all">
               <SearchIcon className="size-4.5 shrink-0 text-muted-foreground" aria-hidden />
               <span className="flex-1 truncate text-body-md text-foreground">{t('search:seeAllFor', { query: typed ?? '' })}</span>
-              <Kbd className="h-5 border bg-background px-1.5 text-[11px]">
+              <Kbd className="h-5 border bg-background px-1.5 text-caption">
                 <CornerDownLeftIcon />
               </Kbd>
             </div>
@@ -417,7 +417,7 @@ export function SearchBox({ variant, onClose, initialQuery = '' }: Props) {
         )}
         {variant === 'palette' && (
           <button type="button" onClick={onClose} className="hidden md:block" aria-label={t('search:close')}>
-            <Kbd className="h-5 border bg-background px-1.5 text-[11px] text-muted-foreground">Esc</Kbd>
+            <Kbd className="h-5 border bg-background px-1.5 text-caption text-muted-foreground">Esc</Kbd>
           </button>
         )}
       </div>

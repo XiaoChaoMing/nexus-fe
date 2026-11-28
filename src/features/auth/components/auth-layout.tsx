@@ -25,7 +25,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
           </span>
           {t('brand')}
         </Link>
-        <section className="rounded-panel border border-border bg-card p-6 sm:p-8">
+        <section className="motion-presence rounded-panel border border-border bg-card p-6 sm:p-8">
           <h1 className="text-2xl font-semibold text-foreground">{title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
           <div className="mt-6">{children}</div>

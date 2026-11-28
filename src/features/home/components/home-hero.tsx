@@ -1,6 +1,8 @@
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { PlayIcon } from 'lucide-react'
+import { MEDIA_TRANSITION, nameMediaFrame } from '@/components/motion/media-transition'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ChannelAvatar } from '@/features/channels/components/channel-avatar'
@@ -27,6 +29,8 @@ export function HomeHero({ stream: s, now }: { stream: Stream; now: number }) {
   const { t } = useTranslation(['home', 'common'])
   const name = channelName(s.channel)
   const watchPath = `/live/${s.id}`
+  const picture = useRef<HTMLDivElement>(null)
+  const toPlayer = (e: React.MouseEvent) => nameMediaFrame(e, picture.current, s.id)
 
   return (
     <section
@@ -34,7 +38,7 @@ export function HomeHero({ stream: s, now }: { stream: Stream; now: number }) {
       data-testid="home-hero"
       className="relative overflow-hidden rounded-panel border bg-surface md:flex md:h-100 md:flex-col md:justify-between md:p-5 xl:h-120 xl:p-7"
     >
-      <div className="relative h-48 md:absolute md:inset-0 md:h-auto">
+      <div ref={picture} style={MEDIA_TRANSITION} className="relative h-48 md:absolute md:inset-0 md:h-auto">
         <Thumbnail src={thumbSrc(s.thumbnailUrl, now)} className="size-full" eager />
         <div className="absolute inset-0 hidden bg-linear-to-r from-background/95 via-background/60 to-background/0 md:block" aria-hidden />
         <div className="absolute inset-0 hidden bg-linear-to-t from-background/90 via-background/0 to-background/0 md:block" aria-hidden />
@@ -45,7 +49,7 @@ export function HomeHero({ stream: s, now }: { stream: Stream; now: number }) {
       </div>
 
       <div className="relative hidden justify-end gap-2 md:flex">
-        <span className="inline-flex items-center gap-2 rounded-lg border bg-overlay px-3 py-1.75 text-label-sm font-bold tracking-wide text-live">
+        <span className="inline-flex items-center gap-2 rounded-lg border bg-overlay px-3 py-1.75 text-label-sm font-bold tracking-wide text-live-text">
           <span className="size-1.75 rounded-full bg-live" aria-hidden />
           {s.status === 'LIVE' ? t('home:hero.liveNow') : t('common:status.interrupted')}
         </span>
@@ -54,7 +58,7 @@ export function HomeHero({ stream: s, now }: { stream: Stream; now: number }) {
 
       <div className="relative flex flex-col gap-3 p-4 md:max-w-180 md:gap-4 md:p-0">
         <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
-          <span className="rounded-control bg-primary px-2 py-0.75 text-[11px] font-bold tracking-wide text-primary-foreground uppercase">{t('home:hero.featured')}</span>
+          <span className="rounded-control bg-primary px-2 py-0.75 text-caption font-bold tracking-wide text-primary-foreground uppercase">{t('home:hero.featured')}</span>
           {s.language && <HeroChip>{languageName(s.language)}</HeroChip>}
           {s.tags.slice(0, 3).map((tag) => (
             <HeroChip key={tag}>{tag}</HeroChip>
@@ -62,7 +66,7 @@ export function HomeHero({ stream: s, now }: { stream: Stream; now: number }) {
           {s.isMature && <HeroChip>{t('common:status.mature')}</HeroChip>}
         </div>
         <h2 id="hero-title" className="line-clamp-3 font-heading text-2xl md:line-clamp-2 leading-8 font-bold tracking-tight text-foreground md:text-[34px] md:leading-[41px] md:tracking-[-0.8px]">
-          <Link to={watchPath} className="outline-none hover:text-primary focus-visible:underline">
+          <Link to={watchPath} viewTransition onClick={toPlayer} className="outline-none hover:text-primary focus-visible:underline">
             {s.title}
           </Link>
         </h2>
@@ -79,7 +83,7 @@ export function HomeHero({ stream: s, now }: { stream: Stream; now: number }) {
         )}
         <div className="flex items-center gap-2.5 pt-1.5">
           <Button asChild className="h-12 flex-1 md:h-11.5 md:flex-none md:px-6">
-            <Link to={watchPath} data-testid="hero-watch">
+            <Link to={watchPath} viewTransition onClick={toPlayer} data-testid="hero-watch">
               <PlayIcon className="fill-current" />
               {t('home:hero.watch')}
             </Link>

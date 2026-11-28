@@ -37,7 +37,7 @@ export function Panel({ id, title, subtitle, icon: Icon, aside, className, child
 type PillTone = 'live' | 'success' | 'warning' | 'neutral'
 
 const PILL_TONES: Record<PillTone, { box: string; dot: string }> = {
-  live: { box: 'bg-live/15 text-live', dot: 'bg-live' },
+  live: { box: 'bg-live/15 text-live-text', dot: 'bg-live' },
   success: { box: 'bg-success/15 text-success', dot: 'bg-success' },
   warning: { box: 'bg-warning/15 text-warning', dot: 'bg-warning' },
   neutral: { box: 'bg-card text-muted-foreground', dot: 'bg-subtle-foreground' },

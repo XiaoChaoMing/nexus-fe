@@ -41,7 +41,8 @@ function CheckoutScreen({ channel, ownerId, step, tier }: { channel: ChannelRef;
           <Stepper flow={flow} compact />
         </div>
       )}
-      <div className="flex-1 px-4 pt-4 pb-6 md:px-0">
+      {/* Keyed by step: the new step fades in instead of swapping in place. */}
+      <div key={flow.step} className="motion-presence flex-1 px-4 pt-4 pb-6 md:px-0">
         <StepBody flow={flow} stacked />
       </div>
       {flow.primary && (

@@ -74,7 +74,7 @@ export function TagInput({ label, value, onChange, hint, error }: TagInputProps)
           className="h-7 min-w-24 flex-1 bg-transparent px-1 text-body-sm text-foreground outline-none placeholder:text-subtle-foreground"
         />
       </div>
-      <p id={`${id}-hint`} className={cn('text-body-sm', error ? 'text-destructive' : 'text-subtle-foreground')}>
+      <p id={`${id}-hint`} className={cn('text-body-sm', error ? 'text-destructive-text' : 'text-subtle-foreground')}>
         {error ?? hint}
       </p>
     </div>

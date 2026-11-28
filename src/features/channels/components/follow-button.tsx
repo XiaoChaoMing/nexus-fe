@@ -156,7 +156,7 @@ export function FollowButton({ channel, seed, owner, size = 'default', block = f
               <LevelOption key={l} level={l} current={state.notifyLevel} onSelect={() => select(l)} />
             ))}
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={askUnfollow} className="p-2.5 font-medium text-destructive focus:text-destructive">
+            <DropdownMenuItem onSelect={askUnfollow} className="p-2.5 font-medium text-destructive-text focus:text-destructive-text">
               {t('follow.unfollow')}
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -174,7 +174,7 @@ export function FollowButton({ channel, seed, owner, size = 'default', block = f
                   <LevelOption key={l} level={l} current={state.notifyLevel} onSelect={() => select(l)} sheet />
                 ))}
                 <div className="my-1 h-px bg-border" />
-                <button type="button" role="menuitem" onClick={askUnfollow} className="min-h-11 rounded-control p-2.5 text-left text-body-md font-medium text-destructive hover:bg-accent">
+                <button type="button" role="menuitem" onClick={askUnfollow} className="min-h-11 rounded-control p-2.5 text-left text-body-md font-medium text-destructive-text hover:bg-accent">
                   {t('follow.unfollow')}
                 </button>
               </div>

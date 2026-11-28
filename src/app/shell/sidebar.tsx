@@ -44,6 +44,7 @@ function SidebarLink({ item, collapsed }: { item: NavItem; collapsed: boolean })
     <WithTooltip collapsed={collapsed} label={label}>
       <NavLink
         to={item.to}
+        viewTransition
         end={item.to === '/'}
         aria-label={collapsed ? label : undefined}
         onClick={(e) => {
@@ -77,7 +78,7 @@ function GroupLabel({ id, collapsed, children }: { id: string; collapsed: boolea
   }
 
   return (
-    <h2 id={id} className="px-2 pt-3.5 pb-1.5 text-[11px] font-semibold tracking-[0.8px] text-subtle-foreground uppercase">
+    <h2 id={id} className="px-2 pt-3.5 pb-1.5 text-caption font-semibold tracking-[0.8px] text-subtle-foreground uppercase">
       {children}
     </h2>
   )
@@ -103,6 +104,7 @@ function ChannelItem({ to, channel, live, line, viewers, collapsed, tooltip }: C
       <WithTooltip collapsed={collapsed} label={tooltip}>
         <Link
           to={to}
+          viewTransition
           aria-label={collapsed ? tooltip : undefined}
           className={cn('flex items-center gap-2.5 rounded-lg p-2 hover:bg-accent', collapsed && 'mx-auto h-11 w-12 justify-center p-0')}
           data-testid={live ? 'sidebar-channel-live' : 'sidebar-channel-offline'}
@@ -118,7 +120,7 @@ function ChannelItem({ to, channel, live, line, viewers, collapsed, tooltip }: C
                 {line && <span className={cn('truncate text-label-sm font-normal', live ? 'text-subtle-foreground' : 'text-muted-foreground')}>{line}</span>}
               </span>
               {live && viewers !== null && (
-                <span className="flex shrink-0 items-center gap-1 text-label-sm font-medium text-live tabular-nums">
+                <span className="flex shrink-0 items-center gap-1 text-label-sm font-medium text-live-text tabular-nums">
                   <span className="size-1.5 rounded-full bg-live" aria-hidden />
                   {compactCount(viewers)}
                 </span>

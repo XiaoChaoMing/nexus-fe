@@ -53,7 +53,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} role="alert" className="flex items-center gap-1 text-label-sm text-destructive">
+        <p id={`${id}-error`} role="alert" className="flex items-center gap-1 text-label-sm text-destructive-text">
           <CircleAlertIcon className="size-3.5" aria-hidden />
           {error}
         </p>

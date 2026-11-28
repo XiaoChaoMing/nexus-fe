@@ -86,7 +86,7 @@ export function UploadDropzone({ onFiles, problem = null, locked = false, busy =
         </label>
       </div>
       {problem && (
-        <p role="alert" className="text-body-sm text-destructive" data-testid="upload-problem">
+        <p role="alert" className="text-body-sm text-destructive-text" data-testid="upload-problem">
           {problem}
         </p>
       )}

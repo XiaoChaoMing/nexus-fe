@@ -135,7 +135,7 @@ function ImageField({ kind, current, label, hint }: { kind: ImageKind; current: 
       </div>
       <p className="text-body-sm text-subtle-foreground">{hint}</p>
       {error && (
-        <p role="alert" className="text-body-sm text-destructive">
+        <p role="alert" className="text-body-sm text-destructive-text">
           {error}
         </p>
       )}
@@ -249,7 +249,7 @@ function ChannelForm({ channel }: { channel: StudioChannel }) {
   const field = 'h-10 w-full rounded-lg border border-transparent bg-background px-3 text-[13px] outline-none focus:border-primary aria-[invalid=true]:border-destructive max-md:h-11'
   const err = (id: string, text: string | undefined) =>
     text ? (
-      <p id={`${id}-err`} className="text-body-sm text-destructive">
+      <p id={`${id}-err`} className="text-body-sm text-destructive-text">
         {text}
       </p>
     ) : null
@@ -311,7 +311,7 @@ function ChannelForm({ channel }: { channel: StudioChannel }) {
             <label htmlFor={ids.bio} className="text-[13px] font-medium">
               {t('studio:channelSettings.bio')}
             </label>
-            <span className={cn('text-body-sm tabular-nums', [...form.bio].length > BIO_MAX ? 'text-destructive' : 'text-subtle-foreground')}>
+            <span className={cn('text-body-sm tabular-nums', [...form.bio].length > BIO_MAX ? 'text-destructive-text' : 'text-subtle-foreground')}>
               {[...form.bio].length}/{BIO_MAX}
             </span>
           </div>
@@ -350,7 +350,7 @@ function ChannelForm({ channel }: { channel: StudioChannel }) {
               </Button>
             </div>
           ))}
-          {errors.socialLinks && <p className="text-body-sm text-destructive">{errors.socialLinks}</p>}
+          {errors.socialLinks && <p className="text-body-sm text-destructive-text">{errors.socialLinks}</p>}
           <div className="flex items-center gap-3">
             <Button type="button" variant="secondary" size="sm" disabled={form.socialLinks.length >= LINKS_MAX} onClick={() => set('socialLinks', [...form.socialLinks, { type: 'WEBSITE', url: '' }])}>
               <PlusIcon />

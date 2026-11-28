@@ -55,7 +55,7 @@ function IconBox({ icon: Icon, tone }: { icon: LucideIcon; tone: 'primary' | 'cy
         'grid size-10 place-items-center rounded-lg',
         tone === 'primary' && 'bg-primary/12 text-primary',
         tone === 'cyan' && 'bg-cyan/15 text-cyan-soft',
-        tone === 'danger' && 'bg-destructive/15 text-destructive',
+        tone === 'danger' && 'bg-destructive/15 text-destructive-text',
         tone === 'warning' && 'bg-warning/15 text-warning',
         tone === 'neutral' && 'bg-card text-muted-foreground',
       )}

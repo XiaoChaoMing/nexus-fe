@@ -144,7 +144,7 @@ function AllTab() {
     <div className="flex flex-col gap-6" data-testid="following-all">
       {live.length > 0 && (
         <section aria-labelledby="following-live-group" className="flex flex-col gap-1">
-          <h2 id="following-live-group" className="px-3 text-[11px] font-semibold tracking-[0.8px] text-subtle-foreground uppercase">
+          <h2 id="following-live-group" className="px-3 text-caption font-semibold tracking-[0.8px] text-subtle-foreground uppercase">
             {t('following.liveGroup', { count: live.length })}
           </h2>
           {live.map((f) => (
@@ -154,7 +154,7 @@ function AllTab() {
       )}
       {offline.length > 0 && (
         <section aria-labelledby="following-offline-group" className="flex flex-col gap-1">
-          <h2 id="following-offline-group" className="px-3 text-[11px] font-semibold tracking-[0.8px] text-subtle-foreground uppercase">
+          <h2 id="following-offline-group" className="px-3 text-caption font-semibold tracking-[0.8px] text-subtle-foreground uppercase">
             {t('following.offlineGroup', { count: offline.length })}
           </h2>
           {offline.map((f) => (

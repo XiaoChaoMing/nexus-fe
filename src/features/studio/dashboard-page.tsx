@@ -13,6 +13,7 @@ import { NotCreatorYet } from '@/features/studio/components/not-creator'
 import { useChannelStats, useDashboard, useSchedules } from '@/features/studio/hooks/use-studio-data'
 import { StudioPageHeader } from '@/features/studio/studio-layout'
 import { feePercent } from '@/features/billing/lib/money'
+import { CountUp } from '@/components/motion/count-up'
 import { MoneyTile } from '@/features/studio/monetization/overview-tab'
 import { useMonetizationSummary } from '@/features/studio/monetization/use-monetization'
 import type { DashboardStream, StatsRange } from '@/features/studio/types'
@@ -50,12 +51,12 @@ function RevenueTodayTile() {
   )
 }
 
-/** Stat Tile: label, big number, optional note (no charts in GĐ4). */
-function StatTile({ label, value, note, loading }: { label: string; value: string; note?: string; loading?: boolean }) {
+/** Stat Tile: label, big number (eases between ranges), optional note (no charts in GĐ4). */
+function StatTile({ label, value, format = formatNumber, note, loading }: { label: string; value: number; format?: (value: number) => string; note?: string; loading?: boolean }) {
   return (
-    <div className="flex flex-col gap-1.5 rounded-panel border bg-surface p-4" data-testid="stat-tile">
+    <div className="motion-reveal flex flex-col gap-1.5 rounded-panel border bg-surface p-4" data-testid="stat-tile">
       <span className="text-label-sm font-medium text-muted-foreground">{label}</span>
-      {loading ? <Skeleton className="h-8 w-20" /> : <span className="font-heading text-[28px] leading-9 font-bold text-foreground tabular-nums">{value}</span>}
+      {loading ? <Skeleton className="h-8 w-20" /> : <CountUp value={value} format={format} className="font-heading text-[28px] leading-9 font-bold text-foreground" />}
       {note && !loading && <span className="text-label-sm font-normal text-subtle-foreground">{note}</span>}
     </div>
   )
@@ -172,7 +173,7 @@ export function StudioDashboardPage() {
         <Skeleton className="h-28 rounded-panel" />
       ) : d.current ? (
         <section className="flex flex-wrap items-center gap-4 rounded-panel border border-live/40 bg-surface p-5" data-testid="dashboard-live">
-          <span className="inline-flex items-center gap-1.5 rounded-control bg-live px-2 py-0.75 text-[11px] font-bold text-white uppercase">{t('dashboard.live')}</span>
+          <span className="inline-flex items-center gap-1.5 rounded-control bg-live-fill px-2 py-0.75 text-caption font-bold text-white uppercase">{t('dashboard.live')}</span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="truncate text-body-lg font-semibold">{d.current.title}</span>
             <span className="flex items-center gap-3 text-body-sm text-muted-foreground">
@@ -189,7 +190,7 @@ export function StudioDashboardPage() {
         </section>
       ) : (
         <section className="flex flex-wrap items-center gap-4 rounded-panel border bg-surface p-5" data-testid="dashboard-offline">
-          <span className="rounded-control bg-card px-2 py-0.75 text-[11px] font-bold text-muted-foreground uppercase">{t('dashboard.offline')}</span>
+          <span className="rounded-control bg-card px-2 py-0.75 text-caption font-bold text-muted-foreground uppercase">{t('dashboard.offline')}</span>
           <span className="min-w-0 flex-1 text-body-md text-muted-foreground">
             {upcoming[0] ? t('dashboard.nextUp', { title: upcoming[0].title, when: when(upcoming[0].occurrenceAt, now) }) : t('dashboard.noUpcoming')}
           </span>
@@ -214,15 +215,17 @@ export function StudioDashboardPage() {
         />
       </div>
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
-        <StatTile label={t('dashboard.stats.streams')} value={formatNumber(d?.stats.streamCount ?? 0)} loading={!d && !dashboard.isError} />
+        <StatTile label={t('dashboard.stats.streams')} value={d?.stats.streamCount ?? 0} loading={!d && !dashboard.isError} />
         <StatTile
           label={t('dashboard.stats.hours')}
-          value={t('dashboard.stats.hoursValue', { value: formatNumber(Math.round((d?.stats.liveSeconds ?? 0) / 360) / 10) })}
+          // Counted in whole tenths of an hour so the tween never shows stray decimals.
+          value={Math.round((d?.stats.liveSeconds ?? 0) / 360)}
+          format={(tenths) => t('dashboard.stats.hoursValue', { value: formatNumber(tenths / 10) })}
           loading={!d && !dashboard.isError}
         />
         <StatTile
           label={t('dashboard.stats.vods')}
-          value={formatNumber((d?.stats.vodReadyPublic ?? 0) + (d?.stats.vodReadyHidden ?? 0))}
+          value={(d?.stats.vodReadyPublic ?? 0) + (d?.stats.vodReadyHidden ?? 0)}
           note={t('dashboard.stats.vodsSplit', { public: d?.stats.vodReadyPublic ?? 0, hidden: d?.stats.vodReadyHidden ?? 0 })}
           loading={!d && !dashboard.isError}
         />
@@ -231,7 +234,7 @@ export function StudioDashboardPage() {
         ) : (
           <StatTile
             label={t('dashboard.stats.followers')}
-            value={formatNumber(stats.data?.followerCount ?? 0)}
+            value={stats.data?.followerCount ?? 0}
             note={t('dashboard.stats.newFollowers', { value: formatNumber(stats.data?.newFollowers ?? 0), days })}
             loading={!stats.data}
           />

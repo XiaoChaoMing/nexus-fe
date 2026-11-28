@@ -74,9 +74,9 @@ export function ModerationPage() {
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="truncate font-heading text-headline-md font-bold text-foreground">{c.displayName}</h1>
-            <span className="rounded-control bg-success/15 px-2 py-0.75 text-[11px] font-bold text-success uppercase">{t('modPage.badge')}</span>
+            <span className="rounded-control bg-success/15 px-2 py-0.75 text-caption font-bold text-success uppercase">{t('modPage.badge')}</span>
             {c.isLive && (
-              <span className="inline-flex items-center gap-1.25 rounded-control bg-live px-2 py-0.75 text-[11px] font-bold text-white uppercase">
+              <span className="inline-flex items-center gap-1.25 rounded-control bg-live-fill px-2 py-0.75 text-caption font-bold text-white uppercase">
                 <span className="size-1.5 rounded-full bg-white" aria-hidden />
                 {t('common:status.onAir')}
               </span>

@@ -179,7 +179,7 @@ function ScheduleForm({ schedule, others, timezone, onClose }: Omit<Props, 'open
             data-testid="schedule-title"
           />
           {msg.title && (
-            <p id={`${ids.title}-err`} className="text-body-sm text-destructive">
+            <p id={`${ids.title}-err`} className="text-body-sm text-destructive-text">
               {msg.title}
             </p>
           )}
@@ -206,7 +206,7 @@ function ScheduleForm({ schedule, others, timezone, onClose }: Omit<Props, 'open
             <input id={ids.time} type="time" value={values.time} onChange={(e) => set('time', e.target.value)} aria-invalid={Boolean(msg.date)} className={fieldClass} data-testid="schedule-time" />
           </div>
           {msg.date && (
-            <p id={`${ids.date}-err`} className="col-span-2 text-body-sm text-destructive" data-testid="schedule-date-error">
+            <p id={`${ids.date}-err`} className="col-span-2 text-body-sm text-destructive-text" data-testid="schedule-date-error">
               {msg.date}
             </p>
           )}
@@ -223,7 +223,7 @@ function ScheduleForm({ schedule, others, timezone, onClose }: Omit<Props, 'open
               </option>
             ))}
           </select>
-          {msg.durationMin && <p className="text-body-sm text-destructive">{msg.durationMin}</p>}
+          {msg.durationMin && <p className="text-body-sm text-destructive-text">{msg.durationMin}</p>}
         </div>
 
         <div className="flex flex-col gap-2">
@@ -257,7 +257,7 @@ function ScheduleForm({ schedule, others, timezone, onClose }: Omit<Props, 'open
               ))}
             </div>
           )}
-          {msg.days && <p className="text-body-sm text-destructive">{msg.days}</p>}
+          {msg.days && <p className="text-body-sm text-destructive-text">{msg.days}</p>}
         </div>
 
         <p className="text-body-sm text-muted-foreground">{t('schedule.form.timezone', { zone: values.timezone, offset: gmtLabel(now, values.timezone) })}</p>

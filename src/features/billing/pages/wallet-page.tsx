@@ -2,25 +2,28 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 import { PlusIcon, ReceiptTextIcon, TriangleAlertIcon, WalletIcon } from 'lucide-react'
+import { CountUp } from '@/components/motion/count-up'
+import { staggerStyle } from '@/components/motion/tween'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { GiftItemIcon } from '@/features/billing/components/gift-icon'
-import { NoteInline, Vnd } from '@/features/billing/components/parts'
+import { NoteInline } from '@/features/billing/components/parts'
 import { TopupDialog } from '@/features/billing/components/topup-dialog'
 import { useWallet, useWalletEntries } from '@/features/billing/hooks/use-billing'
 import type { WalletEntry } from '@/features/billing/types'
 import { profilePath } from '@/features/channels/lib/handle'
 import { EmptyPanel, ErrorPanel } from '@/features/discover/components/list-states'
-import { formatDayTime, formatSignedVnd } from '@/lib/format'
+import { formatDayTime, formatSignedVnd, formatVnd } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-function EntryRow({ e }: { e: WalletEntry }) {
+/** `index` is the row's place in its page, so each loaded page staggers in from its first row. */
+function EntryRow({ e, index }: { e: WalletEntry; index: number }) {
   const { t } = useTranslation('billing')
   const signed = e.direction === 'CREDIT' ? e.amount.amount : -e.amount.amount
   const gift = e.gift
 
   return (
-    <li className="flex items-center gap-3 border-b px-4 py-3 last:border-0" data-testid="wallet-entry" data-kind={e.kind}>
+    <li className="motion-reveal flex items-center gap-3 border-b px-4 py-3 last:border-0" style={staggerStyle(index)} data-testid="wallet-entry" data-kind={e.kind}>
       <span className={cn('grid size-10 shrink-0 place-items-center rounded-full', gift ? 'bg-primary/12 text-primary' : 'bg-cyan/15 text-cyan-soft')} aria-hidden>
         {gift ? <GiftItemIcon icon={gift.item.icon} /> : <WalletIcon className="size-5" />}
       </span>
@@ -42,7 +45,7 @@ function EntryRow({ e }: { e: WalletEntry }) {
           {e.invoiceNumber && <span className="font-mono"> · {e.invoiceNumber}</span>}
         </span>
       </span>
-      <span className={cn('shrink-0 font-semibold whitespace-nowrap tabular-nums', signed >= 0 ? 'text-success' : 'text-destructive')}>{formatSignedVnd(signed)}</span>
+      <span className={cn('shrink-0 font-semibold whitespace-nowrap tabular-nums', signed >= 0 ? 'text-success' : 'text-destructive-text')}>{formatSignedVnd(signed)}</span>
     </li>
   )
 }
@@ -75,7 +78,7 @@ export function WalletPage() {
           <Skeleton className="h-12 w-48" />
         ) : (
           <span data-testid="wallet-balance">
-            <Vnd value={balance} className={cn('font-heading text-[40px] leading-12 font-bold', balance < 0 ? 'text-destructive' : 'text-foreground')} />
+            <CountUp value={balance} format={formatVnd} className={cn('font-heading text-[40px] leading-12 font-bold whitespace-nowrap', balance < 0 ? 'text-destructive-text' : 'text-foreground')} />
           </span>
         )}
         {balance < 0 && <NoteInline warning>{t('wallet.negative')}</NoteInline>}
@@ -101,9 +104,7 @@ export function WalletPage() {
       ) : (
         <>
           <ul className="rounded-panel border bg-surface">
-            {items.map((e) => (
-              <EntryRow key={e.id} e={e} />
-            ))}
+            {list.data?.pages.flatMap((p) => p.items.map((e, i) => <EntryRow key={e.id} e={e} index={i} />))}
           </ul>
           <div className="flex justify-center">
             {list.hasNextPage ? (

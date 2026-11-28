@@ -60,7 +60,7 @@ const ORDER_TONE: Record<OrderStatus, string> = {
   PAID: 'bg-success/15 text-success',
   PENDING: 'bg-cyan/15 text-cyan',
   CANCELLED: 'bg-muted-foreground/15 text-muted-foreground',
-  FAILED: 'bg-destructive/15 text-destructive',
+  FAILED: 'bg-destructive/15 text-destructive-text',
   EXPIRED: 'bg-muted-foreground/15 text-muted-foreground',
   VOIDED: 'bg-warning/15 text-warning',
 }
@@ -97,7 +97,7 @@ export function PayoutStatusBadge({ status, label }: { status: PayoutStatus; lab
     status === 'PAID'
       ? 'bg-success/15 text-success'
       : status === 'REJECTED' || status === 'FAILED'
-        ? 'bg-destructive/15 text-destructive'
+        ? 'bg-destructive/15 text-destructive-text'
         : status === 'REQUESTED'
           ? 'bg-warning/15 text-warning'
           : 'bg-cyan/15 text-cyan-soft'

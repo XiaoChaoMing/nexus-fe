@@ -38,7 +38,7 @@ export function ForgotPasswordPage() {
       }
     >
       {forgot.isSuccess ? (
-        <div role="status" className="flex flex-col items-center gap-3 text-center" data-testid="forgot-sent">
+        <div role="status" className="motion-presence flex flex-col items-center gap-3 text-center" data-testid="forgot-sent">
           <MailCheckIcon className="size-10 text-success" aria-hidden />
           <p className="text-body-sm text-muted-foreground">{t('forgot.sent')}</p>
         </div>

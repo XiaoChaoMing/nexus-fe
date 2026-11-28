@@ -165,7 +165,7 @@ export function TermsPanel({ channelId, readOnly = false }: { channelId: string;
         </Button>
         <span className="ml-auto pb-3 text-[13px] text-muted-foreground tabular-nums">{t('terms.count', { count: items.length, max })}</span>
         {error && (
-          <p id={`${id}-err`} className="flex w-full items-center gap-1.5 text-label-sm font-normal text-destructive" role="alert">
+          <p id={`${id}-err`} className="flex w-full items-center gap-1.5 text-label-sm font-normal text-destructive-text" role="alert">
             <CircleAlertIcon className="size-3.5" aria-hidden />
             {error}
           </p>

@@ -215,7 +215,7 @@ export function StudioSchedulePage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="bg-surface">
                             <DropdownMenuItem onSelect={() => setMoving(o)}>{t('schedule.actions.move')}</DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => setCancelOne(o)} className="text-destructive focus:text-destructive">
+                            <DropdownMenuItem onSelect={() => setCancelOne(o)} className="text-destructive-text focus:text-destructive-text">
                               {t('schedule.actions.cancelOne')}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
@@ -247,7 +247,7 @@ export function StudioSchedulePage() {
                     <span
                       className={cn(
                         'shrink-0 rounded-control px-2 py-0.5 text-label-sm font-semibold',
-                        state === 'active' ? 'bg-success/15 text-success' : state === 'cancelled' ? 'bg-destructive/15 text-destructive' : 'bg-card text-muted-foreground',
+                        state === 'active' ? 'bg-success/15 text-success' : state === 'cancelled' ? 'bg-destructive/15 text-destructive-text' : 'bg-card text-muted-foreground',
                       )}
                     >
                       {t(`schedule.status.${state}`)}
@@ -261,7 +261,7 @@ export function StudioSchedulePage() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="bg-surface">
                           <DropdownMenuItem onSelect={() => setEditing(s)}>{t('schedule.actions.edit')}</DropdownMenuItem>
-                          <DropdownMenuItem onSelect={() => setCancelSeries(s)} className="text-destructive focus:text-destructive">
+                          <DropdownMenuItem onSelect={() => setCancelSeries(s)} className="text-destructive-text focus:text-destructive-text">
                             {t('schedule.actions.cancelSeries')}
                           </DropdownMenuItem>
                         </DropdownMenuContent>

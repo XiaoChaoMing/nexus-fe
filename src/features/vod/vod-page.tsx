@@ -11,6 +11,7 @@ import { channelName } from '@/features/channels/lib/channel-display'
 import { SectionHeader } from '@/features/home/components/section-header'
 import { Thumbnail } from '@/features/home/components/thumbnail'
 import { StreamGrid } from '@/features/home/live-grid'
+import { MEDIA_TRANSITION, mediaTransitionName } from '@/components/motion/media-transition'
 import { HlsPlayer } from '@/features/player/components/hls-player'
 import { PlayerActions, PlayerMessage } from '@/features/player/components/player-message'
 import { formatTimecode } from '@/features/player/lib/live-edge'
@@ -43,7 +44,7 @@ function LiveNow() {
 
   return (
     <section aria-labelledby="vod-live-now" className="flex flex-col gap-4 px-4 md:px-0">
-      <SectionHeader id="vod-live-now" icon={<RadioTowerIcon className="size-5.5 text-live" aria-hidden />} title={t('liveNow')} />
+      <SectionHeader id="vod-live-now" icon={<RadioTowerIcon className="size-5.5 text-live-text" aria-hidden />} title={t('liveNow')} />
       <StreamGrid items={items.slice(0, 4)} />
     </section>
   )
@@ -160,7 +161,7 @@ function InfoColumn({ vod, className }: { vod: Vod; className?: string }) {
                 {name}
               </span>
               {profile && (
-                <span className={cn('text-label-sm font-normal', profile.isLive ? 'text-live' : 'text-subtle-foreground')}>
+                <span className={cn('text-label-sm font-normal', profile.isLive ? 'text-live-text' : 'text-subtle-foreground')}>
                   {profile.isLive ? t('channelLive') : t('channelOffline')}
                 </span>
               )}
@@ -247,6 +248,7 @@ function VodWatch({ vod }: { vod: Vod }) {
               onTimeUpdate={progress.onTime}
               onPause={progress.onPause}
               heading={{ title: vod.title, subtitle: channelName(vod.channel) ?? undefined }}
+              transitionName={mediaTransitionName(vod.id)}
               className="max-md:rounded-none max-md:border-0"
               endedContent={
                 <PlayerMessage icon={<CircleCheckBigIcon />} title={t('finished')} description={vod.title}>
@@ -281,7 +283,7 @@ export function VodPage() {
   if (isPending) {
     return (
       <div className="mx-auto flex max-w-[1600px] flex-col gap-6 md:p-4 xl:flex-row xl:p-6" aria-busy>
-        <Skeleton className="aspect-video min-w-0 flex-1 rounded-none md:rounded-panel" />
+        <Skeleton className="aspect-video min-w-0 flex-1 rounded-none md:rounded-panel" style={{ ...MEDIA_TRANSITION, viewTransitionName: mediaTransitionName(vodId) }} />
         <Skeleton className="mx-4 h-80 md:mx-0 xl:w-80 xl:rounded-panel" />
       </div>
     )

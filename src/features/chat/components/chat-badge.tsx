@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 
 /** Chat/Badge (Components GĐ3 · Chat): 16 px, radius 4, filled; Verified is the bare icon. */
 const BADGE_ICON: Record<ChatBadge, { icon: LucideIcon; className: string; iconClass?: string }> = {
-  STREAMER: { icon: VideoIcon, className: 'bg-live text-white' },
+  STREAMER: { icon: VideoIcon, className: 'bg-live-fill text-white' },
   MODERATOR: { icon: SwordsIcon, className: 'bg-success text-primary-foreground' },
   VIP: { icon: GemIcon, className: 'bg-warning text-primary-foreground' },
   SUB_T1: { icon: StarIcon, className: 'bg-primary/12 text-primary' },

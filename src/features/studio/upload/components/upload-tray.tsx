@@ -52,7 +52,7 @@ export function UploadTray() {
     >
       <div className="flex items-center gap-2 px-4 pt-3 pb-2">
         <p
-          className={cn('min-w-0 flex-1 truncate text-label-md font-semibold tabular-nums', title.tone === 'warning' ? 'text-warning' : title.tone === 'error' ? 'text-destructive' : 'text-foreground')}
+          className={cn('min-w-0 flex-1 truncate text-label-md font-semibold tabular-nums', title.tone === 'warning' ? 'text-warning' : title.tone === 'error' ? 'text-destructive-text' : 'text-foreground')}
           aria-live="polite"
           data-testid="upload-tray-title"
         >

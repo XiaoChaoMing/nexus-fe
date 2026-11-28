@@ -55,7 +55,7 @@ export function StudioStreamPage() {
 
       {studio.isError && !notCreator && (
         <p role="alert" className="flex items-center gap-2 rounded-lg bg-destructive/15 p-3 text-body-sm text-foreground">
-          <CircleAlertIcon className="size-4 text-destructive" aria-hidden />
+          <CircleAlertIcon className="size-4 text-destructive-text" aria-hidden />
           {t('loadFailed')}
         </p>
       )}

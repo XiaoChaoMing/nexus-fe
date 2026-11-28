@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
+import { useRef } from 'react'
 import { Link } from 'react-router'
 import { EyeOffIcon, HistoryIcon } from 'lucide-react'
+import { MEDIA_TRANSITION, nameMediaFrame } from '@/components/motion/media-transition'
 import { useAuthStore } from '@/features/auth/stores/auth-store'
 import { useCategoryMap } from '@/features/categories/api'
 import { ChannelAvatar } from '@/features/channels/components/channel-avatar'
@@ -39,21 +41,22 @@ export function StreamCard({ stream: s, now, className, ended = false, onTag }: 
   const name = channelName(s.channel)
   const category = useCategoryMap().get(s.category?.id ?? '')
   const blur = useBlurMature(s.isMature)
+  const frame = useRef<HTMLSpanElement>(null)
   const chips = [...(s.language ? [{ label: languageName(s.language), tag: null }] : []), ...s.tags.map((tag) => ({ label: tag, tag }))].slice(0, 2)
 
   return (
-    <article className={cn('group relative flex min-w-0 flex-col gap-2.5 rounded-lg', ended && 'opacity-50', className)} data-testid="stream-card">
-      <span className="relative block aspect-video overflow-hidden rounded-lg group-has-[a[data-main]:focus-visible]:outline-2 group-has-[a[data-main]:focus-visible]:outline-offset-2 group-has-[a[data-main]:focus-visible]:outline-ring">
-        <Thumbnail src={thumbSrc(s.thumbnailUrl, now)} className={cn('size-full transition-transform duration-300 group-hover:scale-[1.02]', blur && 'scale-110 blur-xl')} />
+    <article className={cn('group motion-reveal relative flex min-w-0 flex-col gap-2.5 rounded-lg has-[a[data-main]:active]:scale-[0.98]', ended && 'opacity-50', className)} data-testid="stream-card">
+      <span ref={frame} style={MEDIA_TRANSITION} className="relative block aspect-video overflow-hidden rounded-lg group-has-[a[data-main]:focus-visible]:outline-2 group-has-[a[data-main]:focus-visible]:outline-offset-2 group-has-[a[data-main]:focus-visible]:outline-ring">
+        <Thumbnail src={thumbSrc(s.thumbnailUrl, now)} className={cn('size-full transition-transform duration-(--duration-slow) ease-out group-hover:scale-[1.02]', blur && 'scale-110 blur-xl')} />
         {ended ? (
-          <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-control bg-overlay px-2 py-0.75 text-[11px] font-bold text-white">
+          <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-control bg-overlay px-2 py-0.75 text-caption font-bold text-white">
             <HistoryIcon className="size-3" aria-hidden />
             {t('discover:card.ended')}
           </span>
         ) : (
           <span className="absolute top-2 left-2 flex items-center gap-1.5">
             <StreamStatusBadge status={s.status} />
-            {s.isMature && <span className="rounded-control bg-warning/15 px-2 py-0.75 text-[11px] font-bold text-warning">{t('common:status.mature')}</span>}
+            {s.isMature && <span className="rounded-control bg-warning/15 px-2 py-0.75 text-caption font-bold text-warning">{t('common:status.mature')}</span>}
           </span>
         )}
         {blur && (
@@ -69,6 +72,8 @@ export function StreamCard({ stream: s, now, className, ended = false, onTag }: 
         <span className="flex min-w-0 flex-1 flex-col gap-0.75">
           <Link
             to={`/live/${s.id}`}
+            viewTransition
+            onClick={(e) => nameMediaFrame(e, frame.current, s.id)}
             data-main
             className="truncate text-[15px] leading-5 font-semibold text-foreground outline-none group-hover:text-primary after:absolute after:inset-0 after:rounded-lg"
             title={s.title}
@@ -81,7 +86,7 @@ export function StreamCard({ stream: s, now, className, ended = false, onTag }: 
             </span>
           )}
           {category && (
-            <Link to={`/browse/${category.slug}`} className="relative z-10 w-fit max-w-full truncate rounded-sm text-body-sm font-medium text-primary hover:underline" data-testid="card-category">
+            <Link to={`/browse/${category.slug}`} viewTransition className="relative z-10 w-fit max-w-full truncate rounded-sm text-body-sm font-medium text-primary hover:underline" data-testid="card-category">
               {category.name}
             </Link>
           )}

@@ -45,6 +45,7 @@ export function SettingsLayout() {
               <Link
                 key={tab.to}
                 to={tab.to}
+                viewTransition
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex h-10 shrink-0 items-center gap-3 rounded-lg px-3 text-label-md whitespace-nowrap text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring max-lg:h-11',

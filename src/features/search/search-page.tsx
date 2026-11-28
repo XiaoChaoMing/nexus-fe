@@ -68,7 +68,7 @@ function ResultCard({ item, query }: { item: SearchItem; query: string }) {
         <Link to={item.target} className="group flex min-w-0 flex-col gap-2.5" data-testid={`search-${item.type}`}>
           <span className="relative block aspect-video overflow-hidden rounded-lg">
             <Thumbnail src={item.imageUrl} className={cn('size-full', item.isMature && 'blur-xl')} />
-            {item.isLive && <span className="absolute top-2 left-2 rounded-control bg-live px-2 py-0.75 text-[11px] font-bold text-white uppercase">{t('common:status.onAir')}</span>}
+            {item.isLive && <span className="absolute top-2 left-2 rounded-control bg-live-fill px-2 py-0.75 text-caption font-bold text-white uppercase">{t('common:status.onAir')}</span>}
             {item.isLive && item.viewerCount !== null && (
               <span className="absolute bottom-2 left-2 flex items-center gap-1.25 rounded-control bg-overlay px-2 py-0.75 text-label-sm font-semibold text-white">
                 <span className="size-1.5 rounded-full bg-live" aria-hidden />

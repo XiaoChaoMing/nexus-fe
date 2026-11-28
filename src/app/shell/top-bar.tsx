@@ -15,7 +15,7 @@ import { useUiStore } from '@/stores/ui-store'
 
 export function Logo() {
   return (
-    <Link to="/" className="flex shrink-0 items-center gap-2 rounded-control font-heading text-lg font-bold text-foreground md:text-[19px]">
+    <Link to="/" viewTransition className="flex shrink-0 items-center gap-2 rounded-control font-heading text-lg font-bold text-foreground md:text-[19px]">
       <span className="grid size-7 place-items-center rounded-control bg-primary/12 text-primary" aria-hidden>
         <RadioIcon className="size-4.5" />
       </span>
@@ -56,10 +56,10 @@ export function TopBar() {
       <div className="flex items-center gap-7">
         <Logo />
         <nav aria-label={t('nav.main')} className="hidden items-center gap-7 xl:flex">
-          <NavLink to="/browse" className={topLink}>
+          <NavLink to="/browse" viewTransition className={topLink}>
             {t('nav.browse')}
           </NavLink>
-          <NavLink to="/following" className={topLink}>
+          <NavLink to="/following" viewTransition className={topLink}>
             {t('nav.following')}
           </NavLink>
         </nav>
@@ -74,7 +74,7 @@ export function TopBar() {
       >
         <SearchIcon className="size-5 shrink-0" aria-hidden />
         <span className="flex-1 truncate">{t('nav.searchPlaceholder')}</span>
-        <Kbd className="hidden h-auto border bg-transparent px-1.5 py-0.5 text-[11px] font-normal text-subtle-foreground lg:inline-flex">Ctrl+K</Kbd>
+        <Kbd className="hidden h-auto border bg-transparent px-1.5 py-0.5 text-caption font-normal text-subtle-foreground lg:inline-flex">Ctrl+K</Kbd>
       </button>
       <div className={cn('ml-auto flex items-center gap-1 md:ml-0 md:gap-3')}>
         {/* NXL-C BR28: Creator → Studio, Viewer → Creator application, Guest → login modal. */}

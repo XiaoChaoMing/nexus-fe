@@ -2,12 +2,13 @@ import { Fragment, useEffect, useRef, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
-import { CircleAlertIcon, CircleCheckIcon, ClockIcon, CopyIcon, HeadsetIcon, InfoIcon, SearchXIcon, TriangleAlertIcon } from 'lucide-react'
+import { CircleAlertIcon, ClockIcon, CopyIcon, HeadsetIcon, InfoIcon, SearchXIcon, TriangleAlertIcon } from 'lucide-react'
+import { CountUp } from '@/components/motion/count-up'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/features/auth/stores/auth-store'
 import { Spinner } from '@/components/ui/spinner'
 import { billingApi } from '@/features/billing/api/billing-api'
-import { CopyInvoiceButton, SummaryRow, TierBadge, Vnd } from '@/features/billing/components/parts'
+import { CopyInvoiceButton, SummaryRow, TierBadge } from '@/features/billing/components/parts'
 import { methodChoice } from '@/features/billing/lib/state'
 import { useCopyInvoice } from '@/features/billing/hooks/use-copy-invoice'
 import { billingKeys, invalidateAccountBilling, useUserId } from '@/features/billing/hooks/use-billing'
@@ -29,15 +30,25 @@ const RING: Record<Tone, string> = {
   pending: 'bg-primary/12 text-primary',
   success: 'bg-success/15 text-success',
   wait: 'bg-cyan/15 text-cyan',
-  danger: 'bg-destructive/15 text-destructive',
+  danger: 'bg-destructive/15 text-destructive-text',
   warning: 'bg-warning/15 text-warning',
+}
+
+/** Success mark: lucide's circle-check whose tick draws itself once (motion-draw). */
+function DrawnCheck() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <path d="m9 12 2 2 4-4" pathLength={1} className="motion-draw" />
+    </svg>
+  )
 }
 
 /** Result/Panel: 96 px ring with a 56 px icon, title, text, content, actions (role="status", polite). */
 function Panel({ tone, icon, title, children, actions, testState }: { tone: Tone; icon: ReactNode; title: string; children?: ReactNode; actions?: ReactNode | ReactNode[]; testState: string }) {
   return (
     <section
-      className="flex w-full max-w-140 flex-col items-center gap-4 rounded-xl border bg-surface px-5 pt-8 pb-7 text-center md:px-8"
+      className="motion-presence flex w-full max-w-140 flex-col items-center gap-4 rounded-xl border bg-surface px-5 pt-8 pb-7 text-center md:px-8"
       role="status"
       aria-live="polite"
       data-testid="checkout-result"
@@ -117,7 +128,9 @@ function Summary({ order, sub }: { order: Order; sub: Sub | null }) {
       <span className="h-px bg-border" aria-hidden />
       <div className="flex items-center justify-between gap-3">
         <span className="text-body-md font-semibold text-foreground">{t('summary.paid')}</span>
-        <Vnd value={order.amount.amount} className="text-[20px] font-semibold text-foreground" />
+        {/* The panel is a live region: screen readers get the final amount, not the frames of the count-up. */}
+        <span className="sr-only">{formatVnd(order.amount.amount)}</span>
+        <CountUp value={order.amount.amount} from={0} format={formatVnd} aria-hidden className="text-[20px] font-semibold whitespace-nowrap text-foreground" />
       </div>
     </div>
   )
@@ -181,7 +194,7 @@ function ResultBody({ view, data, elapsedMs }: { view: ResultView; data: OrderVi
       if (!order) return null
       if (topup) {
         return (
-          <Panel tone="success" icon={<CircleCheckIcon />} title={t('result.topupTitle')} testState="success" actions={toChannel(true)}>
+          <Panel tone="success" icon={<DrawnCheck />} title={t('result.topupTitle')} testState="success" actions={toChannel(true)}>
             <p className="text-body-md text-muted-foreground">
               <Trans t={t} i18nKey="result.topupBody" values={{ amount: formatVnd(order.amount.amount) }} components={{ b: <strong className="font-semibold text-foreground" /> }} />
             </p>
@@ -194,7 +207,7 @@ function ResultBody({ view, data, elapsedMs }: { view: ResultView; data: OrderVi
       return (
         <Panel
           tone="success"
-          icon={<CircleCheckIcon />}
+          icon={<DrawnCheck />}
           title={view.renew ? t('result.renewTitle') : t('result.successTitle')}
           testState="success"
           actions={[
@@ -263,7 +276,7 @@ function ResultBody({ view, data, elapsedMs }: { view: ResultView; data: OrderVi
           </p>
           {order && (
             <span className="flex flex-col items-center gap-1 rounded-lg bg-background px-6 py-3">
-              <span className="text-[11px] font-semibold tracking-wide text-subtle-foreground uppercase">{t('result.invoiceBig')}</span>
+              <span className="text-caption font-semibold tracking-wide text-subtle-foreground uppercase">{t('result.invoiceBig')}</span>
               <span className="font-mono text-headline-sm text-foreground">{order.invoiceNumber}</span>
             </span>
           )}
@@ -369,7 +382,8 @@ export function CheckoutResultPage() {
 
   return (
     <div className="flex w-full flex-col items-center gap-4 px-4 py-8 md:py-16">
-      <ResultBody view={view} data={query.data} elapsedMs={elapsedMs} />
+      {/* Keyed by outcome: "Đang xác nhận" → result crossfades instead of swapping in place. */}
+      <ResultBody key={view.kind} view={view} data={query.data} elapsedMs={elapsedMs} />
       {view.kind === 'loadError' && (
         <Button variant="secondary" onClick={() => void query.refetch()}>
           {t('result.retry')}

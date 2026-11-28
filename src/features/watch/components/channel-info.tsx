@@ -27,7 +27,7 @@ export function ChannelInfo({ stream: s, now, layout, compact = false }: Props) 
   const { t } = useTranslation('watch')
   const name = channelName(s.channel)
   const started = relativeTime(s.startedAt, now)
-  const viewers = s.status !== 'ENDED' && typeof s.viewerCount === 'number' ? <ViewerCount count={s.viewerCount} /> : null
+  const viewers = s.status !== 'ENDED' && typeof s.viewerCount === 'number' ? <ViewerCount count={s.viewerCount} animated /> : null
   const tags = <StreamTags language={s.language} tags={s.tags} mature={s.isMature} />
   const more = (
     <ReportMenu

@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { CalculatorIcon, LinkIcon, TriangleAlertIcon, UsersIcon, WalletIcon } from 'lucide-react'
+import { CountUp } from '@/components/motion/count-up'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { TierBadge, Vnd } from '@/features/billing/components/parts'
+import { TierBadge } from '@/features/billing/components/parts'
 import { feePercent } from '@/features/billing/lib/money'
 import type { Summary, SummaryRange, TierLevel } from '@/features/billing/types'
 import { profilePath } from '@/features/channels/lib/handle'
@@ -15,9 +16,9 @@ import { cn } from '@/lib/utils'
 /** Stat Tile with money (tabular digits); `accent` frames the money tiles in a light brand outline. */
 export function MoneyTile({ label, value, note, loading, accent, testId, className, children }: { label: string; value: number; note?: string; loading?: boolean; accent?: boolean; testId?: string; className?: string; children?: React.ReactNode }) {
   return (
-    <div className={cn('flex flex-col gap-1.5 rounded-panel border bg-surface p-4', accent && 'border-primary/40', className)} data-testid={testId ?? 'stat-tile'}>
+    <div className={cn('motion-reveal flex flex-col gap-1.5 rounded-panel border bg-surface p-4', accent && 'border-primary/40', className)} data-testid={testId ?? 'stat-tile'}>
       <span className="text-label-sm font-medium text-muted-foreground">{label}</span>
-      {loading ? <Skeleton className="h-8 w-28" /> : <Vnd value={value} className={cn('font-heading text-[26px] leading-9 font-bold', value < 0 ? 'text-destructive' : 'text-foreground')} />}
+      {loading ? <Skeleton className="h-8 w-28" /> : <CountUp value={value} format={formatVnd} className={cn('font-heading text-[26px] leading-9 font-bold whitespace-nowrap', value < 0 ? 'text-destructive-text' : 'text-foreground')} />}
       {note && !loading && <span className="text-label-sm font-normal text-subtle-foreground">{note}</span>}
       {children}
     </div>
@@ -117,7 +118,7 @@ export function OverviewTab({ range, onWithdraw, handle }: { range: SummaryRange
           {loading ? (
             <Skeleton className="h-10 w-40" />
           ) : (
-            <Vnd value={s?.available.amount ?? 0} className={cn('font-heading text-[40px] leading-12 font-bold', negative ? 'text-destructive' : 'text-foreground')} />
+            <CountUp value={s?.available.amount ?? 0} format={formatVnd} className={cn('font-heading text-[40px] leading-12 font-bold whitespace-nowrap', negative ? 'text-destructive-text' : 'text-foreground')} />
           )}
           {s && (
             <span className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">

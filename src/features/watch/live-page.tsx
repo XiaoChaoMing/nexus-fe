@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { channelName } from '@/features/channels/lib/channel-display'
 import { ChatColumn, ChatPanel, ChatRail, SkipToChat } from '@/features/chat/components/chat-panel'
 import { useChatRoom } from '@/features/chat/hooks/use-chat-room'
+import { MEDIA_TRANSITION, mediaTransitionName } from '@/components/motion/media-transition'
 import { HlsPlayer } from '@/features/player/components/hls-player'
 import { usePlayback } from '@/features/streams/hooks/use-playback'
 import { useStreamRealtime } from '@/features/streams/hooks/use-stream-realtime'
@@ -41,10 +42,11 @@ function useTheater(): [boolean, (on: boolean) => void] {
   return [theater, setTheater]
 }
 
-function LivePageSkeleton() {
+/** The player box carries the shared-element name too, so a thumbnail morphs into it while the stream loads. */
+function LivePageSkeleton({ id }: { id: string }) {
   return (
     <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 md:p-4 xl:p-6" aria-busy>
-      <Skeleton className="aspect-video w-full rounded-none md:rounded-panel" />
+      <Skeleton className="aspect-video w-full rounded-none md:rounded-panel" style={{ ...MEDIA_TRANSITION, viewTransitionName: mediaTransitionName(id) }} />
       <Skeleton className="mx-4 h-24 md:mx-0 md:rounded-panel" />
     </div>
   )
@@ -144,7 +146,7 @@ export function LivePage() {
   const mentionedWhileCollapsed = useMentionsWhileCollapsed(room.state.mentions, chatCollapsed)
   const chatTabOpen = useUiStore((s) => s.chatTabOpen)
 
-  if (isPending) return <LivePageSkeleton />
+  if (isPending) return <LivePageSkeleton id={streamId} />
   if (error || !stream) return <LiveNotAvailable notFound={isApiError(error) && error.status === 404} />
   if (!isRegularStream(stream)) return <UpcomingPage stream={stream} wide={wide} tablet={tablet} now={now} />
   // GĐ5: a broadcast taken down before the visit, or the channel suspended (playback refused): no reason given.
@@ -177,6 +179,7 @@ export function LivePage() {
               endedContent={<LiveEndedContent stream={stream} now={now} />}
               heading={{ title: name ?? stream.title, subtitle: name ? stream.title : undefined }}
               viewerCount={stream.viewerCount}
+              transitionName={mediaTransitionName(stream.id)}
               className="max-md:rounded-none max-md:border-0"
             />
           ) : (

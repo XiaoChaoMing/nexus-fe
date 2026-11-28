@@ -138,7 +138,7 @@ function TierCard({ tier, state, selected, selectable, until, emotes, stacked, o
       )}
       {emotes.length > 0 && (
         <span className="flex flex-col gap-2 pt-3">
-          <span className="text-[11px] font-semibold tracking-wide text-subtle-foreground uppercase">{t('tier.unlocked')}</span>
+          <span className="text-caption font-semibold tracking-wide text-subtle-foreground uppercase">{t('tier.unlocked')}</span>
           <EmoteRow emotes={emotes} />
         </span>
       )}

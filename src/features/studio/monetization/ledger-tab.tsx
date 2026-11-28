@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils'
 function Amount({ e }: { e: LedgerEntry }) {
   const v = signedAmount(e)
 
-  return <span className={cn('font-semibold whitespace-nowrap tabular-nums', v >= 0 ? 'text-success' : 'text-destructive')}>{formatSignedVnd(v)}</span>
+  return <span className={cn('font-semibold whitespace-nowrap tabular-nums', v >= 0 ? 'text-success' : 'text-destructive-text')}>{formatSignedVnd(v)}</span>
 }
 
 function useLedgerRef(e: LedgerEntry) {

@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
+import { useRef } from 'react'
 import { Link } from 'react-router'
+import { MEDIA_TRANSITION, nameMediaFrame } from '@/components/motion/media-transition'
 import { Skeleton } from '@/components/ui/skeleton'
 import { channelName } from '@/features/channels/lib/channel-display'
 import { Thumbnail } from '@/features/home/components/thumbnail'
@@ -16,13 +18,18 @@ export function VodCard({ vod, now, showChannel = true, className }: { vod: Vod;
   const { t } = useTranslation('discover')
   const name = channelName(vod.channel)
   const when = relativeTime(vodDate(vod), now)
+  const frame = useRef<HTMLSpanElement>(null)
 
   return (
-    <Link to={`/vod/${vod.id}`} className={cn('group flex min-w-0 flex-col gap-2.5 rounded-lg outline-none', className)} data-testid="vod-card" data-source={vod.source ?? 'LIVE'}>
-      <span className="relative block aspect-video overflow-hidden rounded-lg group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-ring">
-        <Thumbnail src={vod.thumbnailUrl} className="size-full transition-transform duration-300 group-hover:scale-[1.02]" />
+    <Link
+      to={`/vod/${vod.id}`}
+      viewTransition
+      onClick={(e) => nameMediaFrame(e, frame.current, vod.id)}
+      className={cn('group motion-reveal flex min-w-0 flex-col gap-2.5 rounded-lg outline-none active:scale-[0.98]', className)} data-testid="vod-card" data-source={vod.source ?? 'LIVE'}>
+      <span ref={frame} style={MEDIA_TRANSITION} className="relative block aspect-video overflow-hidden rounded-lg group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-ring">
+        <Thumbnail src={vod.thumbnailUrl} className="size-full transition-transform duration-(--duration-slow) ease-out group-hover:scale-[1.02]" />
         <SourceBadge source={vod.source} onImage className="absolute top-2 left-2" />
-        <span className="absolute right-2 bottom-2 rounded-sm bg-overlay px-1.5 py-0.5 text-[11px] font-semibold text-white tabular-nums">{formatDuration(vod.durationSec)}</span>
+        <span className="absolute right-2 bottom-2 rounded-sm bg-overlay px-1.5 py-0.5 text-caption font-semibold text-white tabular-nums">{formatDuration(vod.durationSec)}</span>
       </span>
       <span className="flex min-w-0 flex-col gap-1">
         <span className="line-clamp-2 text-[15px] leading-5 font-semibold text-foreground group-hover:text-primary" title={vod.title}>

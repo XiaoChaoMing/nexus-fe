@@ -55,6 +55,7 @@ export function StudioLayout() {
               <NavLink
                 key={item.to}
                 to={item.to}
+                viewTransition
                 end={item.to === '/studio'}
                 aria-current={active ? 'page' : undefined}
                 className={cn(

@@ -30,7 +30,103 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
+  }
+}
+
+/*
+ * Motion primitives (tokens in styles/tokens.css). Enter only, CSS-driven so nothing waits on animationend and a
+ * re-render never replays them: @starting-style runs once when the element is inserted. Browsers without
+ * @starting-style simply show the end state.
+ */
+@layer components {
+  /* List/grid item: rises 8px and fades in. Stagger comes from the item's position (or an inline --i). */
+  .motion-reveal {
+    --reveal-delay: calc(min(var(--i, 0), 8) * var(--stagger-step));
+    transition:
+      opacity var(--duration-slow) var(--ease-out) var(--reveal-delay),
+      transform var(--duration-slow) var(--ease-out) var(--reveal-delay),
+      /* press feedback (active:scale-*) on revealed cards, without the stagger delay */
+      scale var(--duration-fast) var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  .motion-reveal:nth-child(2) { --i: 1; }
+  .motion-reveal:nth-child(3) { --i: 2; }
+  .motion-reveal:nth-child(4) { --i: 3; }
+  .motion-reveal:nth-child(5) { --i: 4; }
+  .motion-reveal:nth-child(6) { --i: 5; }
+  .motion-reveal:nth-child(7) { --i: 6; }
+  .motion-reveal:nth-child(8) { --i: 7; }
+  .motion-reveal:nth-child(n + 9) { --i: 8; }
+
+  /* Single block appearing or replacing another (auth card, checkout step, status pages). */
+  .motion-presence {
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+
+  /* Success check: the path draws itself (pathLength="1"); `both` keeps it drawn once the animation ends. */
+  .motion-draw {
+    stroke-dasharray: 1;
+    animation: motion-draw var(--duration-slow) var(--ease-out) var(--duration-base) both;
+  }
+
+  /* The global reduced-motion rule shortens durations but not delays: drop these outright so content is instant. */
+  @media (prefers-reduced-motion: reduce) {
+    .motion-reveal,
+    .motion-presence {
+      transition: none;
+    }
+
+    .motion-draw {
+      animation: none;
+    }
+  }
+}
+
+@keyframes motion-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Route changes (Link viewTransition): a quick crossfade; the thumbnail → player frame morphs as the `media` class. */
+::view-transition-old(root) {
+  animation-duration: var(--duration-fast);
+  animation-timing-function: var(--ease-in);
+}
+
+::view-transition-new(root) {
+  animation-duration: var(--duration-base);
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-group(*.media) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
