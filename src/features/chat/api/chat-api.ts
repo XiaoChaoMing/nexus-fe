@@ -1,7 +1,7 @@
 import { apiRequest } from '@/lib/api-client'
 import { CHAT_LIMITS } from '@/features/chat/lib/constants'
 import { parseEmotes, parseHistory, parseSettings } from '@/features/chat/lib/parse'
-import type { ChatMessage, ChatMode, ChatSettings, Emote } from '@/features/chat/types'
+import type { ChatMessage, ChatSettings, ChatSettingsInput, Emote } from '@/features/chat/types'
 
 const enc = encodeURIComponent
 
@@ -14,6 +14,6 @@ export const chatApi = {
   emotes: async (channelId?: string | null): Promise<Emote[]> =>
     parseEmotes(await apiRequest<unknown>(channelId ? `/v1/chat/emotes?channelId=${enc(channelId)}` : '/v1/chat/emotes')),
   settings: async (channelId: string): Promise<ChatSettings> => parseSettings(await apiRequest<unknown>(`/v1/channels/${enc(channelId)}/chat-settings`)),
-  updateSettings: async (channelId: string, mode: ChatMode): Promise<ChatSettings> =>
+  updateSettings: async (channelId: string, mode: ChatSettingsInput): Promise<ChatSettings> =>
     parseSettings(await apiRequest<unknown>(`/v1/channels/${enc(channelId)}/chat-settings`, { method: 'PUT', body: mode, auth: true })),
 }

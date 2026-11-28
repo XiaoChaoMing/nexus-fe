@@ -61,9 +61,11 @@ function SettingsForm({ channelId, mode, large }: { channelId: string; mode: Cha
   // The previous mode travels with the request: the room's `mode_change` can arrive over the socket before this
   // response does, and comparing with the re-rendered mode would then find no change and show no toast.
   const update = useMutation({
-    mutationFn: ({ next }: { next: ChatMode; prev: ChatMode }) => chatApi.updateSettings(channelId, next),
+    // Guest chat is the owner's switch in the Studio: left out here, the server keeps it.
+    mutationFn: ({ next }: { next: ChatMode; prev: ChatMode }) =>
+      chatApi.updateSettings(channelId, { slowSec: next.slowSec, followersMin: next.followersMin, subsOnly: next.subsOnly, blockLinks: next.blockLinks }),
     onSuccess: (res, { next, prev }) => {
-      setSaved({ base: mode, value: { slowSec: res.slowSec, followersMin: res.followersMin, subsOnly: res.subsOnly, blockLinks: res.blockLinks } })
+      setSaved({ base: mode, value: { slowSec: res.slowSec, followersMin: res.followersMin, subsOnly: res.subsOnly, blockLinks: res.blockLinks, guestChat: res.guestChat } })
       for (const line of text.toasts(next, prev)) toast.success(line)
     },
     onError: () => toast.error(t('settings.failed')),

@@ -126,8 +126,25 @@ function countMessages(items: readonly ChatItem[]): number {
   return items.reduce((n, i) => (i.kind === 'message' ? n + 1 : n), 0)
 }
 
+/** The modes that get a line in the chat; "block links" and guest chat change silently. */
 function sameMode(a: ChatMode, b: ChatMode): boolean {
   return a.slowSec === b.slowSec && a.followersMin === b.followersMin && a.subsOnly === b.subsOnly
+}
+
+/** Author id of a guest's optimistic line, until the server's (its guest key) replaces it. */
+export const LOCAL_GUEST_ID = 'guest'
+
+/**
+ * The viewer's own id: the account's, or for a guest the key the server put on a line sent from this page (the
+ * client is never told its guest key otherwise).
+ */
+function selfId(state: ChatState, myId: string | null): string | null {
+  if (myId !== null) return myId
+  const own = [...state.items, ...state.buffer].find(
+    (i) => i.kind === 'message' && i.clientMsgId !== null && i.delivery === 'DELIVERED' && i.message.user.id !== LOCAL_GUEST_ID && i.message.user.badges.includes('GUEST'),
+  )
+
+  return own?.kind === 'message' ? own.message.user.id : null
 }
 
 /** Applies `fn` to every message line (list and buffer) that matches. */
@@ -214,8 +231,12 @@ function replaceWhere(state: ChatState, match: (i: ChatItem) => boolean, next: (
 function isOwnPending(i: ChatItem, message: ChatMessage, myId: string | null): boolean {
   if (i.kind !== 'message' || i.delivery === 'DELIVERED' || !i.clientMsgId) return false
   if (message.clientMsgId) return i.clientMsgId === message.clientMsgId
+  if (i.message.body !== message.body) return false
+  if (myId !== null) return message.user.id === myId
+  // A guest does not know its key: same nickname under the GUEST badge.
+  const guest = (m: ChatMessage) => m.user.badges.includes('GUEST')
 
-  return myId !== null && message.user.id === myId && i.message.body === message.body
+  return guest(i.message) && guest(message) && i.message.user.displayName === message.user.displayName
 }
 
 function onMessage(state: ChatState, message: ChatMessage, myId: string | null, myUsername: string | null): ChatState {
@@ -271,8 +292,12 @@ function applyEvent(state: ChatState, ev: IncomingEvent, myId: string | null, my
     }
     case 'mode_change': {
       const previous = state.room?.mode ?? null
-      // Only "block links" changed: no line in the chat, the moderators see it in their settings.
-      if (previous && sameMode(previous, ev.mode)) return state.room && previous.blockLinks !== ev.mode.blockLinks ? { ...state, room: { ...state.room, mode: ev.mode } } : state
+      // Only "block links" or guest chat changed: no line in the chat, but the input follows the new mode.
+      if (previous && sameMode(previous, ev.mode)) {
+        const silent = previous.blockLinks !== ev.mode.blockLinks || previous.guestChat !== ev.mode.guestChat
+
+        return state.room && silent ? { ...state, room: { ...state.room, mode: ev.mode } } : state
+      }
       const room: ChatRoomState = { status: state.room?.status ?? 'OPEN', mode: ev.mode, pinned: state.room?.pinned ?? null }
       const s: ChatState = {
         ...state,
@@ -287,7 +312,7 @@ function applyEvent(state: ChatState, ev: IncomingEvent, myId: string | null, my
     case 'room_state': {
       const room: ChatRoomState = {
         status: ev.status,
-        mode: state.room?.mode ?? { slowSec: 0, followersMin: null, subsOnly: false, blockLinks: false },
+        mode: state.room?.mode ?? { slowSec: 0, followersMin: null, subsOnly: false, blockLinks: false, guestChat: false },
         pinned: state.room?.pinned ?? null,
       }
       // Back to OPEN ends a kill switch (E18: recovers by itself).
@@ -305,13 +330,14 @@ function applyEvent(state: ChatState, ev: IncomingEvent, myId: string | null, my
     case 'user_cleared': {
       let s = mapMessages(state, (m) => m.user.id === ev.userId && m.type === 'NORMAL' && !m.deleted, asDeleted)
       if (s.room?.pinned?.user.id === ev.userId) s = withPinned(s, null)
-      if (ev.userId !== myId) return s
+      // Before hiding the lines: a guest finds its key on them.
+      if (ev.userId !== selfId(state, myId)) return s
       const lock: ChatLock = ev.reason === 'ban' ? { kind: 'banned' } : { kind: 'timeout', until: ev.until }
 
       return { ...s, lock, cooldownUntil: null }
     }
     case 'user_restored':
-      return ev.userId === myId ? { ...state, lock: unlockRestriction(state.lock) } : state
+      return ev.userId === selfId(state, myId) ? { ...state, lock: unlockRestriction(state.lock) } : state
     case 'pin': {
       const s = mapMessages(state, (m) => m.pinned || m.id === ev.message.id, (m) => ({ ...m, pinned: m.id === ev.message.id }))
 

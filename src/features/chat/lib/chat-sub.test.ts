@@ -66,7 +66,7 @@ describe('chat × Subscription (GĐ6)', () => {
   })
 
   it('opens Subs-only and unlocks the tier after a payment for the room', () => {
-    let s: ChatState = chatReducer(initialChatState, { type: 'snapshot', now: 0, snapshot: { room: { status: 'OPEN', mode: { slowSec: 0, followersMin: null, subsOnly: true, blockLinks: false }, pinned: null }, me } })
+    let s: ChatState = chatReducer(initialChatState, { type: 'snapshot', now: 0, snapshot: { room: { status: 'OPEN', mode: { slowSec: 0, followersMin: null, subsOnly: true, blockLinks: false, guestChat: false }, pinned: null }, me } })
     expect(s.lock).toEqual({ kind: 'subs' })
     s = chatReducer(s, { type: 'subscribed', tier: 1 })
     expect(s.lock).toBeNull()

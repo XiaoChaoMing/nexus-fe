@@ -31,7 +31,8 @@
     "SUB_T1": "Subscriber · Tier 1",
     "SUB_T2": "Subscriber · Tier 2",
     "SUB_T3": "Subscriber · Tier 3",
-    "VERIFIED": "Verified"
+    "VERIFIED": "Verified",
+    "GUEST": "Guest"
   },
   "mode": {
     "bar": "Active chat modes",
@@ -90,7 +91,9 @@
     "tooManyLines": "Messages can be at most {{max}} lines.",
     "closeNotice": "Close notice",
     "accountLocked": "Your account has been locked",
-    "timeoutLeft": "You're timed out of the chat until {{time}} · {{left}} left"
+    "timeoutLeft": "You're timed out of the chat until {{time}} · {{left}} left",
+    "guestPlaceholder": "Chat as {{name}}",
+    "guestLogin": "Sign in to chat in this mode"
   },
   "error": {
     "slow_one": "Slow mode is on. You can send again in {{count}} second.",
@@ -150,5 +153,19 @@
   "blocked": {
     "TERM": "Message not sent because it breaks the channel's rules.",
     "LINK": "This channel doesn't allow links."
+  },
+  "guestName": {
+    "title": "Pick a nickname to chat",
+    "label": "Nickname",
+    "hint": "3–20 characters: letters, digits, spaces, _ - . Everyone sees a Guest label next to it.",
+    "save": "Start chatting",
+    "change": "Change nickname",
+    "error": {
+      "REQUIRED": "Enter a nickname.",
+      "LENGTH": "A nickname has 3–20 characters.",
+      "FORMAT": "Use letters, digits, spaces and _ - . only.",
+      "TAKEN": "This name belongs to someone or is reserved.",
+      "BLOCKED": "The nickname contains a blocked word."
+    }
   }
 }

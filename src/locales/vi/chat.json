@@ -30,7 +30,8 @@
     "SUB_T1": "Subscriber · Tier 1",
     "SUB_T2": "Subscriber · Tier 2",
     "SUB_T3": "Subscriber · Tier 3",
-    "VERIFIED": "Đã xác minh"
+    "VERIFIED": "Đã xác minh",
+    "GUEST": "Khách"
   },
   "mode": {
     "bar": "Chế độ chat đang bật",
@@ -85,7 +86,9 @@
     "tooManyLines": "Tin nhắn tối đa {{max}} dòng.",
     "closeNotice": "Đóng thông báo",
     "accountLocked": "Tài khoản của bạn đã bị khóa",
-    "timeoutLeft": "Bạn bị tạm khóa chat đến {{time}} · còn {{left}}"
+    "timeoutLeft": "Bạn bị tạm khóa chat đến {{time}} · còn {{left}}",
+    "guestPlaceholder": "Gửi tin với tên {{name}}",
+    "guestLogin": "Đăng nhập để chat khi chế độ này bật"
   },
   "error": {
     "slow_other": "Chế độ chậm đang bật. Bạn gửi lại sau {{count}} giây.",
@@ -141,5 +144,19 @@
   "blocked": {
     "TERM": "Tin nhắn không được gửi do vi phạm quy tắc kênh.",
     "LINK": "Kênh này không cho phép gửi liên kết."
+  },
+  "guestName": {
+    "title": "Chọn biệt danh để trò chuyện",
+    "label": "Biệt danh",
+    "hint": "3–20 ký tự: chữ, số, khoảng trắng, _ - . Mọi người sẽ thấy nhãn Khách cạnh tên bạn.",
+    "save": "Bắt đầu trò chuyện",
+    "change": "Đổi biệt danh",
+    "error": {
+      "REQUIRED": "Hãy nhập biệt danh.",
+      "LENGTH": "Biệt danh cần 3–20 ký tự.",
+      "FORMAT": "Chỉ dùng chữ, số, khoảng trắng và _ - .",
+      "TAKEN": "Tên này đã có người dùng hoặc được dành riêng.",
+      "BLOCKED": "Biệt danh có từ bị kênh chặn."
+    }
   }
 }

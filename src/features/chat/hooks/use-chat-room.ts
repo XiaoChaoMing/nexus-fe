@@ -5,10 +5,11 @@ import { chatApi } from '@/features/chat/api/chat-api'
 import { useEmotes } from '@/features/chat/hooks/use-emotes'
 import { isEmoteLocked } from '@/features/billing/lib/state'
 import { usePaymentEvents } from '@/features/billing/stores/subscribe-store'
-import { chatReducer, initialChatState, recentChatters, type ChatState, type IncomingEvent } from '@/features/chat/lib/chat-state'
+import { chatReducer, initialChatState, LOCAL_GUEST_ID, recentChatters, type ChatState, type IncomingEvent } from '@/features/chat/lib/chat-state'
 import { checkDraft, localFragments } from '@/features/chat/lib/compose'
 import { CHAT_LIMITS } from '@/features/chat/lib/constants'
 import { composerView, errorEffect, exemptFromSlow, type ComposerView, type ConnectionView } from '@/features/chat/lib/errors'
+import { guestName as savedGuestName, rememberGuestName, type GuestNameError } from '@/features/chat/lib/guest-name'
 import { parseChatEvent, parseChatSnapshot } from '@/features/chat/lib/parse'
 import type { ChatMessage } from '@/features/chat/types'
 import { randomUuid } from '@/features/streams/lib/anon-id'
@@ -35,6 +36,13 @@ export type ChatRoom = {
   reconnect: () => void
   /** A moderation call was refused (role removed): hide the tools until the next snapshot. */
   modLost: () => void
+  /** Guest chat: the nickname this browser chats under (null until chosen; always null when signed in). */
+  guestName: string | null
+  /** The nickname dialog is open; `error` is the server's refusal, `resend` sends the draft once a name is saved. */
+  namePrompt: { error: GuestNameError | null; resend: boolean } | null
+  askGuestName: () => void
+  saveGuestName: (name: string) => void
+  closeNamePrompt: () => void
 }
 
 type Options = {
@@ -111,6 +119,10 @@ export function useChatRoom({ streamId, channelId, status, endedOnArrival }: Opt
   useEffect(() => {
     meRef.current = me
   })
+  // A ref too: the dialog saves a name and sends the draft in the same click, before a re-render.
+  const [guestName, setGuestName] = useState<string | null>(() => savedGuestName())
+  const guestNameRef = useRef(guestName)
+  const [namePrompt, setNamePrompt] = useState<ChatRoom['namePrompt']>(null)
 
   const clearTimer = useCallback((clientMsgId: string) => {
     const t = timers.current.get(clientMsgId)
@@ -181,6 +193,7 @@ export function useChatRoom({ streamId, channelId, status, endedOnArrival }: Opt
         // A line refused by auto-mod stays in the list; the input is not refilled with it.
         if (body && !effect.blocked) setReturned({ body, nonce: Date.now() })
         if (effect.login) gated({ type: 'chat', params: { streamId } })
+        if (effect.guestName) setNamePrompt({ error: effect.guestName, resend: true })
         dispatch({ type: 'rejected', clientMsgId: err.ref, effect })
 
         return
@@ -215,6 +228,7 @@ export function useChatRoom({ streamId, channelId, status, endedOnArrival }: Opt
     lock: state.lock,
     cooldownUntil: state.cooldownUntil,
     now,
+    mode: state.room?.mode,
   })
 
   const armAckTimer = useCallback((clientMsgId: string) => {
@@ -235,16 +249,26 @@ export function useChatRoom({ streamId, channelId, status, endedOnArrival }: Opt
 
         return false
       }
-      if (view.kind !== 'ready' || view.cooldownSec > 0 || !me || !topic) return false
-      const check = checkDraft(draft)
+      if (view.kind !== 'ready' || view.cooldownSec > 0 || !topic) return false
+      const nickname = me ? null : guestNameRef.current
+      const check = checkDraft(draft, me ? CHAT_LIMITS.maxChars : CHAT_LIMITS.guestMaxChars)
       if (!check.ok) return false
+      // A guest's first message: ask for a nickname, the draft stays in the input.
+      if (!me && !nickname) {
+        setNamePrompt({ error: null, resend: true })
+
+        return false
+      }
 
       const clientMsgId = randomUuid()
       const snapshotMe = state.me
+      const author: ChatMessage['user'] = me
+        ? { id: me.id, username: me.username, displayName: user?.displayName || me.username, color: snapshotMe?.color ?? null, badges: snapshotMe?.badges ?? [] }
+        : { id: LOCAL_GUEST_ID, username: '', displayName: nickname ?? '', color: snapshotMe?.color ?? null, badges: ['GUEST'] }
       const message: ChatMessage = {
         id: `local:${clientMsgId}`,
         streamId,
-        user: { id: me.id, username: me.username, displayName: user?.displayName || me.username, color: snapshotMe?.color ?? null, badges: snapshotMe?.badges ?? [] },
+        user: author,
         body: check.body,
         fragments: localFragments(check.body, byCode),
         type: 'NORMAL',
@@ -253,10 +277,11 @@ export function useChatRoom({ streamId, channelId, status, endedOnArrival }: Opt
         pinned: false,
         clientMsgId,
       }
-      const slowSec = exemptFromSlow(snapshotMe?.role) ? 0 : (state.room?.mode.slowSec ?? 0)
+      const roomSlow = state.room?.mode.slowSec ?? 0
+      const slowSec = !me ? Math.max(roomSlow, CHAT_LIMITS.guestSlowSec) : exemptFromSlow(snapshotMe?.role) ? 0 : roomSlow
       bodies.current.set(clientMsgId, check.body)
       dispatch({ type: 'send', message, clientMsgId, slowSec, now: Date.now() })
-      if (realtime().send(topic, 'message', { body: check.body }, clientMsgId)) armAckTimer(clientMsgId)
+      if (realtime().send(topic, 'message', frameData(check.body, nickname), clientMsgId)) armAckTimer(clientMsgId)
       else dispatch({ type: 'ackTimeout', clientMsgId })
 
       return true
@@ -270,11 +295,20 @@ export function useChatRoom({ streamId, channelId, status, endedOnArrival }: Opt
       if (!body || !topic) return
       dispatch({ type: 'retry', clientMsgId })
       // Same clientMsgId: the server drops it if the first attempt did arrive (BR07, E15).
-      if (realtime().send(topic, 'message', { body }, clientMsgId)) armAckTimer(clientMsgId)
+      if (realtime().send(topic, 'message', frameData(body, meRef.current ? null : guestNameRef.current), clientMsgId)) armAckTimer(clientMsgId)
       else dispatch({ type: 'ackTimeout', clientMsgId })
     },
     [topic, armAckTimer],
   )
+
+  const askGuestName = useCallback(() => setNamePrompt({ error: null, resend: false }), [])
+  const closeNamePrompt = useCallback(() => setNamePrompt(null), [])
+  const saveGuestName = useCallback((name: string) => {
+    rememberGuestName(name)
+    guestNameRef.current = savedGuestName()
+    setGuestName(guestNameRef.current)
+    setNamePrompt(null)
+  }, [])
 
   const setPaused = useCallback((paused: boolean) => dispatch({ type: 'scroll', paused }), [])
   const modLost = useCallback(() => dispatch({ type: 'modLost' }), [])
@@ -294,5 +328,30 @@ export function useChatRoom({ streamId, channelId, status, endedOnArrival }: Opt
     dispatch({ type: 'subscribed', tier: sub.tier })
   }, [payment, channelId])
 
-  return { streamId, channelId, state, connection, view, me, chatters, returned, send, retry, setPaused, clearNotice, reconnect, modLost }
+  return {
+    streamId,
+    channelId,
+    state,
+    connection,
+    view,
+    me,
+    chatters,
+    returned,
+    send,
+    retry,
+    setPaused,
+    clearNotice,
+    reconnect,
+    modLost,
+    guestName: me ? null : guestName,
+    namePrompt: me ? null : namePrompt,
+    askGuestName,
+    saveGuestName,
+    closeNamePrompt,
+  }
+}
+
+/** `send.data`: a guest's message carries its nickname (TSD guest chat §4.5). */
+function frameData(body: string, guestName: string | null) {
+  return guestName ? { body, guestName } : { body }
 }

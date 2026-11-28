@@ -15,11 +15,11 @@ export function lineCount(text: string): number {
   return text.split('\n').length
 }
 
-/** E04/E05, BR03: trimmed, not empty, ≤ 500 characters, ≤ 3 lines. */
-export function checkDraft(draft: string): DraftCheck {
+/** E04/E05, BR03: trimmed, not empty, ≤ 500 characters (200 for a guest), ≤ 3 lines. */
+export function checkDraft(draft: string, maxChars: number = CHAT_LIMITS.maxChars): DraftCheck {
   const body = draft.trim()
   if (!body) return { ok: false, reason: 'empty' }
-  if (charCount(body) > CHAT_LIMITS.maxChars) return { ok: false, reason: 'tooLong' }
+  if (charCount(body) > maxChars) return { ok: false, reason: 'tooLong' }
   if (lineCount(body) > CHAT_LIMITS.maxLines) return { ok: false, reason: 'tooManyLines' }
 
   return { ok: true, body }
@@ -30,9 +30,9 @@ export function canAddLine(draft: string): boolean {
   return lineCount(draft) < CHAT_LIMITS.maxLines
 }
 
-/** §9B: the counter shows from 400 characters. */
-export function showCounter(draft: string): boolean {
-  return charCount(draft) >= CHAT_LIMITS.counterFrom
+/** §9B: the counter shows from 400 characters (160 for a guest). */
+export function showCounter(draft: string, from: number = CHAT_LIMITS.counterFrom): boolean {
+  return charCount(draft) >= from
 }
 
 export type MentionQuery = { start: number; end: number; query: string }

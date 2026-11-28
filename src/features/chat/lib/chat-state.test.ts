@@ -154,7 +154,7 @@ describe('chatReducer — room', () => {
     type: 'snapshot',
     now: 0,
     snapshot: {
-      room: { status: 'OPEN', mode: { slowSec: 0, followersMin: 10, subsOnly: false, blockLinks: false }, pinned: null },
+      room: { status: 'OPEN', mode: { slowSec: 0, followersMin: 10, subsOnly: false, blockLinks: false, guestChat: false }, pinned: null },
       me: { role: 'VIEWER', badges: [], color: null, canSend: false, reason: 'CHAT_FOLLOWERS_ONLY', retryAfterSec: null, until: null, requiredMin: 10, canModerate: false, restriction: null, subTier: 0, emoteTier: 0, ...over },
     },
   })
@@ -162,7 +162,7 @@ describe('chatReducer — room', () => {
   it('takes the lock from the snapshot and drops it when the mode is switched off', () => {
     let s = run(ready, snapshot())
     expect(s.lock).toEqual({ kind: 'followers', requiredMin: 10 })
-    s = run(s, batch({ type: 'mode_change', mode: { slowSec: 0, followersMin: null, subsOnly: false, blockLinks: false } }))
+    s = run(s, batch({ type: 'mode_change', mode: { slowSec: 0, followersMin: null, subsOnly: false, blockLinks: false, guestChat: false } }))
     expect(s.lock).toBeNull()
     expect(s.items.at(-1)).toMatchObject({ kind: 'notice', notice: { type: 'mode' } })
   })
@@ -173,7 +173,7 @@ describe('chatReducer — room', () => {
   })
 
   it('ignores a mode_change that changes nothing', () => {
-    const s = run(ready, snapshot(), batch({ type: 'mode_change', mode: { slowSec: 0, followersMin: 10, subsOnly: false, blockLinks: false } }))
+    const s = run(ready, snapshot(), batch({ type: 'mode_change', mode: { slowSec: 0, followersMin: 10, subsOnly: false, blockLinks: false, guestChat: false } }))
     expect(s.items).toHaveLength(0)
   })
 
@@ -209,7 +209,7 @@ describe('chatReducer — moderation (GĐ5)', () => {
     type: 'snapshot',
     now: 0,
     snapshot: {
-      room: { status: 'OPEN', mode: { slowSec: 0, followersMin: null, subsOnly: false, blockLinks: false }, pinned },
+      room: { status: 'OPEN', mode: { slowSec: 0, followersMin: null, subsOnly: false, blockLinks: false, guestChat: false }, pinned },
       me: { role: 'VIEWER', badges: [], color: null, canSend: true, reason: null, retryAfterSec: null, until: null, requiredMin: null, canModerate: false, restriction: null, subTier: 0, emoteTier: 0 },
     },
   })
@@ -274,7 +274,7 @@ describe('chatReducer — moderation (GĐ5)', () => {
       type: 'snapshot',
       now: Date.parse('2026-10-15T10:00:00Z'),
       snapshot: {
-        room: { status: 'OPEN', mode: { slowSec: 0, followersMin: null, subsOnly: false, blockLinks: true }, pinned: null },
+        room: { status: 'OPEN', mode: { slowSec: 0, followersMin: null, subsOnly: false, blockLinks: true, guestChat: false }, pinned: null },
         me: { role: 'MODERATOR', badges: [], color: null, canSend: true, reason: null, retryAfterSec: null, until: null, requiredMin: null, canModerate: true, restriction: { type: 'TIMEOUT', until: '2026-10-15T10:05:00Z' }, subTier: 0, emoteTier: 1 },
       },
     })
@@ -285,7 +285,7 @@ describe('chatReducer — moderation (GĐ5)', () => {
 
   it('a mode change of blockLinks only updates the mode silently', () => {
     let s = run(ready, room())
-    s = run(s, batch({ type: 'mode_change', mode: { slowSec: 0, followersMin: null, subsOnly: false, blockLinks: true } }))
+    s = run(s, batch({ type: 'mode_change', mode: { slowSec: 0, followersMin: null, subsOnly: false, blockLinks: true, guestChat: false } }))
     expect(s.room?.mode.blockLinks).toBe(true)
     expect(s.items).toHaveLength(0)
   })

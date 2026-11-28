@@ -8,6 +8,7 @@ import { GiftButton } from '@/features/billing/components/gift-dialog'
 import { SubscribeButton } from '@/features/billing/components/subscribe-button'
 import { useOpenSubscribe } from '@/features/billing/hooks/use-open-subscribe'
 import { EmotePicker } from '@/features/chat/components/emote-picker'
+import { GuestNameDialog } from '@/features/chat/components/guest-name-dialog'
 import { usernameColor } from '@/features/chat/lib/appearance'
 import type { ChatRoom } from '@/features/chat/hooks/use-chat-room'
 import { useModeText } from '@/features/chat/hooks/use-mode-text'
@@ -29,7 +30,7 @@ let handledFocusRequest = 0
 const NOTICE_HIDE_MS = 6000
 
 /** BR30: the reason sending is closed, written in the input itself (§9B table, brief C2). */
-function usePlaceholder(view: ComposerView, now: number): string {
+function usePlaceholder(view: ComposerView, now: number, guestName: string | null): string {
   const { t } = useTranslation('chat')
   const { duration } = useModeText()
   const { t: tm } = useTranslation('moderation')
@@ -41,9 +42,9 @@ function usePlaceholder(view: ComposerView, now: number): string {
 
   switch (view.kind) {
     case 'ready':
-      return t('input.placeholder')
+      return guestName ? t('input.guestPlaceholder', { name: guestName }) : t('input.placeholder')
     case 'guest':
-      return t('input.guest')
+      return view.byMode ? t('input.guestLogin') : t('input.guest')
     case 'offline':
       return t(`input.${view.reason}`)
     case 'locked':
@@ -166,7 +167,8 @@ type InputProps = {
 /**
  * Input/Chat (NXL-B §9B, brief C0): Enter sends, Shift+Enter adds a line (≤ 3), counter from 400/500, emote
  * picker, @mention suggestions, slow-mode countdown on the send button, reasons as placeholders. Guests get a
- * button that opens the login modal (AF10). `/` focuses it; player shortcuts are off while typing (BR29).
+ * button that opens the login modal (AF10), or with guest chat on the input under a nickname (200 characters).
+ * `/` focuses it; player shortcuts are off while typing (BR29).
  */
 export function ChatInput({ room, channel, modeBar, leading, inTab = false }: InputProps) {
   const { t } = useTranslation('chat')
@@ -184,16 +186,19 @@ export function ChatInput({ room, channel, modeBar, leading, inTab = false }: In
   const ticking = (notice && 'untilMs' in notice) || (view.kind === 'ready' && view.cooldownSec > 0)
   const timedOut = view.kind === 'locked' && view.lock.kind === 'timeout'
   const now = useNow(ticking || timedOut ? 500 : 60_000)
-  const placeholder = usePlaceholder(view, now)
+  const placeholder = usePlaceholder(view, now, room.guestName)
+  // Guest chat: shorter messages, no @mention (the server does not resolve a guest's mentions).
+  const guest = room.me === null
+  const maxChars = guest ? CHAT_LIMITS.guestMaxChars : CHAT_LIMITS.maxChars
 
   const enabled = view.kind === 'ready'
-  const mention = enabled ? mentionAt(draft, caret) : null
+  const mention = enabled && !guest ? mentionAt(draft, caret) : null
   // Opens on "@" + at least one character (Components GĐ3 · Chat).
   const suggestions = mention && mention.query.length > 0 && mention.start !== dismissedAt ? suggestMentions(room.chatters, mention.query) : []
   const open = suggestions.length > 0
-  const tooLong = charCount(draft) > CHAT_LIMITS.maxChars
+  const tooLong = charCount(draft) > maxChars
   const tooManyLines = lineCount(draft) > CHAT_LIMITS.maxLines
-  const canSend = enabled && view.cooldownSec === 0 && checkDraft(draft).ok
+  const canSend = enabled && view.cooldownSec === 0 && checkDraft(draft, maxChars).ok
 
   // A refused message comes back to an empty input (BR26), never over what is being typed.
   const [returnSeen, setReturnSeen] = useState(room.returned?.nonce ?? null)
@@ -308,7 +313,7 @@ export function ChatInput({ room, channel, modeBar, leading, inTab = false }: In
           data-testid="chat-guest-input"
         >
           <LogInIcon className="size-4.5" aria-hidden />
-          {t('input.guest')}
+          {placeholder}
         </button>
       </>,
     )
@@ -316,9 +321,9 @@ export function ChatInput({ room, channel, modeBar, leading, inTab = false }: In
 
   const lock = view.kind === 'locked' ? view.lock : null
   const cooldown = view.kind === 'ready' ? view.cooldownSec : 0
-  const counter = showCounter(draft)
+  const counter = showCounter(draft, guest ? CHAT_LIMITS.guestCounterFrom : CHAT_LIMITS.counterFrom)
   const hint = tooLong
-    ? t('input.tooLong', { max: CHAT_LIMITS.maxChars })
+    ? t('input.tooLong', { max: maxChars })
     : tooManyLines
       ? t('input.tooManyLines', { max: CHAT_LIMITS.maxLines })
       : !enabled && draft
@@ -344,6 +349,29 @@ export function ChatInput({ room, channel, modeBar, leading, inTab = false }: In
       </span>
       {notice ? <InlineNotice id={helpId} notice={notice} now={now} onClose={room.clearNotice} /> : hint && <DraftHint id={helpId} warn={tooLong || tooManyLines}>{hint}</DraftHint>}
       {modeBar}
+      {room.namePrompt && (
+        <GuestNameDialog
+          error={room.namePrompt.error}
+          initial={room.guestName}
+          returnFocus={ref}
+          onClose={room.closeNamePrompt}
+          onSave={(name) => {
+            const resend = room.namePrompt?.resend
+            room.saveGuestName(name)
+            if (resend) submit()
+          }}
+        />
+      )}
+      {guest && room.guestName && view.kind !== 'offline' && (
+        <button
+          type="button"
+          onClick={room.askGuestName}
+          className="self-start rounded-sm text-label-sm font-semibold text-primary outline-none hover:underline focus-visible:outline-2 focus-visible:outline-ring max-md:min-h-11"
+          data-testid="guest-name-change"
+        >
+          {t('guestName.change')}
+        </button>
+      )}
       <div className="flex items-end gap-2">
         {leading}
         <div className="relative min-w-0 flex-1">
@@ -369,7 +397,7 @@ export function ChatInput({ room, channel, modeBar, leading, inTab = false }: In
               onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
               onKeyDown={onKeyDown}
               disabled={!enabled}
-              maxLength={CHAT_LIMITS.maxChars}
+              maxLength={maxChars}
               placeholder={placeholder}
               aria-label={t('input.label')}
               aria-describedby={notice || hint ? helpId : undefined}
@@ -387,7 +415,7 @@ export function ChatInput({ room, channel, modeBar, leading, inTab = false }: In
             />
             {counter && enabled && (
               <span className={cn('shrink-0 px-1 py-2.25 text-caption font-semibold tabular-nums', tooLong ? 'text-destructive-text' : 'text-warning')} aria-live="polite" data-testid="chat-counter">
-                {charCount(draft)}/{CHAT_LIMITS.maxChars}
+                {charCount(draft)}/{maxChars}
               </span>
             )}
             {action}
@@ -396,7 +424,7 @@ export function ChatInput({ room, channel, modeBar, leading, inTab = false }: In
                 disabled={!enabled}
                 channel={channel ? { id: channel.id, name: channel.displayName || channel.handle } : null}
                 me={state.me}
-                onSubscribe={() => channel && openSubscribe(channel, { signedIn: true })}
+                onSubscribe={() => channel && openSubscribe(channel, { signedIn: !guest })}
                 onPick={(code) => {
                   // The picker stays open (several emotes in a row): insert without moving the focus.
                   const next = insertToken(draft, Math.min(caret, draft.length), code)

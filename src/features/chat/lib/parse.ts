@@ -41,7 +41,7 @@ function num(v: unknown): number | null {
   return null
 }
 
-const BADGES: readonly ChatBadge[] = ['STREAMER', 'MODERATOR', 'VIP', 'SUB_T1', 'SUB_T2', 'SUB_T3', 'VERIFIED']
+const BADGES: readonly ChatBadge[] = ['STREAMER', 'MODERATOR', 'VIP', 'SUB_T1', 'SUB_T2', 'SUB_T3', 'VERIFIED', 'GUEST']
 const BADGE_ALIASES: Record<string, ChatBadge> = {
   BROADCASTER: 'STREAMER',
   OWNER: 'STREAMER',
@@ -108,6 +108,7 @@ export function parseMode(v: unknown): ChatMode {
     followersMin: followers !== null && followers >= 0 ? Math.round(followers) : null,
     subsOnly: r.subsOnly === true,
     blockLinks: r.blockLinks === true,
+    guestChat: r.guestChat === true,
   }
 }
 

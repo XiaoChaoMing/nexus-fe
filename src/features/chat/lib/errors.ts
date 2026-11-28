@@ -1,4 +1,5 @@
-import type { ChatMe, RoomStatus } from '@/features/chat/types'
+import { GUEST_NAME_ERRORS, type GuestNameError } from '@/features/chat/lib/guest-name'
+import type { ChatMe, ChatMode, RoomStatus } from '@/features/chat/types'
 
 /**
  * NXL-B §5 / §13 error table → what the chat UI shows. Codes from a refused `send` (WS `error` with `ref`) and
@@ -41,6 +42,8 @@ export type ErrorEffect = {
   lock?: ChatLock
   /** UNAUTHORIZED: open the login modal (AF10). */
   login?: boolean
+  /** A guest's nickname was refused (`VALIDATION_FAILED details.guestName`): ask for another one. */
+  guestName?: GuestNameError
 }
 
 /** When the server gives no wait for a 429-like refusal. */
@@ -95,8 +98,12 @@ export function errorEffect(code: string, details: Record<string, unknown> = {},
       return { lock: { kind: 'disabled' } }
     case 'UNAUTHORIZED':
       return { login: true }
-    case 'VALIDATION_FAILED':
-      return { notice: { kind: 'invalid' } }
+    case 'VALIDATION_FAILED': {
+      const reason = stringDetail(details, 'guestName')
+      if (reason === null) return { notice: { kind: 'invalid' } }
+
+      return { guestName: (GUEST_NAME_ERRORS as readonly string[]).includes(reason) ? (reason as GuestNameError) : 'FORMAT' }
+    }
     case 'CHAT_CONTENT_BLOCKED': {
       const reason: BlockedReason = stringDetail(details, 'reason') === 'LINK' ? 'LINK' : 'TERM'
 
@@ -141,7 +148,8 @@ export type ConnectionView = 'connecting' | 'open' | 'reconnecting' | 'failed' |
 
 /** What the input shows (NXL-B §9B/§9C). */
 export type ComposerView =
-  | { kind: 'guest' }
+  /** Sign-in button; `byMode`: guest chat is on but Followers-only / Subs-only needs an account. */
+  | { kind: 'guest'; byMode?: true }
   | { kind: 'offline'; reason: 'connecting' | 'reconnecting' | 'failed' | 'unavailable' }
   | { kind: 'locked'; lock: ChatLock }
   | { kind: 'ready'; cooldownSec: number }
@@ -155,6 +163,8 @@ export type ComposerInput = {
   lock: ChatLock | null
   cooldownUntil: number | null
   now: number
+  /** The room's modes: with guest chat on, a signed-out viewer gets the input like anyone else. */
+  mode?: ChatMode | null
 }
 
 /** A lock that has run out (timeout reached) no longer applies (AF07: re-enabled without reloading). */
@@ -170,7 +180,11 @@ export function composerView(i: ComposerInput): ComposerView {
   if (i.roomStatus === 'NOT_OPEN') return { kind: 'locked', lock: { kind: 'notOpen' } }
   const lock = activeLock(i.lock, i.now)
   if (lock && (lock.kind === 'disabled' || lock.kind === 'readOnly' || lock.kind === 'closed' || lock.kind === 'notOpen')) return { kind: 'locked', lock }
-  if (!i.signedIn) return { kind: 'guest' }
+  if (!i.signedIn) {
+    if (!i.mode?.guestChat) return { kind: 'guest' }
+    // Followers-only and Subs-only can only be met with an account.
+    if (i.mode.followersMin !== null || i.mode.subsOnly || lock?.kind === 'followers' || lock?.kind === 'subs') return { kind: 'guest', byMode: true }
+  }
   if (i.connection === 'locked') return { kind: 'locked', lock: { kind: 'accountLocked' } }
   if (i.connection !== 'open') return { kind: 'offline', reason: i.connection }
   if (lock) return { kind: 'locked', lock }

@@ -11,13 +11,15 @@ export type ChatMode = {
   subsOnly: boolean
   /** GĐ5: links are refused (`CHAT_CONTENT_BLOCKED`, reason LINK) for people other than the owner, Mods and VIPs. */
   blockLinks: boolean
+  /** Signed-out viewers may chat under a nickname (guest chat, owner's switch; off by default). */
+  guestChat: boolean
 }
 
 /** The viewer's role in this room (`snapshot.me.role`). */
 export type ChatRole = 'STREAMER' | 'MODERATOR' | 'ADMIN' | 'VIP' | 'SUBSCRIBER' | 'VIEWER' | 'GUEST'
 
-/** Badges in BR15 order. Unknown values from the server are dropped. */
-export type ChatBadge = 'STREAMER' | 'MODERATOR' | 'VIP' | 'SUB_T1' | 'SUB_T2' | 'SUB_T3' | 'VERIFIED'
+/** Badges in BR15 order. Unknown values from the server are dropped. `GUEST` is the only sign of a guest author. */
+export type ChatBadge = 'STREAMER' | 'MODERATOR' | 'VIP' | 'SUB_T1' | 'SUB_T2' | 'SUB_T3' | 'VERIFIED' | 'GUEST'
 
 export type ChatMe = {
   role: ChatRole
@@ -89,5 +91,8 @@ export type Emote = {
 }
 
 export type ChatSettings = ChatMode & { updatedAt: string | null }
+
+/** `PUT chat-settings`: `guestChat` left out keeps the server's value (only the owner may change it). */
+export type ChatSettingsInput = Omit<ChatMode, 'guestChat'> & { guestChat?: boolean }
 
 export type HistoryPage = { items: ChatMessage[]; nextCursor: string | null }

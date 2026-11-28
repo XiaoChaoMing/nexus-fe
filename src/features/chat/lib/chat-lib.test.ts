@@ -187,12 +187,12 @@ describe('parsing untrusted payloads', () => {
       me: { role: 'GUEST', reason: 'UNAUTHORIZED' },
     })
     expect(parseChatSnapshot({ room: {}, me: { canSend: false, reason: 'CHAT_SLOW_MODE', details: { retryAfterSec: '7' } } }).me?.retryAfterSec).toBe(7)
-    expect(parseChatSnapshot(null)).toEqual({ room: { status: 'OPEN', mode: { slowSec: 0, followersMin: null, subsOnly: false, blockLinks: false }, pinned: null }, me: null })
+    expect(parseChatSnapshot(null)).toEqual({ room: { status: 'OPEN', mode: { slowSec: 0, followersMin: null, subsOnly: false, blockLinks: false, guestChat: false }, pinned: null }, me: null })
   })
 
   it('parses chat events', () => {
     expect(parseChatEvent('ack', { clientMsgId: 'c', messageId: 'm' })).toEqual({ type: 'ack', clientMsgId: 'c', messageId: 'm' })
-    expect(parseChatEvent('mode_change', { slowSec: 5, followersMin: 0, subsOnly: false, blockLinks: false })).toEqual({ type: 'mode_change', mode: { slowSec: 5, followersMin: 0, subsOnly: false, blockLinks: false } })
+    expect(parseChatEvent('mode_change', { slowSec: 5, followersMin: 0, subsOnly: false, blockLinks: false })).toEqual({ type: 'mode_change', mode: { slowSec: 5, followersMin: 0, subsOnly: false, blockLinks: false, guestChat: false } })
     expect(parseChatEvent('room_state', { status: 'READ_ONLY' })).toEqual({ type: 'room_state', status: 'READ_ONLY' })
     expect(parseChatEvent('system', { type: 'MODE_CHANGE', text: 'x', meta: {} })).toBeNull()
     expect(parseChatEvent('system', { type: 'Mode_Change', text: 'x' })).toBeNull()

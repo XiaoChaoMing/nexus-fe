@@ -1,8 +1,8 @@
 import type { ChatBadge } from '@/features/chat/types'
 
-/** BR15: Streamer > Moderator > VIP > Subscriber (tier) > Verified; at most 3 per message. */
+/** BR15: Streamer > Moderator > VIP > Subscriber (tier) > Verified; at most 3 per message. Guest goes first: it is never dropped. */
 // Subscriber tiers share a slot (the integer part); the highest tier sorts first within it.
-const BADGE_RANK: Record<ChatBadge, number> = { STREAMER: 0, MODERATOR: 1, VIP: 2, SUB_T3: 3, SUB_T2: 3.1, SUB_T1: 3.2, VERIFIED: 4 }
+const BADGE_RANK: Record<ChatBadge, number> = { GUEST: -1, STREAMER: 0, MODERATOR: 1, VIP: 2, SUB_T3: 3, SUB_T2: 3.1, SUB_T1: 3.2, VERIFIED: 4 }
 export const MAX_BADGES = 3
 
 export function visibleBadges(badges: readonly ChatBadge[]): ChatBadge[] {

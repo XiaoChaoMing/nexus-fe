@@ -25,6 +25,14 @@ export const CHAT_LIMITS = {
   recentChatters: 50,
   /** AF01: "Gần đây" keeps this many emotes. */
   recentEmotes: 20,
+  /** Guest chat (TSD 2026-11-28 §4.8 defaults): characters per guest message, counter shown from 160. */
+  guestMaxChars: 200,
+  guestCounterFrom: 160,
+  /** CHAT_GUEST_SLOW: a guest sends at most one message per this many seconds. */
+  guestSlowSec: 10,
+  /** Guest nickname length (runes), same rule as chat-svc `GuestNameInput`. */
+  guestNameMin: 3,
+  guestNameMax: 20,
 } as const
 
 /** BR09: slow mode values (seconds, 0 = off). */
