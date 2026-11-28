@@ -8,14 +8,14 @@ import { registerAccount, type Account } from './gd5-helpers.ts'
  * the fake PSP of billing-svc (`BILLING_PAYMENT_PROVIDER=fake`, page on :8098) driven over HTTP, and the API reads
  * used to check what the UI shows.
  *
- * The CLIs default to the compose stack; a local stack sets `E2E_CHAT_CLI` / `E2E_BILLING_CLI` to a command prefix.
+ * The CLIs default to the compose containers (`container_name` chat-1 / billing, binaries at `/chat` / `/billing`); a
+ * stack run another way sets `E2E_CHAT_CLI` / `E2E_BILLING_CLI` to a command prefix.
  * `E2E_BILLING_SQL` (a command that runs one SQL statement on `nxl_billing` and prints rows) lets `replayIpn` resend
  * the stored IPN of the charge itself; without it the IPN is rebuilt from the provider (`dev-ipn synth`).
  */
 
-const BE = process.env.E2E_BE_DIR ?? '../nexuslive-be'
-const CHAT_CLI = process.env.E2E_CHAT_CLI ?? `docker compose -f ${BE}/docker-compose.yml exec -T chat chat`
-const BILLING_CLI = process.env.E2E_BILLING_CLI ?? `docker compose -f ${BE}/docker-compose.yml exec -T billing billing`
+const CHAT_CLI = process.env.E2E_CHAT_CLI ?? 'docker exec -i chat-1 /chat'
+const BILLING_CLI = process.env.E2E_BILLING_CLI ?? 'docker exec -i billing /billing'
 
 function run(prefix: string, args: string[]): { code: number; out: string } {
   const [cmd, ...rest] = prefix.split(/\s+/).filter(Boolean)

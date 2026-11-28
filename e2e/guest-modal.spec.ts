@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { apiContext, apiRegister, SEED_CREATOR, SEED_PASSWORD, uniqueUser } from './helpers.ts'
+import { apiContext, apiRegister, APP_URL, SEED_CREATOR, SEED_PASSWORD, uniqueUser } from './helpers.ts'
 
 /**
  * Guest mode (TSD GĐ1 S5, NXL-D BR-D10): a gated action opens the login modal on the current page, the action
@@ -61,7 +61,7 @@ test('deep link /login?returnTo= returns to an internal path only', async ({ pag
   await page.getByLabel('Email hoặc tên người dùng').fill(SEED_CREATOR)
   await page.getByLabel('Mật khẩu').fill(SEED_PASSWORD)
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
-  await expect(page).toHaveURL(/localhost:5173\/$/)
+  await expect(page).toHaveURL(`${APP_URL}/`)
 })
 
 test.describe('mobile', () => {

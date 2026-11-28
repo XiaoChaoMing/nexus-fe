@@ -5,6 +5,9 @@ import { defineConfig, devices } from '@playwright/test'
  * separately, e.g. `make nxl-up-all` (edge) or `make nxl-media-up` in nexuslive-be. The dev server is started here.
  * E2E_PUBLISH_CMD (optional) publishes a test stream with the key the test creates.
  */
+/** Same default as `APP_URL` in e2e/helpers.ts; another port (a second dev server) sets E2E_BASE_URL. */
+const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:5173'
+
 export default defineConfig({
   testDir: 'e2e',
   timeout: 180_000,
@@ -13,7 +16,7 @@ export default defineConfig({
   workers: 1,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL,
     trace: 'retain-on-failure',
     // Selectors use the Vietnamese copy; the UI follows the browser language on first visit.
     locale: 'vi-VN',
@@ -22,7 +25,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], locale: 'vi-VN' } }],
   webServer: {
     command: 'pnpm dev --strictPort',
-    url: 'http://localhost:5173',
+    url: baseURL,
     reuseExistingServer: true,
   },
 })
