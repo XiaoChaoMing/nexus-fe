@@ -6,8 +6,9 @@ import { realtimeUrl } from './realtime'
 
 describe('parseServerFrame', () => {
   it('reads ready with the heartbeat, defaulting to 25 s', () => {
-    expect(parseServerFrame('{"op":"ready","connId":"c1","userId":null,"heartbeatSec":25}')).toEqual({ op: 'ready', connId: 'c1', userId: null, heartbeatSec: 25 })
-    expect(parseServerFrame('{"op":"ready","connId":"c1","userId":"u1"}')).toMatchObject({ userId: 'u1', heartbeatSec: 25 })
+    expect(parseServerFrame('{"op":"ready","connId":"c1","userId":null,"heartbeatSec":25}')).toEqual({ op: 'ready', connId: 'c1', userId: null, guestKey: null, heartbeatSec: 25 })
+    expect(parseServerFrame('{"op":"ready","connId":"c1","userId":"u1"}')).toMatchObject({ userId: 'u1', guestKey: null, heartbeatSec: 25 })
+    expect(parseServerFrame('{"op":"ready","connId":"c1","userId":null,"guestKey":"gk1","heartbeatSec":25}')).toMatchObject({ userId: null, guestKey: 'gk1' })
   })
 
   it('reads subscribed with its snapshot', () => {

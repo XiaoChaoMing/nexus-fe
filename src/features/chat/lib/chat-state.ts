@@ -135,8 +135,8 @@ function sameMode(a: ChatMode, b: ChatMode): boolean {
 export const LOCAL_GUEST_ID = 'guest'
 
 /**
- * The viewer's own id: the account's, or for a guest the key the server put on a line sent from this page (the
- * client is never told its guest key otherwise).
+ * The viewer's own id: the account's or the guest key from `ready`; without either (an older server), the key the
+ * server put on a guest line sent from this page.
  */
 function selfId(state: ChatState, myId: string | null): string | null {
   if (myId !== null) return myId
@@ -233,7 +233,7 @@ function isOwnPending(i: ChatItem, message: ChatMessage, myId: string | null): b
   if (message.clientMsgId) return i.clientMsgId === message.clientMsgId
   if (i.message.body !== message.body) return false
   if (myId !== null) return message.user.id === myId
-  // A guest does not know its key: same nickname under the GUEST badge.
+  // A guest whose key is unknown (older server): same nickname under the GUEST badge.
   const guest = (m: ChatMessage) => m.user.badges.includes('GUEST')
 
   return guest(i.message) && guest(message) && i.message.user.displayName === message.user.displayName

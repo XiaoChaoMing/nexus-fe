@@ -64,6 +64,12 @@
 - Menu tin trên chính dòng của khách vẫn có Báo cáo / Ẩn (client không biết dòng nào là của mình trước khi có key);
   Báo cáo của khách đi qua modal đăng nhập như trước.
 
+**Bổ sung sau duyệt (TSD v1.2, chủ dự án đồng ý 2026-11-28):** `ready.guestKey` được parse (`protocol.ts`), lưu trên
+`RealtimeClient.guestKey` và dùng làm `myId` cho khách (`use-chat-room.ts`). Khách bị timeout/ban bị khóa ô nhập ngay cả khi
+chưa gửi tin nào; `isOwnPending` so theo `guestKey` thay vì biệt danh. Cách suy từ dòng đã gửi giữ lại làm dự phòng khi server
+cũ không gửi `guestKey`. Test mới: parse `guestKey`, khóa ô nhập trước tin đầu tiên. `pnpm typecheck`, `pnpm lint`,
+`pnpm test` (44 file, 471 test): pass.
+
 ## 3. Sự cố
 
 - Không có. Các fixture `ChatMode` trong `chat-state.test.ts`, `chat-sub.test.ts`, `chat-lib.test.ts` và kỳ vọng

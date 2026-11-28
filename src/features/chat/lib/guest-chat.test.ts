@@ -209,6 +209,11 @@ describe('chatReducer for a guest', () => {
     expect(s.lock).toBeNull()
   })
 
+  it('a guest told its key by ready is locked by its timeout before sending anything', () => {
+    const known: ChatAction = { type: 'batch', events: [{ type: 'user_cleared', userId: 'gkey-1', reason: 'timeout', until: '2026-11-28T10:10:00Z' }], myId: 'gkey-1', myUsername: null }
+    expect(run(ready, known).lock).toEqual({ kind: 'timeout', until: '2026-11-28T10:10:00Z' })
+  })
+
   it('a guest that sent nothing yet is not locked by another guest', () => {
     const s = run(ready, batch({ type: 'message', message: guestLine() }), batch({ type: 'user_cleared', userId: 'gkey-1', reason: 'ban', until: null }))
     expect(s.lock).toBeNull()

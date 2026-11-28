@@ -10,7 +10,8 @@ export type ClientFrame =
   | { op: 'ping' }
   | { op: 'send'; topic: string; type: string; data: unknown; clientMsgId: string }
 
-export type ReadyFrame = { op: 'ready'; connId: string; userId: string | null; heartbeatSec: number }
+/** `guestKey`: set for a guest only, the id its own messages carry. */
+export type ReadyFrame = { op: 'ready'; connId: string; userId: string | null; guestKey: string | null; heartbeatSec: number }
 export type SubscribedFrame = { op: 'subscribed'; topic: string; seq: number; snapshot?: unknown }
 /** `seq` is absent on per-connection events (the `ack` of a sent message); `topic` is '' when the server omits it. */
 export type EventFrame = { op: 'event'; topic: string; seq: number | null; type: string; data: unknown; ts: string | null }
@@ -61,7 +62,7 @@ export function parseServerFrame(raw: unknown): ServerFrame | null {
     case 'ready': {
       const hb = typeof v.heartbeatSec === 'number' && v.heartbeatSec > 0 ? v.heartbeatSec : DEFAULT_HEARTBEAT_SEC
 
-      return { op: 'ready', connId: str(v.connId) ?? '', userId: str(v.userId), heartbeatSec: hb }
+      return { op: 'ready', connId: str(v.connId) ?? '', userId: str(v.userId), guestKey: str(v.guestKey), heartbeatSec: hb }
     }
     case 'pong':
       return { op: 'pong' }

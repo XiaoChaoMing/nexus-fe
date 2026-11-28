@@ -94,6 +94,7 @@ export class RealtimeClient {
   /** A 4001 triggers one token refresh; set again only once a connection got `ready`. */
   private reauthTried = false
   userId: string | null = null
+  guestKey: string | null = null
 
   constructor(opts: RealtimeClientOptions) {
     this.opts = {
@@ -250,6 +251,7 @@ export class RealtimeClient {
         const first = !this.ready
         this.ready = true
         this.userId = frame.userId
+        this.guestKey = frame.guestKey
         if (!first) return // answer to a token renewal
         this.attempt = 0
         this.reauthTried = false

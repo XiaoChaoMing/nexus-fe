@@ -132,7 +132,7 @@ export function useChatRoom({ streamId, channelId, status, endedOnArrival }: Opt
 
   const enqueue = useFrameBatch<IncomingEvent>((events) => {
     for (const ev of events) if (ev.type === 'ack') clearTimer(ev.clientMsgId)
-    dispatch({ type: 'batch', events, myId: meRef.current?.id ?? null, myUsername: meRef.current?.username ?? null })
+    dispatch({ type: 'batch', events, myId: meRef.current?.id ?? realtime().guestKey ?? null, myUsername: meRef.current?.username ?? null })
   })
 
   // History (API 01) on join and after a resync; an answer for a room we already left is dropped.
