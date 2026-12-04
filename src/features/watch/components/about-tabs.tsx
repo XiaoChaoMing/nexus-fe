@@ -51,15 +51,20 @@ export function AboutTabs({ channel, chat, flat = false, chatFirst = false }: Pr
   const initialRequest = useRef(focusRequest)
   const select = (next: string) => {
     setTab(next)
-    // The chat fills the screen under the (sticky) player with its input above the bottom bar.
+    // Tablet: bring the whole chat box into view. Phone: the page is one screen tall already (AppShell), a no-op.
     if (next === 'chat') requestAnimationFrame(() => document.getElementById('chat')?.scrollIntoView({ block: 'end', behavior: 'smooth' }))
   }
   useEffect(() => {
     if (withChat && focusRequest !== initialRequest.current) select('chat')
   }, [focusRequest, withChat])
+  const chatOpen = withChat && tab === 'chat'
 
   return (
-    <Tabs value={withChat ? tab : 'about'} onValueChange={select} className={cn('gap-0', !flat && 'rounded-panel border bg-surface')}>
+    <Tabs
+      value={withChat ? tab : 'about'}
+      onValueChange={select}
+      className={cn('gap-0', !flat && 'rounded-panel border bg-surface', chatOpen && 'max-md:min-h-0 max-md:flex-1')}
+    >
       <TabsList className={cn('h-12 px-4! md:px-5!', flat && 'gap-0')}>
         <TabsTrigger value="about" className={flat ? 'flex-1!' : undefined}>
           {t('tabs.about')}
@@ -74,7 +79,9 @@ export function AboutTabs({ channel, chat, flat = false, chatFirst = false }: Pr
         <About channel={channel} />
       </TabsContent>
       {withChat && (
-        <TabsContent value="chat" className="flex h-[calc(100dvh-56.25vw-10.5rem)] min-h-80 flex-none flex-col md:h-140">
+        // Phone: whatever is left under the player and the tabs, the message list scrolls inside and the input
+        // stays on the bottom edge (above the home indicator). Tablet: a fixed 560px box.
+        <TabsContent value="chat" className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)] md:h-140 md:flex-none md:pb-0">
           {chat}
         </TabsContent>
       )}

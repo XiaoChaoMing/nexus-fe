@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Stream } from '@/features/streams/types'
-import { featuredStream, thumbSrc, watchedPercent } from './featured'
+import type { Stream, Vod } from '@/features/streams/types'
+import { featuredSlides, featuredStream, slideKey, thumbSrc, watchedPercent } from './featured'
 
 const stream = (id: string, status: Stream['status'], startedAt: string | null): Stream => ({
   id,
@@ -49,5 +49,21 @@ describe('card helpers', () => {
   it('adds a per-minute cache buster', () => {
     expect(thumbSrc('/t.jpg', 120_000)).toBe('/t.jpg?t=2')
     expect(thumbSrc('/t.jpg?a=1', 60_000)).toBe('/t.jpg?a=1&t=1')
+  })
+})
+
+describe('featured carousel slides', () => {
+  const live = (id: string) => ({ id }) as Stream
+  const vod = (id: string) => ({ id }) as Vod
+
+  it('puts live broadcasts first and tops up with recordings', () => {
+    const slides = featuredSlides([live('a'), live('b')], [vod('x'), vod('y'), vod('z'), vod('w')], 5)
+    expect(slides.map(slideKey)).toEqual(['live-a', 'live-b', 'vod-x', 'vod-y', 'vod-z'])
+  })
+
+  it('keeps only live broadcasts when they fill the carousel, and copes with no data', () => {
+    expect(featuredSlides([live('a'), live('b'), live('c')], [vod('x')], 2).map(slideKey)).toEqual(['live-a', 'live-b'])
+    expect(featuredSlides(undefined, undefined)).toEqual([])
+    expect(featuredSlides([], [vod('x')]).map(slideKey)).toEqual(['vod-x'])
   })
 })

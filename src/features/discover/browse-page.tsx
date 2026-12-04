@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
-import { ArrowUpIcon, LayoutGridIcon, RadioTowerIcon, SearchXIcon, XIcon } from 'lucide-react'
+import { ArrowUpIcon, FilmIcon, LayoutGridIcon, RadioTowerIcon, SearchXIcon, XIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SkeletonStreamCard } from '@/components/ui/skeleton'
 import { useCategories } from '@/features/categories/api'
@@ -9,10 +9,12 @@ import { CATEGORY_GRID, CategoryCard, CategoryCardSkeleton } from '@/features/di
 import { FilterSelect, Pill, Segmented } from '@/features/discover/components/filter-select'
 import { useGroupLabel } from '@/features/discover/hooks/use-group-label'
 import { EmptyPanel, ErrorPanel, LoadMore } from '@/features/discover/components/list-states'
-import { useLiveList } from '@/features/discover/hooks/use-live-list'
+import { VOD_GRID, VodCard, VodCardSkeleton } from '@/features/discover/components/vod-card'
+import { useLiveList, useVodList } from '@/features/discover/hooks/use-live-list'
 import { addTag, browseSearch, categoryIdsOf, hasFilters, parseBrowseParams, type BrowseParams } from '@/features/discover/lib/browse-params'
 import { StreamCard } from '@/features/home/components/stream-card'
 import { STREAM_GRID } from '@/features/home/live-grid'
+import { streamsApi } from '@/features/streams/api/streams-api'
 import { useNow } from '@/hooks/use-now'
 
 /** A loaded list older than this offers "Có cập nhật mới" (K1). */
@@ -131,6 +133,40 @@ function LiveMode({ params, setParams }: { params: BrowseParams; setParams: (p: 
   )
 }
 
+/** Uploaded videos and recordings of ended broadcasts, newest first; a group pill keeps its categories' VODs. */
+function VideosMode({ group }: { group: CategoryGroup | null }) {
+  const { t } = useTranslation('discover')
+  const now = useNow(60_000)
+  const categories = useCategories()
+  const ids = categoryIdsOf(categories.data, group)
+  const waiting = group !== null && !categories.data
+  const category = ids === null ? null : ids.join(',')
+  const list = useVodList(['vods', 'browse', category], (cursor) => streamsApi.vods({ category, limit: 24 }, cursor), !waiting && ids?.length !== 0)
+
+  if (list.isError && !list.data) return <ErrorPanel icon={FilmIcon} title={t('browse.loadFailed')} body={t('browse.loadFailedBody')} onRetry={() => void list.refetch()} />
+  if (ids?.length === 0 || (list.isSuccess && list.items.length === 0)) return <EmptyPanel icon={FilmIcon} title={t('browse.videosEmptyTitle')} testId="browse-videos-empty" />
+  if (list.isPending || waiting) {
+    return (
+      <div className={VOD_GRID} aria-busy>
+        {Array.from({ length: 8 }, (_, i) => (
+          <VodCardSkeleton key={i} />
+        ))}
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <div className={VOD_GRID} data-testid="browse-videos-grid">
+        {list.items.map((v) => (
+          <VodCard key={v.id} vod={v} now={now} />
+        ))}
+      </div>
+      <LoadMore hasMore={Boolean(list.hasNextPage)} loading={list.isFetchingNextPage} failed={list.isFetchNextPageError} onMore={() => void list.fetchNextPage()} />
+    </>
+  )
+}
+
 function CategoriesMode({ group }: { group: CategoryGroup | null }) {
   const { t } = useTranslation('discover')
   const categories = useCategories('viewers')
@@ -148,7 +184,7 @@ function CategoriesMode({ group }: { group: CategoryGroup | null }) {
   )
 }
 
-/** /browse — 02 · Khám phá: group pills, Danh mục | Kênh live (default), sort / language / tag filters (K1). */
+/** /browse — 02 · Khám phá: group pills, Danh mục | Kênh live (default) | Video & phát lại, sort / language / tag filters (K1). */
 export function BrowsePage() {
   const { t } = useTranslation('discover')
   const groupLabel = useGroupLabel()
@@ -174,10 +210,17 @@ export function BrowsePage() {
         options={[
           { value: 'categories', label: t('browse.views.categories'), icon: LayoutGridIcon },
           { value: 'live', label: t('browse.views.live'), icon: RadioTowerIcon },
+          { value: 'videos', label: t('browse.views.videos'), icon: FilmIcon },
         ]}
         className="w-full md:w-fit"
       />
-      {params.view === 'categories' ? <CategoriesMode group={params.group} /> : <LiveMode params={params} setParams={setParams} />}
+      {params.view === 'categories' ? (
+        <CategoriesMode group={params.group} />
+      ) : params.view === 'videos' ? (
+        <VideosMode group={params.group} />
+      ) : (
+        <LiveMode params={params} setParams={setParams} />
+      )}
     </div>
   )
 }

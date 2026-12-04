@@ -11,7 +11,8 @@
     "featured": "Nổi bật nhất",
     "liveNow": "ĐANG PHÁT TRỰC TIẾP",
     "watch": "Xem ngay",
-    "started": "bắt đầu {{time}}"
+    "started": "bắt đầu {{time}}",
+    "replay": "XEM LẠI"
   },
   "continue": {
     "heading": "Tiếp tục xem",
@@ -32,12 +33,23 @@
   },
   "popularCategories": {
     "heading": "Danh mục phổ biến",
-    "seeAll": "Xem tất cả"
+    "seeAll": "Xem tất cả",
+    "prev": "Danh mục trước",
+    "next": "Danh mục tiếp theo"
+  },
+  "recentBroadcasts": {
+    "heading": "Buổi phát gần đây"
   },
   "recommendedVideos": {
     "heading": "Video đề xuất"
   },
   "section": {
     "failed": "Không tải được"
+  },
+  "carousel": {
+    "label": "Stream nổi bật",
+    "prev": "Nổi bật trước",
+    "next": "Nổi bật tiếp theo",
+    "goTo": "Tới mục {{n}}"
   }
 }

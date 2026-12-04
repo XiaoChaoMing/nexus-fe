@@ -1,10 +1,10 @@
 import { CATEGORY_GROUPS, type Category, type CategoryGroup } from '@/features/categories/types'
 
 /**
- * Khám phá state in the URL (K1: shareable, back button works): `?group=GAMES&view=categories&sort=newest
+ * Khám phá state in the URL (K1: shareable, back button works): `?group=GAMES&view=categories|videos&sort=newest
  * &lang=vi&tags=lol,fps`. Defaults are left out of the URL.
  */
-export type BrowseView = 'live' | 'categories'
+export type BrowseView = 'live' | 'categories' | 'videos'
 export type LiveSort = 'viewers' | 'newest'
 export type BrowseLanguage = 'vi' | 'en'
 
@@ -19,6 +19,10 @@ export type BrowseParams = {
 /** stream-svc matches every tag and accepts at most five (TSD §5.3 `tags = TAG_COUNT`). */
 export const BROWSE_TAGS_MAX = 5
 
+function viewOf(v: string | null): BrowseView {
+  return v === 'categories' || v === 'videos' ? v : 'live'
+}
+
 export function parseBrowseParams(sp: URLSearchParams): BrowseParams {
   const group = sp.get('group')?.toUpperCase() ?? ''
   const lang = sp.get('lang')
@@ -30,7 +34,7 @@ export function parseBrowseParams(sp: URLSearchParams): BrowseParams {
 
   return {
     group: (CATEGORY_GROUPS as readonly string[]).includes(group) ? (group as CategoryGroup) : null,
-    view: sp.get('view') === 'categories' ? 'categories' : 'live',
+    view: viewOf(sp.get('view')),
     sort: sp.get('sort') === 'newest' ? 'newest' : 'viewers',
     language: lang === 'vi' || lang === 'en' ? lang : null,
     tags: tags.slice(0, BROWSE_TAGS_MAX),
@@ -40,7 +44,7 @@ export function parseBrowseParams(sp: URLSearchParams): BrowseParams {
 export function browseSearch(p: BrowseParams): string {
   const sp = new URLSearchParams()
   if (p.group) sp.set('group', p.group)
-  if (p.view === 'categories') sp.set('view', 'categories')
+  if (p.view !== 'live') sp.set('view', p.view)
   if (p.sort !== 'viewers') sp.set('sort', p.sort)
   if (p.language) sp.set('lang', p.language)
   if (p.tags.length > 0) sp.set('tags', p.tags.join(','))

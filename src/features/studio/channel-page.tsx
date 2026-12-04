@@ -100,7 +100,7 @@ function ImageField({ kind, current, label, hint }: { kind: ImageKind; current: 
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         className={cn(
-          'relative flex items-center justify-center overflow-hidden rounded-lg border border-dashed bg-background',
+          'relative flex items-center justify-center overflow-hidden rounded-lg border border-dashed border-input bg-surface',
           kind === 'avatar' ? 'size-32' : 'aspect-[16/5] w-full',
           dragging && 'border-primary',
           error && 'border-destructive',
@@ -246,7 +246,7 @@ function ChannelForm({ channel }: { channel: StudioChannel }) {
     if (patch.handle) setConfirmHandle(true)
     else save.mutate(patch)
   }
-  const field = 'h-10 w-full rounded-lg border border-transparent bg-background px-3 text-[13px] outline-none focus:border-primary aria-[invalid=true]:border-destructive max-md:h-11'
+  const field = 'h-10 w-full rounded-lg border border-input bg-surface hover:border-border-strong px-3 text-[13px] outline-none focus:border-primary aria-[invalid=true]:border-destructive max-md:h-11'
   const err = (id: string, text: string | undefined) =>
     text ? (
       <p id={`${id}-err`} className="text-body-sm text-destructive-text">
@@ -262,7 +262,8 @@ function ChannelForm({ channel }: { channel: StudioChannel }) {
         </div>
       </div>
       <form onSubmit={submit} noValidate className="flex flex-col gap-5 pb-24" data-testid="channel-form">
-        <div className="grid gap-5 md:grid-cols-[auto_minmax(0,1fr)]">
+        {/* A fixed avatar column: with `auto` its hint line widened it and squeezed the banner to a sliver. */}
+        <div className="grid gap-5 md:grid-cols-[13rem_minmax(0,1fr)]">
           <ImageField kind="avatar" current={channel.avatarUrl} label={t('studio:channelSettings.avatar')} hint={t('studio:channelSettings.avatarHint')} />
           <ImageField kind="banner" current={channel.bannerUrl} label={t('studio:channelSettings.banner')} hint={t('studio:channelSettings.bannerHint')} />
         </div>
@@ -284,7 +285,7 @@ function ChannelForm({ channel }: { channel: StudioChannel }) {
           <label htmlFor={ids.handle} className="text-[13px] font-medium">
             {t('studio:channelSettings.handle')}
           </label>
-          <div className={cn('flex h-10 items-center rounded-lg border border-transparent bg-background focus-within:border-primary max-md:h-11', errors.handle && 'border-destructive', nextChange && 'opacity-70')}>
+          <div className={cn('flex h-10 items-center rounded-lg border border-input bg-surface hover:border-border-strong focus-within:border-primary max-md:h-11', errors.handle && 'border-destructive', nextChange && 'opacity-70')}>
             <span className="pl-3 text-[13px] text-subtle-foreground">{t('studio:channelSettings.handlePrefix')}</span>
             <input
               id={ids.handle}
@@ -315,7 +316,7 @@ function ChannelForm({ channel }: { channel: StudioChannel }) {
               {[...form.bio].length}/{BIO_MAX}
             </span>
           </div>
-          <textarea id={ids.bio} rows={4} value={form.bio} onChange={(e) => set('bio', e.target.value)} aria-invalid={Boolean(errors.bio)} aria-describedby={errors.bio ? `${ids.bio}-err` : undefined} className="resize-y rounded-lg border border-transparent bg-background px-3 py-2.5 text-[13px] outline-none focus:border-primary aria-[invalid=true]:border-destructive" data-testid="channel-bio-input" />
+          <textarea id={ids.bio} rows={4} value={form.bio} onChange={(e) => set('bio', e.target.value)} aria-invalid={Boolean(errors.bio)} aria-describedby={errors.bio ? `${ids.bio}-err` : undefined} className="resize-y rounded-lg border border-input bg-surface hover:border-border-strong px-3 py-2.5 text-[13px] outline-none focus:border-primary aria-[invalid=true]:border-destructive" data-testid="channel-bio-input" />
           {err(ids.bio, errors.bio)}
         </div>
 
@@ -327,7 +328,7 @@ function ChannelForm({ channel }: { channel: StudioChannel }) {
                 aria-label={t('studio:channelSettings.linkType')}
                 value={l.type}
                 onChange={(e) => set('socialLinks', form.socialLinks.map((x, j) => (j === i ? { ...x, type: e.target.value as SocialLinkType } : x)))}
-                className="h-10 w-32 shrink-0 rounded-lg border border-transparent bg-background px-2 text-[13px] outline-none focus:border-primary max-md:h-11"
+                className="h-10 w-32 shrink-0 rounded-lg border border-input bg-surface hover:border-border-strong px-2 text-[13px] outline-none focus:border-primary max-md:h-11"
               >
                 {SOCIAL_LINK_TYPES.map((type) => (
                   <option key={type} value={type}>

@@ -22,6 +22,15 @@ describe('browse URL params', () => {
     expect(addTag(q, 'LOL')).toBe(q)
   })
 
+  it('keeps the videos view in the URL and back to live on a tag', () => {
+    const p = parseBrowseParams(new URLSearchParams('view=videos&group=music'))
+    expect(p.view).toBe('videos')
+    expect(browseSearch(p)).toBe('?group=MUSIC&view=videos')
+    expect(parseBrowseParams(new URLSearchParams(browseSearch(p).slice(1)))).toEqual(p)
+    expect(addTag(p, 'acoustic').view).toBe('live')
+    expect(parseBrowseParams(new URLSearchParams('view=bogus')).view).toBe('live')
+  })
+
   it('caps tags at five', () => {
     let p = parseBrowseParams(new URLSearchParams(''))
     for (const t of ['a', 'b', 'c', 'd', 'e', 'f']) p = addTag(p, t)

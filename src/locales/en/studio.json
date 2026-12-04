@@ -606,7 +606,7 @@
       },
       "status": {
         "REQUESTED": "Pending",
-        "APPROVED": "Approved",
+        "APPROVED": "Processing",
         "PROCESSING": "Processing",
         "PAID": "Paid out",
         "REJECTED": "Rejected",

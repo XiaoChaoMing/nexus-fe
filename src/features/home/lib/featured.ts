@@ -1,4 +1,4 @@
-import type { Stream } from '@/features/streams/types'
+import type { Stream, Vod } from '@/features/streams/types'
 
 function startedMs(s: Stream): number {
   const t = s.startedAt ? Date.parse(s.startedAt) : Number.NaN
@@ -28,4 +28,19 @@ export function watchedPercent(positionSec: number, durationSec: number): number
 /** Thumbnails are rewritten every 30 s under the same key; a per-minute query string beats the cache. */
 export function thumbSrc(url: string, now: number): string {
   return `${url}${url.includes('?') ? '&' : '?'}t=${Math.floor(now / 60_000)}`
+}
+
+/** A card of the home carousel: a broadcast on air, or the recording of a recent one. */
+export type FeaturedSlide = { kind: 'live'; stream: Stream } | { kind: 'replay'; vod: Vod }
+
+/** Carousel cards: live broadcasts in the recommended order, topped up with recent recordings up to `max`. */
+export function featuredSlides(streams: Stream[] | undefined, broadcasts: Vod[] | undefined, max = 5): FeaturedSlide[] {
+  const live: FeaturedSlide[] = (streams ?? []).slice(0, max).map((stream) => ({ kind: 'live', stream }))
+  const replays: FeaturedSlide[] = (broadcasts ?? []).slice(0, Math.max(0, max - live.length)).map((vod) => ({ kind: 'replay', vod }))
+
+  return [...live, ...replays]
+}
+
+export function slideKey(s: FeaturedSlide): string {
+  return s.kind === 'live' ? `live-${s.stream.id}` : `vod-${s.vod.id}`
 }

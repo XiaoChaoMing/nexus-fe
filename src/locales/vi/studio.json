@@ -595,7 +595,7 @@
       },
       "status": {
         "REQUESTED": "Chờ duyệt",
-        "APPROVED": "Đã duyệt",
+        "APPROVED": "Đang chi trả",
         "PROCESSING": "Đang chi trả",
         "PAID": "Đã chi trả",
         "REJECTED": "Bị từ chối",

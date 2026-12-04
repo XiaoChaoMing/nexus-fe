@@ -86,10 +86,11 @@ function UpcomingPage({ stream, wide, tablet, now: slowNow }: { stream: StreamDe
   const now = useNow(1000)
   const occurrence = useOccurrence(stream)
   const layout = wide ? 'desktop' : tablet ? 'tablet' : 'mobile'
+  const chatTabOpen = useUiStore((s) => s.chatTabOpen)
 
   return (
-    <div className="mx-auto flex w-full max-w-[1600px] gap-6 md:p-4 xl:p-6" data-now={slowNow}>
-      <div className="flex min-w-0 flex-1 flex-col md:gap-4 xl:gap-5">
+    <div className={cn('mx-auto flex w-full max-w-[1600px] gap-6 md:p-4 xl:p-6', chatTabOpen && 'max-md:min-h-0 max-md:flex-1')} data-now={slowNow}>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col md:gap-4 xl:gap-5">
         <div className="bg-black max-md:sticky max-md:top-0 max-md:z-20 md:bg-transparent">
           <UpcomingStage stream={stream} occurrence={occurrence} now={now} />
         </div>
@@ -158,9 +159,9 @@ export function LivePage() {
   const name = channelName(stream.channel)
 
   return (
-    <div className={cn('mx-auto flex w-full gap-6 md:p-4 xl:p-6', theater ? 'max-w-none' : 'max-w-[1600px]')}>
+    <div className={cn('mx-auto flex w-full gap-6 md:p-4 xl:p-6', theater ? 'max-w-none' : 'max-w-[1600px]', chatTabOpen && 'max-md:min-h-0 max-md:flex-1')}>
       {wide && !theater && !chatCollapsed && <SkipToChat />}
-      <div className="flex min-w-0 flex-1 flex-col md:gap-4 xl:gap-5">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col md:gap-4 xl:gap-5">
         <div className="bg-black max-md:sticky max-md:top-0 max-md:z-20 md:bg-transparent">
           {showPlayer && !takenDown ? (
             <HlsPlayer

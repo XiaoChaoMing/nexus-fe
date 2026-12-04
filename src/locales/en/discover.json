@@ -13,8 +13,10 @@
     "viewLabel": "View",
     "views": {
       "categories": "Categories",
-      "live": "Live channels"
+      "live": "Live channels",
+      "videos": "Videos & replays"
     },
+    "videosEmptyTitle": "No videos or past broadcasts yet",
     "sortLabel": "Sort:",
     "sorts": {
       "viewers": "Most viewers",

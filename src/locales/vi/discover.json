@@ -13,8 +13,10 @@
     "viewLabel": "Chế độ xem",
     "views": {
       "categories": "Danh mục",
-      "live": "Kênh live"
+      "live": "Kênh live",
+      "videos": "Video & phát lại"
     },
+    "videosEmptyTitle": "Chưa có video hay buổi phát nào đã kết thúc",
     "sortLabel": "Sắp xếp:",
     "sorts": {
       "viewers": "Nhiều người xem",

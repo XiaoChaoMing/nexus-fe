@@ -268,7 +268,10 @@ export function StudioOverlayPage() {
             </Box>
             <Box id="ov-preview-alert" title={t('overlay.preview.alert')} icon={SparklesIcon}>
               <div className="h-56 overflow-hidden rounded-lg" style={CHECKER} data-testid="overlay-preview-alert">
-                <OverlayAlertView gift={SAMPLE_GIFT} settings={{ ...alert, animation: 'FADE' }} />
+                {/* Half scale: the card is sized for a 1920×1080 OBS source. */}
+                <div style={{ width: '200%', height: '200%', transform: 'scale(.5)', transformOrigin: '0 0' }}>
+                  <OverlayAlertView gift={SAMPLE_GIFT} settings={{ ...alert, animation: 'FADE' }} />
+                </div>
               </div>
               <div className="flex flex-col gap-2">
                 <Button variant="secondary" onClick={() => test.mutate()} loading={test.isPending} disabled={dirty} data-testid="overlay-test">

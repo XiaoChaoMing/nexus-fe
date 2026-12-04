@@ -1,4 +1,5 @@
 import { useState, type ReactElement } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { HeartIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from 'lucide-react'
@@ -15,11 +16,15 @@ import { useCategoryMap } from '@/features/categories/api'
 import { useSidebarFollowing } from '@/features/channels/hooks/use-following'
 import { channelName } from '@/features/channels/lib/channel-display'
 import { profilePath } from '@/features/channels/lib/handle'
+import { streamsApi } from '@/features/streams/api/streams-api'
 import { useRecommendedStreams } from '@/features/streams/hooks/use-streams'
 import { compactCount } from '@/lib/format'
 import { useUiStore } from '@/stores/ui-store'
 import { MAIN_NAV, SETTINGS_NAV, type NavItem } from './nav-items'
-import { SIDEBAR_CHANNELS_MAX, suggestedChannels } from './suggested-channels'
+import { offlineSuggestions, SIDEBAR_CHANNELS_MAX, suggestedChannels } from './suggested-channels'
+
+/** Same query as the home VOD rows (shared cache): the newest public VODs, the API maximum. */
+const RECENT_VODS = 24
 
 function WithTooltip({ collapsed, label, children }: { collapsed: boolean; label: string; children: ReactElement }) {
   if (!collapsed) return children
@@ -208,14 +213,16 @@ function FollowedChannels({ collapsed }: { collapsed: boolean }) {
   )
 }
 
-/** Guests: "Kênh đề xuất" from the live recommendations (no 18+). */
+/** Guests: "Kênh đề xuất" — live recommendations first (no 18+), topped up with channels of recent VODs (BR31 v1.3). */
 function SuggestedChannels({ collapsed }: { collapsed: boolean }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation(['common', 'discover'])
   const { data } = useRecommendedStreams(SIDEBAR_CHANNELS_MAX)
+  const vods = useQuery({ queryKey: ['vods', 'recommended', RECENT_VODS], queryFn: () => streamsApi.recommendedVods(RECENT_VODS) })
   const categories = useCategoryMap()
   const items = suggestedChannels(data)
+  const offline = offlineSuggestions(vods.data?.items, items, SIDEBAR_CHANNELS_MAX - items.length)
 
-  if (items.length === 0) {
+  if (items.length === 0 && offline.length === 0) {
     return collapsed ? null : <p className="px-2 text-body-sm text-subtle-foreground">{t('sidebar.noSuggestions')}</p>
   }
 
@@ -238,6 +245,18 @@ function SuggestedChannels({ collapsed }: { collapsed: boolean }) {
           />
         )
       })}
+      {offline.map((c) => (
+        <ChannelItem
+          key={c.id}
+          to={profilePath(c.handle)}
+          channel={c}
+          live={false}
+          line={t('discover:sidebar.offline')}
+          viewers={null}
+          collapsed={collapsed}
+          tooltip={t('discover:sidebar.offlineTooltip', { name: channelName(c) ?? c.handle })}
+        />
+      ))}
     </ul>
   )
 }

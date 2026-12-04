@@ -11,7 +11,8 @@
     "featured": "Top pick",
     "liveNow": "LIVE NOW",
     "watch": "Watch now",
-    "started": "started {{time}}"
+    "started": "started {{time}}",
+    "replay": "REPLAY"
   },
   "continue": {
     "heading": "Continue watching",
@@ -33,12 +34,23 @@
   },
   "popularCategories": {
     "heading": "Popular categories",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "prev": "Previous categories",
+    "next": "Next categories"
+  },
+  "recentBroadcasts": {
+    "heading": "Recent broadcasts"
   },
   "recommendedVideos": {
     "heading": "Recommended videos"
   },
   "section": {
     "failed": "Couldn't load"
+  },
+  "carousel": {
+    "label": "Featured streams",
+    "prev": "Previous highlight",
+    "next": "Next highlight",
+    "goTo": "Go to slide {{n}}"
   }
 }

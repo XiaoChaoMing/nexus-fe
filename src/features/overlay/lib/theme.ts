@@ -43,7 +43,20 @@ export function rgba(color: string, opacityPct: number): string {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${Math.min(100, Math.max(0, opacityPct)) / 100})`
 }
 
-const READABLE_SHADOW = '0 1px 2px rgba(0,0,0,.9), 0 0 6px rgba(0,0,0,.6)'
+/**
+ * `#RRGGBB` blended with another (`weight` 0–1 of the first) → `#RRGGBB`. Done here rather than with CSS color-mix(),
+ * which the Chromium inside older OBS builds does not know.
+ */
+export function mixHex(color: string, other: string, weight: number): string {
+  const a = parseInt(color.slice(1), 16)
+  const b = parseInt(other.slice(1), 16)
+  const w = Math.min(1, Math.max(0, weight))
+  const channel = (shift: number) => Math.round(((a >> shift) & 255) * w + ((b >> shift) & 255) * (1 - w))
+
+  return `#${[16, 8, 0].map((s) => channel(s).toString(16).padStart(2, '0')).join('')}`.toUpperCase()
+}
+
+const READABLE_SHADOW ='0 1px 2px rgba(0,0,0,.9), 0 0 6px rgba(0,0,0,.6)'
 
 /** Look of one chat row: preset + background + font. With a transparent background a shadow keeps text readable on video. */
 export function chatRowStyle(c: OverlayChatSettings): CSSProperties {

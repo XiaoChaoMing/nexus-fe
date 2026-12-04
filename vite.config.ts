@@ -91,6 +91,8 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       port: 5173,
+      // SePay redirects back through a Cloudflare quick tunnel (nexuslive-be scripts/tunnel.ps1 -Web).
+      allowedHosts: ['.trycloudflare.com'],
       proxy,
     },
   }

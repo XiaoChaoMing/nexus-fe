@@ -15,6 +15,7 @@ import { useAuthStore } from '@/features/auth/stores/auth-store'
 import { OfflineBanner } from '@/features/system/components/offline-banner'
 import { SessionWatcher } from '@/features/system/components/session-watcher'
 import { useMergeLocalProgress } from '@/features/vod/hooks/use-merge-local-progress'
+import { cn } from '@/lib/utils'
 import { useUiStore } from '@/stores/ui-store'
 
 /** The account's saved sidebar choice wins over this browser's when an account signs in. */
@@ -34,18 +35,21 @@ export function AppShell() {
   const { t } = useTranslation()
   useAccountSidebarPreference()
   useMergeLocalProgress()
+  // Phone + Chat tab: the shell is exactly one screen tall so the chat fills what is left and its input sits on the
+  // bottom edge (the bottom bar is hidden meanwhile, so its padding goes too).
+  const chatScreen = useUiStore((s) => s.chatTabOpen)
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
+    <div className={cn('flex min-h-dvh flex-col bg-background', chatScreen && 'max-md:h-dvh max-md:overflow-hidden')}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-control focus:bg-card focus:px-3 focus:py-2">
         {t('nav.skipToContent')}
       </a>
       <OfflineBanner />
       <TopBar />
       <EmailVerifyBanner />
-      <div className="flex flex-1">
+      <div className={cn('flex flex-1', chatScreen && 'max-md:min-h-0')}>
         <Sidebar />
-        <main id="main" className="min-w-0 flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+        <main id="main" className={cn('min-w-0 flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0', chatScreen && 'max-md:flex max-md:min-h-0 max-md:flex-col max-md:pb-0')}>
           <Outlet />
         </main>
       </div>

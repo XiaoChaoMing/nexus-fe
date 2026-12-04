@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chatRowStyle, GUEST_BADGE_STYLE, nameColor, paletteColor, rgba } from '@/features/overlay/lib/theme'
+import { chatRowStyle, GUEST_BADGE_STYLE, mixHex, nameColor, paletteColor, rgba } from '@/features/overlay/lib/theme'
 import { isOverlayPath } from '@/features/overlay/lib/overlay-session'
 import { parseOverlayGift, parseOverlaySettings } from '@/features/overlay/lib/parse'
 import { DEFAULT_OVERLAY_SETTINGS } from '@/features/overlay/types'
@@ -51,6 +51,13 @@ describe('theme', () => {
   it('rgba converts a hex colour and clamps the opacity', () => {
     expect(rgba('#FF8000', 50)).toBe('rgba(255, 128, 0, 0.5)')
     expect(rgba('#000000', 400)).toBe('rgba(0, 0, 0, 1)')
+  })
+
+  it('mixHex blends two colours by the weight of the first and clamps it', () => {
+    expect(mixHex('#FFFFFF', '#000000', 0.5)).toBe('#808080')
+    expect(mixHex('#8B5CF6', '#FFFFFF', 1)).toBe('#8B5CF6')
+    expect(mixHex('#8B5CF6', '#FFFFFF', 0)).toBe('#FFFFFF')
+    expect(mixHex('#ff0000', '#0000ff', 2)).toBe('#FF0000')
   })
 
   it('a transparent background has no fill but keeps a readable shadow; SOLID fills', () => {
